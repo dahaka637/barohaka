@@ -1,6 +1,7 @@
 <p align="center">
   <img src="https://github.com/user-attachments/assets/ad696ee0-46e6-4c22-b702-6d8f7acf05c6" alt="Barohaka" width="800">
 </p>
+
 [Português](README.pt-BR.md)
 
 Barotrauma mod for special ops gameplay. Built for Barotrauma 1.15.38.1.

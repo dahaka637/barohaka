@@ -1,4 +1,7 @@
-# Barohaka
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/ad696ee0-46e6-4c22-b702-6d8f7acf05c6" alt="Barohaka" width="800">
+</p>
+
 
 [English](README.md)
 
