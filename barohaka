@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Barohaka developer entry point. Run from anywhere.
+#   ./barohaka test               unit tests (Core, architecture, translations)
+#   ./barohaka build              client and server assemblies (Release)
+#   ./barohaka stage              build, patch the baseline, run the game tests against the stage
+#   ./barohaka install            stage, then install into the game (game must be closed)
+#   ./barohaka smoke server|client start the installed game briefly and show Barohaka's start-up lines
+#   ./barohaka scenario          scripted in-game scenario (aim, settings tab, free camera, F3), JSON report
+#   ./barohaka scenario-mp       the same lock and fire over a real connection to a local dedicated server
+#   ./barohaka status|baseline|check|restore   installer commands
+set -euo pipefail
+root="$(cd "$(dirname "$0")" && pwd)"
+version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$root/Directory.Build.props" | head -1)"
+installer() { dotnet run --project "$root/tools/Barohaka.Installer" -c Release -- "$@"; }
+tests() { dotnet run --project "$root/tests/Barohaka.Tests" -c Release; }
+gametests() { dotnet run --project "$root/tests/Barohaka.GameTests" -c Release; }
+installertests() { dotnet run --project "$root/tests/Barohaka.InstallerTests" -c Release; }
+# The mod compiles against a pristine copy of the game's assemblies: capture it the first time.
+ensure_baseline() { [ -f "$root/.baseline/baseline.json" ] || installer baseline; }
+build() {
+  ensure_baseline
+  dotnet build "$root/src/Barohaka.Client" -c Release --nologo -v quiet
+  dotnet build "$root/src/Barohaka.Server" -c Release --nologo -v quiet
+}
+case "${1:-}" in
+  test) tests; installertests ;;
+  build) build ;;
+  stage) tests; installertests; build; installer stage "$version"; gametests ;;
+  install) tests; installertests; build; installer stage "$version"; gametests; installer install ;;
+  smoke) "$root/tools/smoke.sh" "${2:-server}" "${3:-150}" ;;
+  scenario) "$root/tools/scenario.sh" "${2:-300}" "${3:-}" "${4:-}" ;;
+  scenario-mp) "$root/tools/scenario-mp.sh" "${2:-420}" ;;
+  status|baseline|check|restore) installer "$1" ;;
+  *) sed -n '2,10p' "$0"; exit 2 ;;
+esac

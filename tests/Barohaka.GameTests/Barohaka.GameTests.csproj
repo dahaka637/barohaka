@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Tests against the real game assemblies (baseline and staged), in process, without starting the game. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Barohaka.GameTests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Barohaka.Tests/Runner/*.cs" LinkBase="Runner" />
+    <Compile Include="../Barohaka.Tests/Fixtures/Repo.cs" LinkBase="Fixtures" />
+    <Reference Include="Mono.Cecil"><HintPath>$(GameDir)Mono.Cecil.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

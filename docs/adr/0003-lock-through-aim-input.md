@@ -1,0 +1,22 @@
+# ADR-0003 — Lock through the character's aim input, never the mouse
+
+- **Status:** Accepted (2026-12-14).
+- **Context:** The legacy "magnet" moved the OS cursor, counted pixels of player pull to release, and blended forces; it
+  fought the player's hand and accumulated thresholds. In the game, a turret follows the operating character's
+  `CursorPosition`; the client sends only the resulting angle (`intAim`), and the server rebuilds the cursor from it.
+- **Decision:** While locked, a postfix on `Character.UpdateLocalCursor` sets the local character's `CursorPosition` on the
+  ray from the barrel pivot at the commanded angle — exactly what the game's own AI gunners do. The OS cursor, the
+  player's crosshair and `PlayerInput` are never touched. The command comes from `BarrelController` (03 §5).
+- **Alternatives:** moving the mouse (fights the player, breaks on menus); rotating the barrel directly (desyncs with the
+  server, which simulates the turret itself); a soft magnet (cannot be precise by construction).
+- **Amendment (2026-12-14):** a lock steers until the player releases it or the target is lost. Without a reachable lead the
+  barrel waits on the best reachable angle; handing the barrel back to the player's cursor made it swing away and back
+  when a target briefly left the arc (seen in the scenario).
+- **Amendment (0.4.16, at the player's request):** while the aimlock follows a target, the player's cursor also eases
+  gently toward the target's marker (at most a few pixels a tick, and never while a menu is open), so the hand keeps up
+  with a moving target instead of drifting off it. The barrel is still steered only through the aim input above; the
+  player's own movement always wins, and the eased part is not counted as the player pulling away. The anti-goal stays:
+  the lock never fights the player's hand.
+- **Amendment (0.4.24):** handheld firearms get the same lock, through the same aim input.
+- **Consequences:** (+) works against a vanilla server: the server sees ordinary aim input; (+) precise by design;
+  (−) the player's crosshair and the barrel diverge while locked — the HUD shows the barrel line and the lock state.

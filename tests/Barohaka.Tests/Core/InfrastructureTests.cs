@@ -1,0 +1,138 @@
+using System.Numerics;
+using Barohaka.Core.Localization;
+using Barohaka.Core.Resilience;
+using Barohaka.Core.Settings;
+using Barohaka.Core.Targeting;
+using Barohaka.Tests.Fixtures;
+using Barohaka.Tests.Runner;
+
+namespace Barohaka.Tests.Core;
+
+public static class InfrastructureTests
+{
+    [Test]
+    public static void Breaker_OpensThenTripsForTheSession()
+    {
+        var breaker = new CircuitBreaker();
+        double now = 0;
+        for (int open = 1; open <= CircuitBreaker.OpensToTrip; open++)
+        {
+            for (int failure = 0; failure < CircuitBreaker.FailuresToOpen; failure++)
+            {
+                Check.True(breaker.Allows(now));
+                breaker.RecordFailure(now, "boom");
+            }
+            Check.False(breaker.Allows(now));
+            now += CircuitBreaker.CooldownSeconds + 0.1;
+        }
+        Check.Equal(BreakerState.Tripped, breaker.State);
+        Check.False(breaker.Allows(now + 1000));
+        breaker.Reset();
+        Check.True(breaker.Allows(now));
+    }
+
+    [Test]
+    public static void RateLimiter_CountsWhatItHolds()
+    {
+        var limiter = new RateLimiter(5);
+        Check.True(limiter.TryPass(0, out _));
+        Check.False(limiter.TryPass(1, out _));
+        Check.False(limiter.TryPass(2, out _));
+        Check.True(limiter.TryPass(6, out int suppressed));
+        Check.Equal(2, suppressed);
+    }
+
+    [Test]
+    public static void Settings_RoundTripAndClampBadValues()
+    {
+        var settings = new BarohakaSettings();
+        settings.Hud.Scale = 1.4f;
+        settings.Map.Corner = ScreenCorner.BottomLeft;
+        Check.Equal(SettingsCodec.ReadResult.Ok, SettingsCodec.Read(SettingsCodec.Write(settings), out var back, out var normalized, out _));
+        Check.Near(1.4f, back.Hud.Scale, 1e-6f);
+        Check.Equal(ScreenCorner.BottomLeft, back.Map.Corner);
+        Check.Equal(0, normalized.Count);
+
+        Check.Equal(SettingsCodec.ReadResult.Ok, SettingsCodec.Read("""{"Hud":{"Scale":99},"Aim":null,"Unknown":1}""", out var fixedUp, out normalized, out _));
+        Check.Near(2f, fixedUp.Hud.Scale, 1e-6f);
+        Check.True(fixedUp.Aim.Predict, "a null section becomes the defaults");
+        Check.True(normalized.Contains("Hud.Scale"));
+    }
+
+    [Test]
+    public static void Settings_OldLightSwitchAndNewChoicesRead()
+    {
+        // 0.4.33 and earlier saved the free camera's light switch; it is gone, the file still reads.
+        Check.Equal(SettingsCodec.ReadResult.Ok, SettingsCodec.Read("""{"Camera":{"FullBright":true,"Speed":2}}""", out var old, out _, out _));
+        Check.Equal(SightMode.Normal, old.Camera.Sight);
+        Check.Equal(2f, old.Camera.Speed);
+        Check.Equal(SettingsCodec.ReadResult.Ok, SettingsCodec.Read("""{"Camera":{"Sight":"NightVision"},"Aim":{"Targets":"All"}}""", out var chosen, out _, out _));
+        Check.Equal(SightMode.NightVision, chosen.Camera.Sight);
+        Check.Equal(TargetFilter.All, chosen.Aim.Targets);
+    }
+
+    [Test]
+    public static void Settings_UnreadableFileGivesDefaults()
+    {
+        Check.Equal(SettingsCodec.ReadResult.Unreadable, SettingsCodec.Read("{ not json", out var settings, out _, out string? error));
+        Check.True(settings.General.Vision);
+        Check.True(error is not null);
+    }
+
+    [Test]
+    public static void Localizer_FallsBackToEnglishThenToTheKey()
+    {
+        var localizer = new Localizer();
+        Check.True(localizer.TryLoad("en", """{"a":"A","b":"B"}""", out _));
+        Check.True(localizer.TryLoad("pt-BR", """{"a":"Á"}""", out _));
+        localizer.Select("pt-BR");
+        Check.Equal("Á", localizer.Get("a"));
+        Check.Equal("B", localizer.Get("b"));
+        Check.Equal("c", localizer.Get("c"));
+        localizer.Select("xx");
+        Check.Equal("en", localizer.Language);
+    }
+
+    [Test]
+    public static void ShippedTranslations_AreValidAndComplete()
+    {
+        var localizer = new Localizer();
+        string[] files = Directory.GetFiles(Repo.Path("content", "lang"), "*.json");
+        Check.True(files.Any(f => Path.GetFileNameWithoutExtension(f) == "en"));
+        foreach (string file in files)
+        {
+            Check.True(localizer.TryLoad(Path.GetFileNameWithoutExtension(file), File.ReadAllText(file), out string? error), error);
+        }
+        localizer.Select("en");
+        foreach (string language in localizer.Languages)
+        {
+            string[] missing = localizer.MissingKeys(language).ToArray();
+            Check.Equal(0, missing.Length, $"{language} lacks {string.Join(", ", missing)}");
+        }
+        // Every translation keeps the English placeholders, or string.Format would throw or drop a value.
+        var english = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Repo.Path("content", "lang", "en.json")))!;
+        foreach (string file in files)
+        {
+            var texts = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(file))!;
+            foreach (var (key, text) in texts)
+            {
+                Check.Equal(Placeholders(english[key]), Placeholders(text), $"{Path.GetFileName(file)} {key}");
+            }
+        }
+
+        static string Placeholders(string text) => string.Join(",", System.Text.RegularExpressions.Regex.Matches(text, @"\{\d+\}").Select(m => m.Value).Order());
+    }
+
+    [Test]
+    public static void MotionEstimator_SmoothsAndRejectsTeleports()
+    {
+        var estimator = new MotionEstimator();
+        for (int i = 0; i <= 120; i++)
+        {
+            estimator.Observe(new Vector2(2f * i / 60f, 0f), i / 60.0);
+        }
+        Check.Near(new Vector2(2f, 0f), estimator.Acceleration, 0.05f, "constant acceleration is found");
+        estimator.Observe(new Vector2(500f, 0f), 121 / 60.0);
+        Check.AtMost(MotionEstimator.MaxAcceleration, estimator.Acceleration.Length());
+    }
+}

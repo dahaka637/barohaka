@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Captures the pristine game, patches the loader into it and installs or restores Barohaka (docs/adr/0001). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Barohaka.Installer</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The game ships Mono.Cecil; using its copy adds no NuGet dependency. -->
+    <Reference Include="Mono.Cecil" Condition="Exists('$(GameDir)Mono.Cecil.dll')"><HintPath>$(GameDir)Mono.Cecil.dll</HintPath></Reference>
+    <!-- Outside a game folder (continuous integration), the same version from NuGet. -->
+    <PackageReference Include="Mono.Cecil" Version="0.11.6" Condition="!Exists('$(GameDir)Mono.Cecil.dll')" />
+  </ItemGroup>
+</Project>

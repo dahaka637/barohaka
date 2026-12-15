@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Barohaka.Game/Game.props" />
+  <PropertyGroup>
+    <AssemblyName>Barohaka.Server</AssemblyName>
+    <DefineConstants>$(DefineConstants);SERVER</DefineConstants>
+    <OutputPath>$(MSBuildThisFileDirectory)../../build/Server/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Barohaka.Game/Server/**/*.cs" LinkBase="Game/Server" />
+    <Reference Include="DedicatedServer"><HintPath>$(BaselineDir)DedicatedServer.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

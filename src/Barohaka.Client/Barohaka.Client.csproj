@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Barohaka.Game/Game.props" />
+  <PropertyGroup>
+    <AssemblyName>Barohaka.Client</AssemblyName>
+    <DefineConstants>$(DefineConstants);CLIENT</DefineConstants>
+    <OutputPath>$(MSBuildThisFileDirectory)../../build/Client/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The scenario harness (tests/Barohaka.Scenarios) drives modules from inside the game. -->
+    <InternalsVisibleTo Include="Barohaka.Scenarios" />
+    <Compile Include="../Barohaka.Game/Client/**/*.cs" LinkBase="Game/Client" />
+    <Reference Include="Barotrauma"><HintPath>$(BaselineDir)Barotrauma.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MonoGame.Framework"><HintPath>$(GameDir)MonoGame.Framework.Linux.NetStandard.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>
