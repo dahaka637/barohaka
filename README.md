@@ -2,111 +2,57 @@
 
 [Português](README.pt-BR.md)
 
-A Barotrauma mod for special operations style play: night vision that shows anything alive in the dark, intel on your
-mission, a tactical map, a sonar that sees further, and aim assistance for turrets and firearms.
-
-It also has an item and loadout menu on F3, made for training (setting up drills, trying weapons and kits). It comes
-switched off and isn't meant for real games.
-
-For Barotrauma 1.15.38.1. Other players don't need the mod.
+Barotrauma mod for special ops gameplay. Built for Barotrauma 1.15.38.1.
 
 ## Features
 
-**Night vision (F).** Lights up the dark in green and outlines every living thing by relation: hostile, neutral or ally.
-Bodies show in grey. Hazards like vents, spores and gas are marked, along with minerals and eggs, and a small panel shows
-the hostiles in view and how exposed you are to light. With the visor on you also get:
+- Night vision (F). Outlines anything alive in the dark, colored by relation. Marks hazards, minerals and eggs.
+- With night vision on:
+  - IR laser on handheld weapons, ending where the shot lands
+  - tracers
+  - timer and blast radius over armed grenades, plus a preview of your own throw
+  - mission targets, armed bombs, rebels and traitors (traitors need the mod on the server)
+- Aim assist for turrets and handheld weapons: lead marker, aimlock on Mouse4, weak spots on creatures, and the reason
+  when a shot can't hit. Knows when a wall is breached or a hatch is open.
+- Tactical map (M, N for range): terrain, rooms, water, fire, breaches, crew, contacts, objectives.
+- Sonar shows the same picture, further out, without pinging.
+- Arrows at the screen edge pointing to nearby threats.
+- Free camera (F4) with a marker on every sub.
+- Allies who attack you and NPCs who aim at you get marked hostile. Accidents and medical treatment don't count.
+- Spawn menu (F3): items and loadouts. Off by default, it's for training, not for real games.
 
-- an infrared laser on firearms, ending where your shot would land, red when a friend is in the way;
-- tracers on shots in flight;
-- a countdown and blast radius over armed grenades, a warning when you're standing in one, and the path your own throw
-  will take before you let go;
-- mission targets marked where they really are (items to recover, minerals, nests, monsters and people to kill,
-  hostages, scan points), armed bombs with their timer, passengers or prisoners set to rebel, and, if the server runs
-  the mod, the round's traitors.
+## Install
 
-**Aim assist.** Turrets and firearms show where to aim to hit a moving target. **Mouse4** locks onto the target nearest
-your cursor and keeps the gun on it; you still pull the trigger. Against creatures it goes for the weak spot for the
-ammo you have loaded. When a shot can't hit, it tells you why: blocked, your own hull in the way, out of range,
-reloading, and so on. It knows which walls really stop a shot, so you can fire through a breach or an open hatch.
-
-**Tactical map (M).** A map in the corner with the terrain, your sub's rooms (water, fires, breaches, doors), the crew,
-contacts, bodies, hazards, objectives and shots in flight. **N** changes the range, the mouse wheel zooms. The sonar
-shows the same picture, further than the game's own range and without waiting for a ping. Arrows at the screen edge
-point to threats nearby that you can't see.
-
-**Free camera (F4).** Move the view anywhere around the level while your character stays put, with a marker on every
-submarine. A quick menu at the top changes vision and overlays.
-
-**Hostility.** Allies who attack you are marked hostile: for 20 seconds after a single hit, in case it was an accident,
-and for the rest of the round if they keep at it. Friendly NPCs who aim at you or come to arrest you turn hostile too.
-Healing, welding sparks and fights with monsters nearby don't count. The free camera's menu can forgive everyone at once.
-
-**F3 training menu.** Off by default; turn it on in the settings when you want to practice. Spawn any item (mods
-included) into your inventory or place it in the world, and save your whole gear as loadouts you can equip in one click.
-In multiplayer it only works with the mod on the server and the host's permission.
-
-## Installing
-
-### As a mod
-
-Subscribe to Barohaka on the Steam Workshop, or download `Barohaka-<version>.zip` from
-[Releases](https://github.com/dahaka637/barohaka/releases) and extract it into the game's `LocalMods` folder. Then
-enable Barohaka in the game's mod list. The game asks you to allow the mod's code the first time; that's expected, it's
-a C# mod.
-
-### Built into the game (Linux only)
-
-The other way, for Linux, puts Barohaka into the game itself, outside the mod list. You need the
-[.NET 10 SDK](https://dotnet.microsoft.com/download), git and bash.
-
-1. Verify the game files in Steam (Properties → Installed Files → Verify).
-2. Close the game and any server, then in a terminal:
-   ```bash
-   cd ~/.local/share/Steam/steamapps/common/Barotrauma/LocalMods
-   git clone https://github.com/dahaka637/barohaka.git
-   cd barohaka
-   ./barohaka install
-   ```
-
-To update: `git pull && ./barohaka install`. To remove: `./barohaka restore`, then delete the folder. When Steam
-updates the game, verify the files again, then run `./barohaka baseline` and `./barohaka install`.
-
-Use one way or the other. If both are there, the built-in copy runs and the mod list's stays off.
-
-Content mods work alongside Barohaka; LuaCs doesn't work with the built-in copy.
+Subscribe on the Steam Workshop, or download the zip from [Releases](https://github.com/dahaka637/barohaka/releases)
+and extract it into `LocalMods`. Then enable Barohaka in the mod list.
 
 ## Keys
 
-| Key | What it does |
+| Key | Action |
 |---|---|
-| F | Night vision on/off |
-| Ctrl+L | Normal sight, full light, night vision |
+| F | Night vision |
+| Ctrl+L | Normal light / full light / night vision |
 | Mouse4 | Aimlock |
 | M / N | Map / map range |
 | F4 | Free camera |
-| F3 | Training menu (when turned on) |
+| F3 | Spawn menu (if enabled) |
 
-Everything else is in Settings, on the Barohaka tab (the crosshair icon). The aimlock button and the night vision key can
-be changed there. The texts follow the game's language, twelve languages in all.
+Everything else is in the Barohaka tab of the game's settings.
 
 ## Multiplayer
 
-The mod works on any server. A few things need Barohaka on the server too (hosting from the game counts, since it uses
-the same install):
+Works on any server, and other players don't need it. With Barohaka on the server too (hosting from the game counts):
 
-- a free camera that sees the whole area around it, not only what's near your character;
-- the round's traitors, for the host or players given `f3intel`;
-- the F3 menu, for the host or players given `f3spawn` and `f3loadout`.
+- the free camera sees everything around it, not just near your character
+- the host sees the traitors (`f3intel` gives that to other players)
+- the F3 menu works for the host (`f3spawn` and `f3loadout` for others)
 
-The aimlock, the outlines and the intel are real advantages. Play with people who know you're using it, and respect
-other servers' rules.
+It's a real advantage, so use it where people are fine with that.
 
-## If something goes wrong
+## Problems
 
-Type `barohaka` in the game's console to see what's running and why something is off. `barohaka reset` restarts what
-stopped. After a game update the mod switches itself off until it's updated; the game keeps working.
+Type `barohaka` in the console to see what's running. `barohaka reset` restarts anything that stopped.
 
 ## License
 
-[MIT](LICENSE). Unofficial fan project, not affiliated with FakeFish, Undertow Games or Daedalic Entertainment. Notes for
-developers are in [docs](docs/).
+MIT. Fan project, not affiliated with FakeFish, Undertow Games or Daedalic. Building from source: [docs](docs/).

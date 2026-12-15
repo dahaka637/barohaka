@@ -19,7 +19,11 @@ Two ways into the game, from the same build: `install` patches a loader into the
 `package` makes the content package the game's own plugin loader starts, for Linux and Windows
 ([ADR-0013](adr/0013-mod-list-package.md)). `LocalMods/BarohakaMod` is what the in-game Workshop publisher uploads.
 
-`./barohaka status`, `check`, `baseline` and `restore` drive the installer directly.
+To use the installed copy instead of the mod: verify the game files in Steam, clone into `<game>/LocalMods`, close the
+game and run `./barohaka install`. `./barohaka restore` undoes it. After a game update, verify the files again and run
+`./barohaka baseline` before installing. With both present, the installed copy runs and the mod stays off.
+
+`./barohaka status` and `check` show what is installed.
 
 ## Layout
 
