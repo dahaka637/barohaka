@@ -8,7 +8,7 @@ mission, a tactical map, a sonar that sees further, and aim assistance for turre
 It also has an item and loadout menu on F3, made for training (setting up drills, trying weapons and kits). It comes
 switched off and isn't meant for real games.
 
-For Barotrauma 1.15.38.1 on Windows and Linux. Other players don't need the mod.
+For Barotrauma 1.15.38.1. Other players don't need the mod.
 
 ## Features
 
@@ -47,7 +47,7 @@ In multiplayer it only works with the mod on the server and the host's permissio
 
 ## Installing
 
-### As a mod (Windows and Linux)
+### As a mod
 
 Subscribe to Barohaka on the Steam Workshop, or download `Barohaka-<version>.zip` from
 [Releases](https://github.com/dahaka637/barohaka/releases) and extract it into the game's `LocalMods` folder. Then

@@ -9,7 +9,7 @@ fogo.
 Ele também tem um menu de itens e loadouts no F3, feito para treino (montar exercícios, testar armas e equipamentos). Vem
 desligado e não é para ser usado em partidas de verdade.
 
-Para Barotrauma 1.15.38.1 no Windows e no Linux. Os outros jogadores não precisam do mod.
+Para Barotrauma 1.15.38.1. Os outros jogadores não precisam do mod.
 
 ## O que ele faz
 
@@ -51,7 +51,7 @@ No multiplayer só funciona com o mod no servidor e com a permissão do dono.
 
 ## Instalação
 
-### Como mod (Windows e Linux)
+### Como mod
 
 Inscreva-se no Barohaka na Oficina da Steam, ou baixe o `Barohaka-<versão>.zip` em
 [Releases](https://github.com/dahaka637/barohaka/releases) e extraia na pasta `LocalMods` do jogo. Depois ative o
