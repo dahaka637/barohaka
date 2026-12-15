@@ -7,10 +7,12 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <MSBuildTreatWarningsAsErrors>true</MSBuildTreatWarningsAsErrors>
     <Deterministic>true</Deterministic>
-    <Version>1.0.0</Version>
+    <!-- The version alone: the published history is not the one builds are made from, and the same source builds the same bytes. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Version>1.1.0</Version>
     <Company>Barohaka</Company>
     <Product>Barohaka</Product>
-    <Description>Barohaka: aim assistance, smart vision, tactical map, free camera and an item menu for Barotrauma.</Description>
+    <Description>Barohaka: night vision, mission intel, tactical map and sonar, aim assistance, a free camera and a training menu for Barotrauma.</Description>
     <Authors>dahaka</Authors>
     <Copyright>Copyright (c) 2026 dahaka</Copyright>
     <RepositoryUrl>https://github.com/dahaka637/barohaka</RepositoryUrl>

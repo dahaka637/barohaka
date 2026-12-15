@@ -30,6 +30,6 @@ Found in the 1.0 review and left for later on purpose (each is safe as it is; no
 ## Not planned
 
 - Firing for the player (docs/01 §3).
-- Windows and macOS builds (docs/01 §3).
+- macOS, and the installed copy outside Linux (docs/01 §3); Windows runs the mod-list package (ADR-0013).
 - Any feature that needs the server to send what it does not already send, except what a server running Barohaka
   tells its owner and trusted players (ADR-0010, ADR-0012).

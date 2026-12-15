@@ -9,7 +9,7 @@ fogo.
 Ele também tem um menu de itens e loadouts no F3, feito para treino (montar exercícios, testar armas e equipamentos). Vem
 desligado e não é para ser usado em partidas de verdade.
 
-Para Barotrauma 1.15.38.1 no Linux (Steam). Os outros jogadores não precisam do mod.
+Para Barotrauma 1.15.38.1 no Windows e no Linux. Os outros jogadores não precisam do mod.
 
 ## O que ele faz
 
@@ -51,7 +51,17 @@ No multiplayer só funciona com o mod no servidor e com a permissão do dono.
 
 ## Instalação
 
-Você precisa do jogo na Steam (Linux), do [.NET 10 SDK](https://dotnet.microsoft.com/download), de git e de bash.
+### Como mod (Windows e Linux)
+
+Inscreva-se no Barohaka na Oficina da Steam, ou baixe o `Barohaka-<versão>.zip` em
+[Releases](https://github.com/dahaka637/barohaka/releases) e extraia na pasta `LocalMods` do jogo. Depois ative o
+Barohaka na lista de mods do jogo. Na primeira vez o jogo pede para você permitir o código do mod; é normal, é um mod
+em C#.
+
+### Embutido no jogo (só Linux)
+
+O outro jeito, para Linux, coloca o Barohaka dentro do próprio jogo, fora da lista de mods. Você precisa do
+[.NET 10 SDK](https://dotnet.microsoft.com/download), de git e de bash.
 
 1. Verifique os arquivos do jogo na Steam (Propriedades → Arquivos instalados → Verificar).
 2. Feche o jogo e qualquer servidor e, num terminal:
@@ -65,7 +75,9 @@ Você precisa do jogo na Steam (Linux), do [.NET 10 SDK](https://dotnet.microsof
 Para atualizar: `git pull && ./barohaka install`. Para remover: `./barohaka restore` e depois apague a pasta. Quando a
 Steam atualizar o jogo, verifique os arquivos de novo e rode `./barohaka baseline` e `./barohaka install`.
 
-O Barohaka não entra na lista de mods. Mods de conteúdo funcionam junto; o LuaCs não.
+Use um jeito ou o outro. Se os dois estiverem lá, a cópia embutida roda e a da lista de mods fica desligada.
+
+Mods de conteúdo funcionam junto com o Barohaka; o LuaCs não funciona com a cópia embutida.
 
 ## Teclas
 

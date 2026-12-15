@@ -16,6 +16,17 @@ public static class ClientBindingTests
     private static Type Internal(string name) => Client.Value.GetType(name, throwOnError: true)!;
 
     [Test]
+    public static void ModList_HasOnePluginAndTheLoaderOneStart()
+    {
+        // The game's plugin loader creates every IBarotraumaPlugin it finds; the installed loader calls GetMethod("Start").
+        Type[] plugins = Client.Value.GetTypes().Where(t => t.GetInterface("Barotrauma.Plugins.IBarotraumaPlugin") is not null).ToArray();
+        Check.Equal(1, plugins.Length, "plugins in the client assembly");
+        Check.True(plugins[0].IsPublic && plugins[0].GetConstructor(Type.EmptyTypes) is not null, "the plugin can be created");
+        Type entry = Client.Value.GetType("Barohaka.Entry", throwOnError: true)!;
+        Check.Equal(1, entry.GetMethods(BindingFlags.Public | BindingFlags.Static).Count(m => m.Name == "Start"), "public Start methods");
+    }
+
+    [Test]
     public static void LinkCheck_ResolvesEveryGameReference()
     {
         MethodInfo run = Internal("Barohaka.Compatibility.LinkCheck").GetMethod("Run", BindingFlags.Public | BindingFlags.Static)!;

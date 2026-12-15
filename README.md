@@ -8,7 +8,7 @@ mission, a tactical map, a sonar that sees further, and aim assistance for turre
 It also has an item and loadout menu on F3, made for training (setting up drills, trying weapons and kits). It comes
 switched off and isn't meant for real games.
 
-For Barotrauma 1.15.38.1 on Linux (Steam). Other players don't need the mod.
+For Barotrauma 1.15.38.1 on Windows and Linux. Other players don't need the mod.
 
 ## Features
 
@@ -47,7 +47,17 @@ In multiplayer it only works with the mod on the server and the host's permissio
 
 ## Installing
 
-You need the game on Steam (Linux), the [.NET 10 SDK](https://dotnet.microsoft.com/download), git and bash.
+### As a mod (Windows and Linux)
+
+Subscribe to Barohaka on the Steam Workshop, or download `Barohaka-<version>.zip` from
+[Releases](https://github.com/dahaka637/barohaka/releases) and extract it into the game's `LocalMods` folder. Then
+enable Barohaka in the game's mod list. The game asks you to allow the mod's code the first time; that's expected, it's
+a C# mod.
+
+### Built into the game (Linux only)
+
+The other way, for Linux, puts Barohaka into the game itself, outside the mod list. You need the
+[.NET 10 SDK](https://dotnet.microsoft.com/download), git and bash.
 
 1. Verify the game files in Steam (Properties → Installed Files → Verify).
 2. Close the game and any server, then in a terminal:
@@ -61,7 +71,9 @@ You need the game on Steam (Linux), the [.NET 10 SDK](https://dotnet.microsoft.c
 To update: `git pull && ./barohaka install`. To remove: `./barohaka restore`, then delete the folder. When Steam
 updates the game, verify the files again, then run `./barohaka baseline` and `./barohaka install`.
 
-Barohaka doesn't go in the mod list. Content mods work alongside it; LuaCs doesn't.
+Use one way or the other. If both are there, the built-in copy runs and the mod list's stays off.
+
+Content mods work alongside Barohaka; LuaCs doesn't work with the built-in copy.
 
 ## Keys
 

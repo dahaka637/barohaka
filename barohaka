@@ -4,6 +4,7 @@
 #   ./barohaka build              client and server assemblies (Release)
 #   ./barohaka stage              build, patch the baseline, run the game tests against the stage
 #   ./barohaka install            stage, then install into the game (game must be closed)
+#   ./barohaka package            stage, then the mod-list package: build/mod, build/release zip, LocalMods/BarohakaMod
 #   ./barohaka smoke server|client start the installed game briefly and show Barohaka's start-up lines
 #   ./barohaka scenario          scripted in-game scenario (aim, settings tab, free camera, F3), JSON report
 #   ./barohaka scenario-mp       the same lock and fire over a real connection to a local dedicated server
@@ -27,9 +28,10 @@ case "${1:-}" in
   build) build ;;
   stage) tests; installertests; build; installer stage "$version"; gametests ;;
   install) tests; installertests; build; installer stage "$version"; gametests; installer install ;;
+  package) tests; installertests; build; installer stage "$version"; gametests; installer package "$version" ;;
   smoke) "$root/tools/smoke.sh" "${2:-server}" "${3:-150}" ;;
   scenario) "$root/tools/scenario.sh" "${2:-300}" "${3:-}" "${4:-}" ;;
   scenario-mp) "$root/tools/scenario-mp.sh" "${2:-420}" ;;
   status|baseline|check|restore) installer "$1" ;;
-  *) sed -n '2,10p' "$0"; exit 2 ;;
+  *) sed -n '2,11p' "$0"; exit 2 ;;
 esac

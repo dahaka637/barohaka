@@ -71,6 +71,21 @@ public sealed class FakeGame : IDisposable
     }
 
     /// <summary>
+    /// Replaces the built client with a real assembly that references the Linux MonoGame, as the real build does: the
+    /// mod-list package reads it to make the Windows copy.
+    /// </summary>
+    public string WriteBuiltClient()
+    {
+        string path = Path.Combine(Repository, "build", "Client", "Barohaka.Client.dll");
+        var assembly = AssemblyDefinition.CreateAssembly(new AssemblyNameDefinition("Barohaka.Client", new Version(9, 9, 9, 0)), "Barohaka.Client", ModuleKind.Dll);
+        assembly.MainModule.AssemblyReferences.Add(new AssemblyNameReference(ModPackage.LinuxMonoGame, new Version(3, 7, 0, 0)));
+        assembly.MainModule.AssemblyReferences.Add(new AssemblyNameReference("Barotrauma", new Version(1, 15, 38, 1)));
+        assembly.Write(path);
+        File.WriteAllText(Path.Combine(Repository, "LICENSE"), "MIT License");
+        return path;
+    }
+
+    /// <summary>
     /// Makes the game look as the mod left it under its former name (Baroraka, up to 0.4.56): both assemblies carrying
     /// that loader, its folder with its files, and its install record over all of them.
     /// </summary>

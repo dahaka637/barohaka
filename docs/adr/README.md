@@ -14,5 +14,6 @@
 | [0010](0010-free-camera-through-the-spectating-segment.md) | Free camera relevance through the game's spectating segment | Accepted |
 | [0011](0011-own-console-commands.md) | Own console commands for the F3 menu (`f3spawn`, `f3loadout`) | Accepted |
 | [0012](0012-server-intel-for-the-owner.md) | The server tells its owner what only it knows (`f3intel`) | Accepted |
+| [0013](0013-mod-list-package.md) | Barohaka as a mod in the game's mod list (Windows and Linux) | Accepted |
 
 Format: Status, Context, Decision, Alternatives, Consequences.

@@ -13,7 +13,10 @@ namespace Barohaka.Compatibility;
 internal static class LinkCheck
 {
     /// <summary>Assemblies whose members are checked; the BCL is assumed present.</summary>
-    private static readonly string[] Checked = ["Barotrauma", "DedicatedServer", "BarotraumaCore", "XNATypes", "Farseer.NetStandard", "MonoGame.Framework", "Lidgren.NetStandard", "0Harmony"];
+    private static readonly string[] Checked = ["Barotrauma", "DedicatedServer", "BarotraumaCore", "XNATypes", "Farseer.NetStandard", "Lidgren.NetStandard", "0Harmony"];
+
+    /// <summary>The game's MonoGame goes by its platform (MonoGame.Framework.Linux.NetStandard, .Windows.NetStandard).</summary>
+    private const string MonoGame = "MonoGame.Framework.";
 
     /// <summary>
     /// Returns the unresolved references ("Type::Member: reason"); empty means compatible. Members of generic
@@ -89,6 +92,6 @@ internal static class LinkCheck
             return false;
         }
         string name = metadata.GetString(metadata.GetAssemblyReference((AssemblyReferenceHandle)scope).Name);
-        return Array.IndexOf(Checked, name) >= 0;
+        return Array.IndexOf(Checked, name) >= 0 || name.StartsWith(MonoGame, StringComparison.Ordinal);
     }
 }

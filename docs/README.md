@@ -12,7 +12,12 @@ and bash. The mod targets .NET 8 like the game; the tools and tests run on .NET 
 ./barohaka build     # client and server assemblies
 ./barohaka stage     # build, patch a copy of the game, run the game tests against the real assemblies
 ./barohaka install   # stage, then install into the game (the game and any server must be closed)
+./barohaka package   # stage, then the mod-list package: build/mod, the release zip, and LocalMods/BarohakaMod
 ```
+
+Two ways into the game, from the same build: `install` patches a loader into the Linux game ([ADR-0001](adr/0001-guarded-loader.md));
+`package` makes the content package the game's own plugin loader starts, for Linux and Windows
+([ADR-0013](adr/0013-mod-list-package.md)). `LocalMods/BarohakaMod` is what the in-game Workshop publisher uploads.
 
 `./barohaka status`, `check`, `baseline` and `restore` drive the installer directly.
 

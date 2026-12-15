@@ -8,6 +8,8 @@
   <ItemGroup>
     <Compile Include="../Barohaka.Tests/Runner/*.cs" LinkBase="Runner" />
     <Compile Include="../Barohaka.Tests/Fixtures/Repo.cs" LinkBase="Fixtures" />
+    <!-- The mod-list package's retargeting, tested against a Windows-shaped game (WindowsClientTests). -->
+    <Compile Include="../../tools/Barohaka.Installer/ModPackage.cs" LinkBase="Installer" />
     <Reference Include="Mono.Cecil"><HintPath>$(GameDir)Mono.Cecil.dll</HintPath></Reference>
   </ItemGroup>
 </Project>

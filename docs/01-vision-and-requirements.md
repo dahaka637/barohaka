@@ -29,8 +29,9 @@ when it does not. Nothing else asks the server: hostility, between allies includ
 - Revealing what the server does not send, except what a server running Barohaka chooses to tell its owner
   (ADR-0010, ADR-0012). Everything else marks data the client already has.
 - Changing game balance: damage, rotation speed, reload, spread or physics.
-- Windows and macOS: the build references the Linux MonoGame assembly and the scripts are bash. The mod code itself is
-  portable; a port is possible but not maintained.
+- macOS, and installing into the game outside Linux: the installer is bash on a pristine copy of the Linux game. Windows
+  players use the mod-list package (ADR-0013), whose Windows client is the Linux build retargeted to the Windows
+  MonoGame.
 
 ## 4. Anti-goals (failure even if it works)
 

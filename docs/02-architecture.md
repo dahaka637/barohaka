@@ -20,6 +20,11 @@
 Nothing in the game's manifests or configuration references Barohaka. Removing `<game>/Barohaka` leaves a game that starts
 and reports "did not start" once on the console.
 
+The same assemblies also reach the game as a mod in its mod list (ADR-0013): the game's own plugin loader reads the
+package's `plugin.xml`, loads the client for its platform (Linux, or Windows with the MonoGame reference renamed) or the
+server, and creates `Plugin`, which starts `Entry` at the same point as the injected loader and stops it when the
+package is disabled. A game carrying the injected loader runs that copy; the mod list's stays off.
+
 ## 2. Principles
 
 | # | Principle | Consequence | ADR |

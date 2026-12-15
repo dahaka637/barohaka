@@ -211,6 +211,65 @@ public sealed class Operations(Layout layout, TextWriter output, Func<string?>? 
         return 0;
     }
 
+    /// <summary>
+    /// Writes the mod-list package (<see cref="ModPackage"/>) from the build into build/mod and zips it into build/release,
+    /// then copies it to &lt;game&gt;/LocalMods/BarohakaMod for the in-game Workshop publisher (only with the game closed),
+    /// keeping the Workshop id the publisher wrote there.
+    /// </summary>
+    public int Package(string modVersion)
+    {
+        BaselineRecord? baseline = Files.ReadJson<BaselineRecord>(Path.Combine(layout.Baseline, "baseline.json"));
+        if (baseline is null)
+        {
+            return Fail("no baseline; run: barohaka baseline");
+        }
+        foreach (string side in new[] { "Client", "Server" })
+        {
+            string built = Path.Combine(layout.Build, side, $"Barohaka.{side}.dll");
+            if (!File.Exists(built))
+            {
+                return Fail($"{built} is missing; build first (barohaka build)");
+            }
+        }
+        string local = Path.Combine(layout.Game, "LocalMods", ModPackage.LocalFolder);
+        string? workshopId = ModPackage.WorkshopIdOf(local);
+        string package = Path.Combine(layout.Build, "mod", ModPackage.Name);
+        ModPackage.Write(layout.Build, package, modVersion, baseline.GameVersion, Path.Combine(layout.Repository, "LICENSE"), workshopId,
+            [layout.Baseline, layout.Game]);
+        string zip = Path.Combine(layout.Build, "release", $"{ModPackage.Name}-{modVersion}.zip");
+        ModPackage.Zip(package, zip);
+
+        string windows = Path.Combine(package, "bin", "Client", "Windows", "Barohaka.Client.dll");
+        output.WriteLine($"packaged {ModPackage.Name} {modVersion} for game {baseline.GameVersion}{(workshopId is null ? "" : $", Workshop item {workshopId}")}: {package}");
+        output.WriteLine($"  Windows client references: {string.Join(", ", ModPackage.References(windows).Where(r => r.StartsWith("MonoGame", StringComparison.Ordinal)))}");
+        foreach (string file in new[] { zip }.Concat(Directory.EnumerateFiles(package, "*.dll", SearchOption.AllDirectories).Order(StringComparer.Ordinal)))
+        {
+            output.WriteLine($"  sha256 {ModPackage.Sha256(file)}  {Path.GetRelativePath(layout.Build, file)}");
+        }
+
+        if (runningGame() is { } running)
+        {
+            output.WriteLine($"{running} is running: LocalMods/{ModPackage.LocalFolder} left as it was");
+            return 0;
+        }
+        string staging = local + ".new";
+        if (Directory.Exists(staging))
+        {
+            Directory.Delete(staging, recursive: true);
+        }
+        foreach (string file in Directory.EnumerateFiles(package, "*", SearchOption.AllDirectories))
+        {
+            Files.CopyAtomically(file, Path.Combine(staging, Path.GetRelativePath(package, file)));
+        }
+        if (Directory.Exists(local))
+        {
+            Directory.Delete(local, recursive: true);
+        }
+        Directory.Move(staging, local);
+        output.WriteLine($"copied to {local} (Mods → Publish in the game uploads it to the Workshop)");
+        return 0;
+    }
+
     /// <summary>Installs or updates the staged build. Replaces the legacy Dahaka integration when it is present.</summary>
     public int Install()
     {
