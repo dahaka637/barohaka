@@ -24,6 +24,8 @@ internal sealed partial class AimModule
             picture.PathCount = 0;
             picture.HasFocus = false;
             picture.GhostSub = null;
+            // The guide belongs to the picture: kept, a turret's target would hold the focus of the weapon taken next.
+            GuideTarget = null;
             return;
         }
         picture.OwnSubmarine = weapon.Item.Submarine;
@@ -123,8 +125,9 @@ internal sealed partial class AimModule
         Submarine? moving = GuideTarget?.Submarine;
         PathEnd end = PathEnd.Horizon;
         // Bodies too, living or dead: a round stops on the first one it meets. One filter for the whole path.
-        Predicate<Fixture> meets = fixture => !BelongsTo(fixture.Body.UserData, own) && !BelongsTo(fixture.Body.UserData, moving)
-            && !IsCharacter(fixture.Body.UserData, me) && !IgnoredByRounds(fixture.Body.UserData);
+        (pathOwn, pathMoving, pathShooter) = (own, moving, me);
+        Predicate<Fixture> meets = pathMeets ??= fixture => !BelongsTo(fixture.Body.UserData, pathOwn) && !BelongsTo(fixture.Body.UserData, pathMoving)
+            && !IsCharacter(fixture.Body.UserData, pathShooter!) && !IgnoredByRounds(fixture.Body.UserData);
         // The own walls are only looked for where the path runs near the own submarine (sim units, with a margin).
         Vector2 ownCenter = own is null ? Vector2.Zero : own.WorldPosition / 100f;
         float ownReach = own is null ? 0f : MathF.Max(own.Borders.Width, own.Borders.Height) / 100f;
@@ -255,7 +258,8 @@ internal sealed partial class AimModule
         }
         ShotModel model = weapon.Shot.Hitscan ? weapon.Shot with { HitscanRange = MathF.Min(weapon.Shot.HitscanRange, HandRayMetres) } : weapon.Shot;
         float horizon = weapon.ReachSeconds > 0f ? MathF.Min(weapon.ReachSeconds, HandHorizonSeconds) : HandHorizonSeconds;
-        int count = FlightPath.Sample(model, weapon.Launcher, weapon.BarrelAngle, weapon.SubmergedFraction, horizon, HandTicksPerPoint, handBuffer);
+        int count = FlightPath.Sample(model, weapon.Launcher, weapon.BarrelAngle, weapon.SubmergedFraction, horizon, HandTicksPerPoint, handBuffer,
+            medium: medium.At);
         if (count < 2)
         {
             return;
@@ -267,7 +271,8 @@ internal sealed partial class AimModule
             return;
         }
         PathEnd end = PathEnd.Horizon;
-        Predicate<Fixture> meets = fixture => !IsCharacter(fixture.Body.UserData, me) && !IgnoredByRounds(fixture.Body.UserData);
+        handShooter = me;
+        Predicate<Fixture> meets = handMeets ??= fixture => !IsCharacter(fixture.Body.UserData, handShooter!) && !IgnoredByRounds(fixture.Body.UserData);
         for (int i = 1; i < count; i++)
         {
             Vector2 a = new(handBuffer[i - 1].X, handBuffer[i - 1].Y), b = new(handBuffer[i].X, handBuffer[i].Y);

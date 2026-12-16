@@ -76,8 +76,9 @@ internal static class TacticalRenderer
     private static void DrawTrails(SpriteBatch sb, RoundTracks tracks, in Viewport view, float width, float s)
     {
         double now = Barotrauma.Timing.TotalTime;
-        foreach (RoundTracks.Track track in tracks.Tracks)
+        for (int n = 0; n < tracks.Tracks.Count; n++)
         {
+            RoundTracks.Track track = tracks.Tracks[n];
             if (track.Count == 0)
             {
                 continue;
@@ -161,7 +162,7 @@ internal static class TacticalRenderer
     {
         RoundSource.Own => Theme.Friendly,
         RoundSource.Hostile => Theme.Hostile,
-        _ => Theme.Neutral,
+        _ => Theme.Steel,
     };
 
     private struct TerrainState
@@ -200,8 +201,9 @@ internal static class TacticalRenderer
             grid.Query(new NumVector2(min.X, min.Y), new NumVector2(max.X, max.Y), ref state,
                 static (ref FillState st, int id) => FillCell(ref st, st.Terrain.Cells[id], st.Terrain.CellVertices));
         }
-        foreach (TerrainCell cell in terrain.DynamicCells)
+        for (int i = 0; i < terrain.DynamicCells.Count; i++)
         {
+            TerrainCell cell = terrain.DynamicCells[i];
             FillCell(ref state, cell, terrain.DynamicVertices);
         }
     }
@@ -286,7 +288,7 @@ internal static class TacticalRenderer
             return;
         }
         var (min, max) = view.WorldBounds();
-        var state = new TerrainState { Batch = sb, View = view, Width = width, Color = Theme.Neutral * 0.75f };
+        var state = new TerrainState { Batch = sb, View = view, Width = width, Color = Theme.Steel * 0.75f };
         grid.Query(new NumVector2(min.X, min.Y), new NumVector2(max.X, max.Y), ref state, static (ref TerrainState st, in Segment segment) =>
         {
             Vector2 a = st.View.ToScreen(new Vector2(segment.A.X, segment.A.Y));
@@ -297,8 +299,9 @@ internal static class TacticalRenderer
             }
             Rendering.Draw.Line(st.Batch, a, b, st.Color, st.Width, shadow: false);
         });
-        foreach (Segment segment in scene.Terrain.Dynamic)
+        for (int i = 0; i < scene.Terrain.Dynamic.Count; i++)
         {
+            Segment segment = scene.Terrain.Dynamic[i];
             Vector2 a = view.ToScreen(new Vector2(segment.A.X, segment.A.Y));
             Vector2 b = view.ToScreen(new Vector2(segment.B.X, segment.B.Y));
             if (Vector2.DistanceSquared(a, b) >= 0.25f && view.ClipSegment(ref a, ref b))
@@ -319,8 +322,9 @@ internal static class TacticalRenderer
         Vector2 mouse = Barotrauma.PlayerInput.MousePosition;
         HazardZone? hovered = null;
         float hoveredRadius = float.MaxValue;
-        foreach (HazardZone zone in scene.Hazards)
+        for (int n = 0; n < scene.Hazards.Count; n++)
         {
+            HazardZone zone = scene.Hazards[n];
             Vector2 center = view.ToScreen(zone.Position);
             float radius = zone.Radius * view.Scale;
             if (radius < 2f || !view.Contains(center) && Vector2.Distance(center, view.ScreenCenter) - radius > view.HalfSize.Length())
@@ -426,8 +430,9 @@ internal static class TacticalRenderer
     /// </summary>
     private static void DrawHostileSubmarines(SpriteBatch sb, TacticalScene scene, in Viewport view, float width, float s, Rendering.TextCache labels, string metres)
     {
-        foreach (Outline outline in scene.Outlines)
+        for (int i = 0; i < scene.Outlines.Count; i++)
         {
+            Outline outline = scene.Outlines[i];
             if (outline.IsOwn || outline.Relation != Relation.Hostile)
             {
                 continue;
@@ -472,8 +477,9 @@ internal static class TacticalRenderer
 
     private static void DrawRooms(SpriteBatch sb, TacticalScene scene, in Viewport view, float width)
     {
-        foreach (Room room in scene.Rooms)
+        for (int i = 0; i < scene.Rooms.Count; i++)
         {
+            Room room = scene.Rooms[i];
             Vector2 a = view.ToScreen(room.Min), b = view.ToScreen(room.Max);
             Vector2 min = Vector2.Min(a, b), max = Vector2.Max(a, b);
             if (!view.Contains((min + max) / 2f) || max.X - min.X < 2f)
@@ -511,16 +517,18 @@ internal static class TacticalRenderer
     private static void DrawDamage(SpriteBatch sb, TacticalScene scene, in Viewport view, float width, float s, bool withDoors)
     {
         float least = 2.5f * s;
-        foreach (WallDamage damage in scene.WallDamage)
+        for (int i = 0; i < scene.WallDamage.Count; i++)
         {
+            WallDamage damage = scene.WallDamage[i];
             // Damage is amber to orange, never the hostile red: it must not read as an enemy on the map.
             Color color = Color.Lerp(Theme.Lock, Theme.Vent, damage.Fraction) * (0.45f + 0.5f * damage.Fraction);
             FillAtLeast(sb, view, damage.Min, damage.Max, least, color);
         }
         if (withDoors)
         {
-            foreach (DoorMark door in scene.Doors)
+            for (int i = 0; i < scene.Doors.Count; i++)
             {
+                DoorMark door = scene.Doors[i];
                 Color color = door.State switch
                 {
                     DoorState.Broken => Theme.Vent,
@@ -530,8 +538,9 @@ internal static class TacticalRenderer
                 FillAtLeast(sb, view, door.Min, door.Max, 1.5f * s, color);
             }
         }
-        foreach (Breach breach in scene.Breaches)
+        for (int i = 0; i < scene.Breaches.Count; i++)
         {
+            Breach breach = scene.Breaches[i];
             // An opening to the sea: orange with a water-blue cross over it (a leak), unlike any contact mark.
             Color color = (breach.Outer ? Theme.Vent : Theme.Lock) * (0.6f + 0.4f * breach.Open);
             Vector2 center = FillAtLeast(sb, view, breach.Min, breach.Max, 3f * s, color);
@@ -562,8 +571,9 @@ internal static class TacticalRenderer
     private static void DrawOutlines(SpriteBatch sb, TacticalScene scene, in Viewport view, float width)
     {
         IReadOnlyList<Vector2> points = scene.OutlinePoints;
-        foreach (Outline outline in scene.Outlines)
+        for (int n = 0; n < scene.Outlines.Count; n++)
         {
+            Outline outline = scene.Outlines[n];
             Color color = OutlineColor(outline) * (outline.IsOwn ? 0.85f : outline.Kind == SubmarineKind.Wreck ? 0.65f : 0.9f);
             for (int i = 0; i < outline.Count; i++)
             {
@@ -585,8 +595,9 @@ internal static class TacticalRenderer
         {
             return;
         }
-        foreach (Outline outline in scene.Outlines)
+        for (int i = 0; i < scene.Outlines.Count; i++)
         {
+            Outline outline = scene.Outlines[i];
             if (outline.IsOwn || hostileLabelled && outline.Relation == Relation.Hostile)
             {
                 continue;
@@ -670,8 +681,9 @@ internal static class TacticalRenderer
     private static void DrawCorpses(SpriteBatch sb, TacticalScene scene, in Viewport view, float width, float s)
     {
         Color color = Theme.Ink * 0.45f;
-        foreach (Vector2 corpse in scene.Corpses)
+        for (int i = 0; i < scene.Corpses.Count; i++)
         {
+            Vector2 corpse = scene.Corpses[i];
             Vector2 at = view.ToScreen(corpse);
             if (!view.Contains(at))
             {
@@ -691,8 +703,9 @@ internal static class TacticalRenderer
 
     private static void DrawContacts(SpriteBatch sb, TacticalScene scene, in Viewport view, float width, float s, bool selfMarker)
     {
-        foreach (Contact contact in scene.Contacts)
+        for (int i = 0; i < scene.Contacts.Count; i++)
         {
+            Contact contact = scene.Contacts[i];
             Vector2 point = view.ToScreen(contact.Position);
             if (!view.Contains(point))
             {

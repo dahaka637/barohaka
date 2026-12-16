@@ -10,10 +10,11 @@ using Microsoft.Xna.Framework.Graphics;
 namespace Barohaka.FreeCamera;
 
 /// <summary>
-/// Free camera (F4): the view detaches from the character and moves with the player's own movement keys; the wheel zooms
+/// Free camera (the vision's key, F4, when the settings make it available): the view detaches from the character and moves with the player's own movement keys; the wheel zooms
 /// beyond the usual limit; Shift is fast, Ctrl precise. The character stands still (its inputs are cleared after the game
 /// reads them). Line of sight is lifted so the view is not black away from the character (the light itself is the sight mode's, see VisionModule).
-/// Everything changed is restored on exit. In multiplayer the server still streams only around the character.
+/// Everything changed is restored on exit. In multiplayer a server without Barohaka streams only around the character; one
+/// with it also around the free view (docs/adr/0010).
 /// Entered at a sonar (piloting), the terminal is let go, so its display does not stay over the free view.
 /// </summary>
 internal sealed class FreeCameraModule(ClientContext context) : Module, IUpdates, ICursorHook, IDrawsHud, IGuiLayer
@@ -42,7 +43,8 @@ internal sealed class FreeCameraModule(ClientContext context) : Module, IUpdates
 
     internal bool Active => active;
 
-    public override bool IsWanted(BarohakaSettings settings) => settings.General.Vision;
+    /// <summary>Only when the player wants it available; otherwise the same key opens the quick options (<see cref="Interface.QuickMenuModule"/>).</summary>
+    public override bool IsWanted(BarohakaSettings settings) => settings.General.Vision && settings.General.FreeCamera;
 
     protected internal override void OnDisable() => Exit();
 
@@ -174,7 +176,7 @@ internal sealed class FreeCameraModule(ClientContext context) : Module, IUpdates
             }
             Aim.Relation relation = sub == me.Submarine ? Aim.Relation.Friendly : context.Hostility.Of(me, sub, now);
             Color color = Tactical.TacticalRenderer.ColorOf(relation);
-            string name = sub.Info.DisplayName.Value;
+            string name = context.Hostility.Label(me, sub, now);
             var (distance, distanceSize) = context.TextCache.Number(metres, (int)MathF.Round(Vector2.Distance(sub.WorldPosition, me.WorldPosition) / 100f));
             Vector2 nameSize = context.TextCache.Measure(name);
             Vector2 point = cam.WorldToScreen(sub.WorldPosition);

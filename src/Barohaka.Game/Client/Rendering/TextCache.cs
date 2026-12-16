@@ -5,15 +5,25 @@ namespace Barohaka.Rendering;
 
 /// <summary>
 /// Measured, formatted strings reused across frames, so per-frame labels (distances, times) allocate nothing after warm-up.
-/// Cleared when the language or the UI scale changes.
+/// Cleared when the language, the UI scale or the game's text scale changes (<see cref="LayoutVersion"/>).
 /// </summary>
 internal sealed class TextCache
 {
+    /// <summary>
+    /// Changes whenever measured text changes size: the mod's language, the UI scale <paramref name="scale"/> the text is
+    /// laid out at, and the game's text scale (which sizes its fonts, <c>GUIStyle.RecalculateFonts</c>, and is not in
+    /// <c>GUI.Scale</c>).
+    /// </summary>
+    public static int LayoutVersion(float scale) =>
+        HashCode.Combine(Barohaka.Localization.Texts.Localizer.Version, scale, GameSettings.CurrentConfig.Graphics.TextScale);
+
     /// <summary>Entries kept before the cache resets itself.</summary>
     private const int Capacity = 4096;
 
     private readonly Dictionary<(string Format, int Value), (string Text, Vector2 Size)> numbers = new();
     private readonly Dictionary<(string Format, int Value), (string Text, Vector2 Size)> tenths = new();
+    private readonly Dictionary<(string Format, int Low, int High), (string Text, Vector2 Size)> ranges = new();
+    private readonly Dictionary<(string Text, int Count), (string Text, Vector2 Size)> times = new();
     private readonly Dictionary<string, Vector2> sizes = new(StringComparer.Ordinal);
     private GUIFont? font;
 
@@ -22,7 +32,50 @@ internal sealed class TextCache
         font = newFont;
         numbers.Clear();
         tenths.Clear();
+        ranges.Clear();
+        times.Clear();
         sizes.Clear();
+    }
+
+    /// <summary>One label for several of the same: "Crawler Egg ×4".</summary>
+    public (string Text, Vector2 Size) Times(string text, int count)
+    {
+        var key = (text, count);
+        if (times.TryGetValue(key, out var entry))
+        {
+            return entry;
+        }
+        if (times.Count >= Capacity)
+        {
+            times.Clear();
+        }
+        string label = text + " ×" + count.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        entry = (label, Measure(label));
+        times[key] = entry;
+        return entry;
+    }
+
+    /// <summary>Formats a span of whole values with a composite format such as "{0} m": "5–8 m"; one value when they agree.</summary>
+    public (string Text, Vector2 Size) Range(string format, int low, int high)
+    {
+        if (low == high)
+        {
+            return Number(format, low);
+        }
+        var key = (format, low, high);
+        if (ranges.TryGetValue(key, out var entry))
+        {
+            return entry;
+        }
+        if (ranges.Count >= Capacity)
+        {
+            ranges.Clear();
+        }
+        var culture = System.Globalization.CultureInfo.InvariantCulture;
+        string text = string.Format(culture, format, low.ToString(culture) + "–" + high.ToString(culture));
+        entry = (text, Measure(text));
+        ranges[key] = entry;
+        return entry;
     }
 
     /// <summary>Formats <paramref name="value"/> with a composite format such as "{0} m".</summary>

@@ -35,9 +35,14 @@ internal static class ClientHooks
         yield return ("Projectile.LaunchProjSpecific", AccessTools.Method(typeof(Barotrauma.Items.Components.Projectile), "LaunchProjSpecific",
             [typeof(Microsoft.Xna.Framework.Vector2), typeof(Microsoft.Xna.Framework.Vector2)]), nameof(RayTracedPostfix));
         yield return ("GameScreen.AddToGUIUpdateList", AccessTools.Method(typeof(GameScreen), nameof(GameScreen.AddToGUIUpdateList)), nameof(GuiListPostfix));
+        yield return ("Camera.MoveCamera", AccessTools.Method(typeof(Camera), nameof(Camera.MoveCamera), [typeof(float), typeof(bool), typeof(bool), typeof(bool), typeof(bool?)]), nameof(MoveCameraPostfix));
+#if SPECIAL
+        // The free camera's position for a Barohaka server (special edition, docs/adr/0015).
         yield return ("Camera.ClientWrite", AccessTools.Method(typeof(Camera), nameof(Camera.ClientWrite)), nameof(CameraWritePostfix));
+        // The server's replies for traitor intel and the spawn menu (special edition, docs/adr/0015).
         yield return ("DebugConsole.NewMessage", AccessTools.Method(AccessTools.TypeByName("Barotrauma.DebugConsole"), "NewMessage",
             [typeof(string), typeof(Microsoft.Xna.Framework.Color?), typeof(bool)]), nameof(ConsoleMessagePostfix));
+#endif
         yield return ("Character.AddAttacker", AccessTools.Method(typeof(Character), nameof(Character.AddAttacker), [typeof(Character), typeof(float)]), nameof(BlowPostfix));
         yield return ("SubmarineEncounterMission.SonarLabels", AccessTools.PropertyGetter(typeof(SubmarineEncounterMission), nameof(SubmarineEncounterMission.SonarLabels)),
             nameof(EncounterSonarPostfix));
@@ -138,6 +143,7 @@ internal static class ClientHooks
         }
     }
 
+#if SPECIAL
     /// <summary>
     /// While the free camera is on, sends the camera position in the game's own spectating segment (the game sends it only
     /// for dead players). A Barohaka server streams the camera's surroundings to entitled clients; a vanilla one ignores it.
@@ -159,7 +165,9 @@ internal static class ClientHooks
             Log.Error("camera", e);
         }
     }
+#endif
 
+#if SPECIAL
     // May run on any thread (the game queues console lines from anywhere): only a thread-safe hand-over.
     private static void ConsoleMessagePostfix(string msg)
     {
@@ -173,6 +181,7 @@ internal static class ClientHooks
             Log.Error("intel", e);
         }
     }
+#endif
 
     private static void BlowPostfix(Character __instance, Character character, float damage)
     {
@@ -190,9 +199,11 @@ internal static class ClientHooks
     {
         try
         {
-            if (ClientRuntime.Instance?.Context.Settings.Current is { } settings)
+            // Only while the vision may run (the Barohaka headset, docs/adr/0014) and the sonar overlay, which shows the
+            // submarine where it is, does: paused or off, the game's sonar keeps its own guesses.
+            if (ClientRuntime.Instance is { SonarOverlayLive: true, Context: { VisionAllowed: true } context })
             {
-                Intel.IntelModule.ReplaceGuesses(__instance, ref __result, settings);
+                Intel.IntelModule.ReplaceGuesses(__instance, ref __result, context.Settings.Current);
             }
         }
         catch (Exception e)
@@ -261,6 +272,18 @@ internal static class ClientHooks
         try
         {
             ClientRuntime.Instance?.OnMoveCamera(__instance);
+        }
+        catch (Exception e)
+        {
+            Log.Error("camera", e);
+        }
+    }
+
+    private static void MoveCameraPostfix(Camera __instance)
+    {
+        try
+        {
+            ClientRuntime.Instance?.OnMovedCamera(__instance);
         }
         catch (Exception e)
         {

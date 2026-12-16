@@ -1,5 +1,6 @@
 using System.Globalization;
 using Barohaka.Core.Loadouts;
+using Barohaka.Interface;
 using Barohaka.Localization;
 using Barohaka.Rendering;
 using Barotrauma;
@@ -106,7 +107,11 @@ internal sealed class LoadoutPage(Ui ui, SpawnWindow window)
         }
         else
         {
-            SpawnModule.LoadoutReplies.Clear(); // answers to nothing waiting (older requests)
+            // Answers to nothing waiting (older requests). Clear replaces the queue's segment even when empty: asked first.
+            if (!SpawnModule.LoadoutReplies.IsEmpty)
+            {
+                SpawnModule.LoadoutReplies.Clear();
+            }
         }
     }
 

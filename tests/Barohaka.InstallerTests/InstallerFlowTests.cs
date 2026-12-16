@@ -25,6 +25,38 @@ public static class InstallerFlowTests
     }
 
     [Test]
+    public static void Install_FailingMidway_PutsTheGamesFilesBack()
+    {
+        // A read-only folder is how the failure is made; the installer itself runs on Linux alone (docs/01 §3).
+        if (OperatingSystem.IsWindows())
+        {
+            return;
+        }
+        using var game = new FakeGame();
+        string pristine = Files.Hash(game.Game("Barotrauma.dll"))!;
+        string server = Files.Hash(game.Game("DedicatedServer.dll"))!;
+        Ok(game.Operations.Baseline(), game, "baseline");
+        Ok(game.Operations.Stage("9.9.9"), game, "stage");
+        // The mod's folder takes no new file: the game's patched assemblies are already in place when it fails (they are
+        // installed first), and they must be put back from the snapshot.
+        string folder = game.Game("Barohaka");
+        Directory.CreateDirectory(folder);
+        File.SetUnixFileMode(folder, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        try
+        {
+            Check.Equal(1, game.Operations.Install(), game.Output.ToString());
+        }
+        finally
+        {
+            File.SetUnixFileMode(folder, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+        Check.True(game.Output.ToString().Contains("undoing", StringComparison.Ordinal), game.Output.ToString());
+        Check.Equal(pristine, Files.Hash(game.Game("Barotrauma.dll")), "the game's assembly is back");
+        Check.Equal(server, Files.Hash(game.Game("DedicatedServer.dll")), "and the server's");
+        Check.Equal(GameState.Pristine, game.Operations.Detect(out _));
+    }
+
+    [Test]
     public static void FormerName_IsReplacedByTheNextInstall()
     {
         using var game = new FakeGame();

@@ -1,3 +1,4 @@
+using Barohaka.Interface;
 using Barohaka.Localization;
 using Barohaka.Rendering;
 using Barohaka.Runtime;
@@ -43,8 +44,12 @@ internal sealed class SpawnWindow
     private string title = "", catalogTab = "", loadoutTab = "", keys = "";
     private Vector2 titleSize;
 
+    private readonly ClientContext context;
+    private string keysFor = "";
+
     public SpawnWindow(ClientContext context, Action<ItemPrefab, int, bool> spawn, Action close)
     {
+        this.context = context;
         ui = new Ui(context.TextCache);
         catalog = new CatalogPage(context, ui, this, spawn);
         loadouts = new LoadoutPage(ui, this);
@@ -117,10 +122,10 @@ internal sealed class SpawnWindow
     private void Build()
     {
         // The window first, then the pages' text fields over it, then the layer with the pop-up and the hint over those.
-        root = new GUICustomComponent(new RectTransform(Vector2.One, GUI.Canvas), (sb, _) => Painted(sb, DrawWindow)) { CanBeFocused = true };
+        root = new GUICustomComponent(new RectTransform(Vector2.One, GUI.Canvas), (sb, _) => Ui.Opaque(sb, DrawWindow, "spawn")) { CanBeFocused = true };
         catalog.Attach(root);
         loadouts.Attach(root);
-        _ = new GUICustomComponent(new RectTransform(Vector2.One, root.RectTransform), (sb, _) => Painted(sb, DrawTop)) { CanBeFocused = false };
+        _ = new GUICustomComponent(new RectTransform(Vector2.One, root.RectTransform), (sb, _) => Ui.Opaque(sb, DrawTop, "spawn")) { CanBeFocused = false };
     }
 
     private void ShowTab(bool loadoutsTab)
@@ -274,25 +279,6 @@ internal sealed class SpawnWindow
 
     // ---- Drawing ----------------------------------------------------------------------------------------------------
 
-    /// <summary>The window is drawn at full opacity whatever the HUD's own opacity is.</summary>
-    private static void Painted(SpriteBatch sb, Action<SpriteBatch> paint)
-    {
-        float opacity = Draw.Opacity;
-        Draw.Opacity = 1f;
-        try
-        {
-            paint(sb);
-        }
-        catch (Exception e)
-        {
-            Diagnostics.Log.Error("spawn", e);
-        }
-        finally
-        {
-            Draw.Opacity = opacity;
-        }
-    }
-
     private void DrawWindow(SpriteBatch sb)
     {
         Frame f = Lay();
@@ -389,42 +375,24 @@ internal sealed class SpawnWindow
 
         if (hintShown is { Length: > 0 } text && Timing.TotalTime - hintSince >= HintDelay)
         {
-            string[] lines = ui.Wrap(text, 360f * s);
-            float lineHeight = ui.Text.Measure("Ag").Y, widest = 0f;
-            foreach (string line in lines)
-            {
-                widest = MathF.Max(widest, ui.Text.Measure(line).X);
-            }
-            Vector2 pad = new(10f * s, 7f * s), size = new Vector2(widest, lines.Length * lineHeight) + pad * 2f;
-            float x = MathF.Min(ui.Mouse.X + 16f * s, GameMain.GraphicsWidth - size.X - 4f * s);
-            float y = ui.Mouse.Y + 22f * s;
-            if (y + size.Y > GameMain.GraphicsHeight - 4f * s)
-            {
-                y = ui.Mouse.Y - 10f * s - size.Y;
-            }
-            var box = new Box(x, y, size.X, size.Y);
-            Draw.Fill(sb, box.Min, box.Max, Theme.Shadow * 0.94f);
-            Draw.Brackets(sb, box.Min, box.Max, 5f * s, Theme.Ink * 0.55f, ui.Line);
-            for (int i = 0; i < lines.Length; i++)
-            {
-                string line = lines[i];
-                Draw.Text(sb, GUIStyle.SmallFont, line, new Vector2(box.X + pad.X, box.Y + pad.Y + i * lineHeight), Theme.Ink * 0.9f, Vector2.Zero, ui.Text.Measure(line));
-            }
+            ui.Tooltip(sb, text);
         }
     }
 
     private void RefreshTexts()
     {
-        int version = Texts.Localizer.Version * 31 + (int)(ui.S * 1000f);
-        if (textVersion == version)
+        int version = Rendering.TextCache.LayoutVersion(ui.S);
+        string bound = context.Settings.Current.Spawn.MenuBinding;
+        if (textVersion == version && keysFor == bound)
         {
             return;
         }
         textVersion = version;
+        keysFor = bound;
         title = Texts.Get("spawn.title").ToUpperInvariant();
         titleSize = GUIStyle.SubHeadingFont.MeasureString(title);
         catalogTab = Texts.Get("spawn.tab.catalog");
         loadoutTab = Texts.Get("spawn.tab.loadouts");
-        keys = Texts.Get("spawn.keys");
+        keys = Texts.Localizer.Format("spawn.keys", bound);
     }
 }

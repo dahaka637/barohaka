@@ -13,4 +13,5 @@
     <Reference Include="Barotrauma"><HintPath>$(BaselineDir)Barotrauma.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="MonoGame.Framework"><HintPath>$(GameDir)MonoGame.Framework.Linux.NetStandard.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
+  <Import Project="../Barohaka.Game/Edition.targets" />
 </Project>

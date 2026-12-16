@@ -31,7 +31,6 @@ internal enum DoorState : byte { Closed, Open, Broken }
 /// <summary>A door of the player's side: the opening it closes.</summary>
 internal readonly record struct DoorMark(Vector2 Min, Vector2 Max, DoorState State);
 
-/// <summary>A mission objective position.</summary>
 /// <summary>A mission objective on the map; <see cref="Exact"/> for an item the visor located itself (not the mission's label).</summary>
 internal readonly record struct Objective(Vector2 Position, string Label, bool Exact = false, Color Tint = default);
 
@@ -107,7 +106,6 @@ internal sealed class TacticalScene
     public static bool Verify() => TriggerAttacks is not null;
     public TerrainIndex Terrain { get; } = new();
 
-    /// <summary>Rounds in flight and instant rays, sampled every tick by the map and the sonar.</summary>
     private readonly Hostility hostility;
 
     public TacticalScene(Hostility hostility)
@@ -116,6 +114,7 @@ internal sealed class TacticalScene
         Tracks = new RoundTracks(hostility);
     }
 
+    /// <summary>Rounds in flight and instant rays, sampled every tick by the map and the sonar.</summary>
     public RoundTracks Tracks { get; }
 
     /// <summary>The point the snapshot was centred on.</summary>
@@ -256,7 +255,7 @@ internal sealed class TacticalScene
                 SubmarineType.Outpost or SubmarineType.OutpostModule or SubmarineType.BeaconStation or SubmarineType.Ruin => SubmarineKind.Station,
                 _ => SubmarineKind.Ship,
             };
-            outlines.Add(new Outline(start, hull.Count, relation, own, origin, sub.Info.DisplayName.Value, min, max, kind));
+            outlines.Add(new Outline(start, hull.Count, relation, own, origin, hostility.Label(me, sub, now), min, max, kind));
         }
     }
 

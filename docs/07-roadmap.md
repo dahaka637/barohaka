@@ -19,6 +19,18 @@
 - **Engineering:** guarded loader and installer (baseline, stage, snapshots, restore, migration from the former name),
   verified bindings, breakers, profiler, four test levels, translations into every language the game ships.
 
+## Done (2.0)
+
+- **Mod list (1.1):** Barohaka as a mod in the game's mod list, Linux and Windows (ADR-0013).
+- **The visor and two editions:** the public edition's vision comes from the Barohaka Tactical Visor (ADR-0014,
+  ADR-0015), whose enhanced vision the server part decides (ADR-0016); it is obtained as the game's own advanced
+  military gear: the armory and the military merchant, rare loot, a disembark perk (ADR-0017). Its options are in the
+  game's Mod settings and the F4 menu; the special edition keeps the training tools.
+- **Aim:** whatever part of a body shows is aimed at, by the surface the round meets; a held weapon turns about the
+  shoulder; the lead mark lies on the cursor's line; with a hand weapon the aim eases between points of the same body;
+  hand weapon zoom.
+- **Labels:** one board per frame, so no label covers another; labels saying the same thing close together join.
+
 ## Next
 
 Found in the 1.0 review and left for later on purpose (each is safe as it is; none blocks play):
@@ -26,6 +38,10 @@ Found in the 1.0 review and left for later on purpose (each is safe as it is; no
 1. **Terrain level of detail** for very wide map and sonar views (one chord per edge, cells as boxes when tiny).
 2. **Scenario coverage** for smart vision, the visor's intel, loadouts and hostility between allies (today covered by
    unit tests and play).
+
+Ideas discussed and not scheduled (2026-12-16): a bot wearing the visor gets enhanced vision; an arrow back to the
+submarine while diving; a marker shared between visor wearers; host rules for the aimlock on a server; a card with the
+keys the first time the visor is worn; the visor vulnerable to EMP (whether content alone can do it is not known).
 
 ## Not planned
 

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="Polish" nowhitespace="false" translatedname="Polski">
+  <entityname.barohaka>Wizjer taktyczny Barohaka</entityname.barohaka>
+  <entitydescription.barohaka>Inteligentny wizjer bojowy z noktowizją, śledzeniem zagrożeń, mapą taktyczną i wspomaganiem celowania.</entitydescription.barohaka>
+  <afflictionname.barohaka_enhancedvision>Ulepszone widzenie</afflictionname.barohaka_enhancedvision>
+  <afflictiondescription.barohaka_enhancedvision>Widzenie i celowanie ulepszone przez wizjer taktyczny.</afflictiondescription.barohaka_enhancedvision>
+  <disembarkperk.barohakavisors>Wizjery Barohaka</disembarkperk.barohakavisors>
+  <disembarkperkdescription.barohakavisors>Okręt wiezie wizjer taktyczny Barohaka dla każdego członka załogi.</disembarkperkdescription.barohakavisors>
+</infotexts>

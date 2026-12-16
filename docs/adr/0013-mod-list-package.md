@@ -1,6 +1,8 @@
 # ADR-0013 — Barohaka as a mod in the game's mod list
 
-- **Status:** Accepted (1.1.0).
+- **Status:** Accepted (1.1.0). Amended by ADR-0014: the package carries the Barohaka headset and is synced in
+  multiplayer; the mod list's copy runs in place of the installed one. Amended by ADR-0015: the package is built from
+  the public edition.
 - **Context:** The installed copy reaches the game through a loader patched into its assemblies (ADR-0001): Linux only
   (bash, a pristine copy of the Linux game, the Linux MonoGame) and outside the Workshop. Since 1.15.34.1 the game loads
   C# plugins from content packages itself (`Barotrauma.Plugins.IBarotraumaPlugin`, `PluginInfo` files), on every

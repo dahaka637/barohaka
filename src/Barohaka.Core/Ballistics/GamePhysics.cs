@@ -1,7 +1,7 @@
 namespace Barohaka.Core.Ballistics;
 
 /// <summary>
-/// Constants of Barotrauma 1.15.38.1 that decide where a projectile goes. Each one mirrors a literal in the game
+/// Constants of Barotrauma 1.15.40.0 that decide where a projectile goes. Each one mirrors a literal in the game
 /// (named in the comment); docs/03-aim-model.md derives the flight model from them. Sim units: 1 sim = 100 display px = 1 m.
 /// </summary>
 public static class GamePhysics

@@ -35,13 +35,22 @@ internal enum Relation : byte { Hostile, Neutral, Friendly }
 /// its line. The player can forgive everyone (the free camera's menu).
 /// </para>
 /// <para>
-/// Submarines: the own one and the own team's are friendly; outposts, wrecks, ruins and beacon stations are places,
-/// never hostile as a whole (whoever is inside is judged one by one); a submarine of a team hostile to the player's is
-/// hostile (pirate encounters, PvP); any other is hostile only while a hostile person is aboard (a provoked encounter
-/// crew), else neutral (the new neutral encounter submarines, traders). Submarine verdicts are cached briefly.
+/// Submarines, as the game's own turrets judge them (<c>Turret.IsAllowedToShootAtSub</c>): the own one and the own
+/// team's are friendly; outposts, wrecks, ruins and beacon stations are places, never hostile as a whole (whoever is
+/// inside is judged one by one); a submarine of a team hostile to the player's is hostile (pirates, PvP, the attacks on a
+/// player's outpost, travelling ones included: team 2; the outpost defence's: no team); any other is hostile only while
+/// someone aboard is hostile by the game's own state (<see cref="HostileByGame"/>), else neutral (the encounter
+/// submarines: transports, patrols, raids, team FriendlyNPC).
+/// </para>
+/// <para>
+/// A neutral crew turns on the players when they damage its submarine or its people, but only the server judges that
+/// (a client applies no hull damage with an attacker, and an NPC's hostile teams are never sent): on a client the sign is
+/// its guns. A round from another submarine's turret flying at the player's submarine, no creature or stranger in its
+/// way, makes that submarine hostile for the round, as the game's turrets fire only on what their crew holds hostile.
+/// Submarine verdicts are cached briefly; each change is written with its reason to hostility-log.txt.
 /// </para>
 /// </summary>
-internal sealed class Hostility
+internal sealed class Hostility(AimLog? log = null)
 {
     /// <summary>How long a submarine verdict stays valid, seconds.</summary>
     public const double SubmarineVerdictSeconds = 1.0;
@@ -78,7 +87,15 @@ internal sealed class Hostility
     private readonly Dictionary<Character, int> aimingAtCrew = new();
     private readonly List<Character> stale = [];
     private readonly GrudgeBook<Character> grudges = new();
-    private readonly Dictionary<Submarine, (Relation Relation, double At)> submarines = new();
+    /// <summary>How far a submarine's round is followed toward the player's submarine, display units (1 km).</summary>
+    private const float SubmarineFireRange = 100000f;
+
+    private readonly Dictionary<Submarine, Verdict> submarines = new();
+    private readonly Dictionary<Submarine, string> logged = new();
+    private readonly HashSet<Submarine> firedAtUs = [];
+
+    /// <summary>A submarine's relation, why, and its label (its name, and its mission's when it has one).</summary>
+    private readonly record struct Verdict(Relation Relation, string Reason, string Label, double At);
     private double watchedAt = double.NegativeInfinity;
     private Character? watchedFor;
 
@@ -104,15 +121,58 @@ internal sealed class Hostility
         return HumanAIController.IsFriendly(me, other) ? Relation.Neutral : Relation.Hostile;
     }
 
-    public Relation Of(Character me, Submarine sub, double now)
+    public Relation Of(Character me, Submarine sub, double now) => VerdictOf(me, sub, now).Relation;
+
+    /// <summary>The submarine's name, and its mission's when it is an encounter's (the game's own name for it).</summary>
+    public string Label(Character me, Submarine sub, double now) => VerdictOf(me, sub, now).Label;
+
+    private Verdict VerdictOf(Character me, Submarine sub, double now)
     {
-        if (submarines.TryGetValue(sub, out var cached) && now - cached.At < SubmarineVerdictSeconds)
+        if (submarines.TryGetValue(sub, out Verdict cached) && now - cached.At < SubmarineVerdictSeconds)
         {
-            return cached.Relation;
+            return cached;
         }
-        Relation relation = Classify(me, sub);
-        submarines[sub] = (relation, now);
-        return relation;
+        Relation relation = Classify(me, sub, out string reason);
+        SubmarineEncounterMission? mission = MissionOf(sub);
+        string name = sub.Info?.DisplayName.Value ?? "";
+        string label = mission is null ? name : $"{name} · {mission.Name.Value}";
+        var verdict = new Verdict(relation, reason, label, now);
+        submarines[sub] = verdict;
+        Record(sub, verdict, mission);
+        return verdict;
+    }
+
+    /// <summary>The encounter mission <paramref name="sub"/> belongs to (its submarine, or one docked to it), if any.</summary>
+    private static SubmarineEncounterMission? MissionOf(Submarine sub)
+    {
+        foreach (Mission mission in GameMain.GameSession?.Missions ?? [])
+        {
+            if (mission is SubmarineEncounterMission { MissionSub: { } own } encounter && (own == sub || own.DockedTo.Contains(sub)))
+            {
+                return encounter;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>Closes hostility-log.txt (the runtime stopping): a copy started later opens it again.</summary>
+    public void Close() => log?.Close();
+
+    /// <summary>A line in hostility-log.txt when a submarine's verdict or its reason changes.</summary>
+    private void Record(Submarine sub, in Verdict verdict, SubmarineEncounterMission? mission)
+    {
+        string key = $"{verdict.Relation}|{verdict.Reason}";
+        if (log is null || logged.TryGetValue(sub, out string? before) && before == key)
+        {
+            return;
+        }
+        logged[sub] = key;
+        log.Begin("submarine").Append(" name=").Append(sub.Info?.Name).Append(" id=").Append(sub.ID)
+            .Append(" type=").Append(sub.Info?.Type).Append(" team=").Append(sub.TeamID)
+            .Append(" mission=").Append(mission?.Prefab.Identifier.Value ?? "-").Append(" missionTeam=").Append(mission?.Team.ToString() ?? "-")
+            .Append(" player=").Append(Character.Controlled?.TeamID)
+            .Append(" -> ").Append(verdict.Relation).Append(" (").Append(verdict.Reason).Append(')');
+        log.Flush();
     }
 
     /// <summary>Hostile whatever happened: a husk to the undisguised, or a team the player's is not friendly with.</summary>
@@ -122,6 +182,8 @@ internal sealed class Hostility
     public void Clear()
     {
         submarines.Clear();
+        logged.Clear();
+        firedAtUs.Clear();
         provokedUntil.Clear();
         hurtByPlayers.Clear();
         aimingAtCrew.Clear();
@@ -149,6 +211,7 @@ internal sealed class Hostility
         grudges.Clear();
         provokedUntil.Clear();
         hurtByPlayers.Clear();
+        firedAtUs.Clear();
         submarines.Clear();
     }
 
@@ -262,48 +325,144 @@ internal sealed class Hostility
         return (reference + (character.WorldPosition - character.Position), character.CursorPosition - reference);
     }
 
-    private Relation Classify(Character me, Submarine sub)
+    private Relation Classify(Character me, Submarine sub, out string reason)
     {
         if (sub == me.Submarine || sub.TeamID == me.TeamID && sub.TeamID != CharacterTeamType.None)
         {
+            reason = "own side";
             return Relation.Friendly;
         }
-        if (sub.Info is { } info && (info.IsOutpost || info.Type is SubmarineType.Wreck or SubmarineType.Ruin or SubmarineType.BeaconStation))
+        if (IsPlace(sub))
         {
+            reason = "a place";
             return Relation.Neutral;
         }
         if (sub.TeamID is not CharacterTeamType.None && !Character.IsOnFriendlyTeam(me.TeamID, sub.TeamID))
         {
+            reason = "enemy team";
             return Relation.Hostile;
         }
         if (sub.Info?.Type == SubmarineType.AIControlled && sub.TeamID == CharacterTeamType.None)
         {
+            reason = "AI submarine without a team";
+            return Relation.Hostile;
+        }
+        if (firedAtUs.Contains(sub))
+        {
+            reason = "its guns fired at the player's submarine";
             return Relation.Hostile;
         }
         foreach (Character character in Character.CharacterList)
         {
-            if (character.Submarine == sub && !character.IsDead && character.IsHuman && Of(me, character) == Relation.Hostile)
+            if (character.Submarine == sub && !character.IsDead && character.IsHuman && HostileByGame(me, character, out string why))
             {
+                reason = $"aboard: {character.Name}, {why}";
                 return Relation.Hostile;
             }
         }
+        reason = "no one hostile aboard";
         return Relation.Neutral;
     }
 
-    /// <summary>A round was launched (DoLaunch postfix): an NPC firing it toward the player or the crew, nobody else in its way, turns hostile.</summary>
+    /// <summary>
+    /// Someone aboard another submarine hostile by the game's own state: an enemy team (an event changed it, or a boarder),
+    /// or the game's rule (a hostile faction it does not ignore, a team it holds hostile). The mod's own reading of one
+    /// person (an aim, a shot, blows) marks that person only: it never turns a neutral submarine as a whole, so its guns,
+    /// the map and the fire-control framing leave a neutral crew alone for one sailor's sake.
+    /// </summary>
+    private static bool HostileByGame(Character me, Character other, out string why)
+    {
+        if (!Character.IsOnFriendlyTeam(me.TeamID, other.TeamID))
+        {
+            why = "enemy team";
+            return true;
+        }
+        if (other.TeamID != me.TeamID && !other.IsPet && !other.IsEscorted && !HumanAIController.IsFriendly(me, other))
+        {
+            why = "the game's rule (hostile faction, or holds the player's team hostile)";
+            return true;
+        }
+        why = "";
+        return false;
+    }
+
+    /// <summary>Outposts, wrecks, ruins and beacon stations: places, never hostile as a whole.</summary>
+    private static bool IsPlace(Submarine sub) =>
+        sub.Info is { } info && (info.IsOutpost || info.Type is SubmarineType.Wreck or SubmarineType.Ruin or SubmarineType.BeaconStation);
+
+    /// <summary>
+    /// A round was launched (DoLaunch postfix): an NPC firing it toward the player or the crew, nobody else in its way,
+    /// turns hostile; a turret of another submarine firing it at the player's submarine turns that submarine hostile.
+    /// </summary>
     public void NoteLaunch(Projectile projectile)
     {
         Character? me = Character.Controlled;
-        Character? user = projectile.User;
-        if (me is null || user is null || user == me || !Provokable(me, user) || projectile.Item.body is not { } body)
+        if (me is null || projectile.Item.body is not { } body || body.LinearVelocity.LengthSquared() <= 1e-4f)
         {
             return;
         }
         Vector2 velocity = body.LinearVelocity;
-        if (velocity.LengthSquared() > 1e-4f && AimedAtCrew(me, projectile.Item.WorldPosition, velocity, ShotCone, ShotRange, user))
+        Character? user = projectile.User;
+        if (user is not null && user != me && Provokable(me, user) && AimedAtCrew(me, projectile.Item.WorldPosition, velocity, ShotCone, ShotRange, user))
         {
             Provoke(user);
         }
+        NoteSubmarineFire(me, projectile, velocity);
+    }
+
+    /// <summary>
+    /// A round from a turret of another submarine (not the player's side, not a place) whose line meets the player's
+    /// submarine's hull within <see cref="SubmarineFireRange"/>, tested as the game's turrets test their own line of fire
+    /// (<c>Submarine.PickBody</c> on the submarine's collision body), with no creature, stranger or turret target (eggs,
+    /// anomalies) near that line up to a little past the hull: that submarine is fighting the players. A crew of the
+    /// friendly-NPC team never fires through a hull it holds friendly, so a round that meets the player's hull was meant
+    /// for it or for something on it.
+    /// </summary>
+    private void NoteSubmarineFire(Character me, Projectile projectile, Vector2 velocity)
+    {
+        Submarine? shooter = projectile.Launcher?.Submarine;
+        Submarine? ours = me.Submarine ?? Submarine.MainSub;
+        if (shooter is null || ours is null || shooter == ours || shooter.TeamID == me.TeamID || IsPlace(shooter) || firedAtUs.Contains(shooter)
+            || ours.DockedTo.Contains(shooter) || projectile.Launcher!.GetComponent<Turret>() is null)
+        {
+            return;
+        }
+        Vector2 from = projectile.Item.WorldPosition, direction = Vector2.Normalize(velocity);
+        Vector2 start = FarseerPhysics.ConvertUnits.ToSimUnits(from), end = FarseerPhysics.ConvertUnits.ToSimUnits(from + direction * SubmarineFireRange);
+        if (Submarine.PickBody(start, end, null, FarseerPhysics.Dynamics.Category.Cat1, ignoreSensors: true, f => f.Body.UserData == ours) is null)
+        {
+            return;
+        }
+        float reach = FarseerPhysics.ConvertUnits.ToDisplayUnits(Vector2.Distance(start, Submarine.LastPickedPosition)) + HullMargin;
+        if (Line(me, from, direction, ShotCone, reach, projectile.User, aboard: shooter).Others || TurretTargetNear(from, direction, reach, shooter))
+        {
+            return;
+        }
+        firedAtUs.Add(shooter);
+        submarines.Remove(shooter);
+    }
+
+    /// <summary>Past the point a round meets the hull, how far something clinging to it may be, display units (5 m).</summary>
+    private const float HullMargin = 500f;
+
+    /// <summary>An item turrets fire at (a crawler egg, an anomaly) near the line, not aboard the shooter.</summary>
+    private static bool TurretTargetNear(Vector2 from, Vector2 direction, float range, Submarine shooter)
+    {
+        float spread = MathF.Tan(ShotCone);
+        foreach (Item item in Item.TurretTargetItems)
+        {
+            if (item.Removed || item.Submarine == shooter)
+            {
+                continue;
+            }
+            Vector2 toward = item.WorldPosition - from;
+            float along = Vector2.Dot(toward, direction);
+            if (along >= 0f && along <= range && (toward - direction * along).Length() <= 100f + along * spread)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     /// <summary>
@@ -398,7 +557,8 @@ internal sealed class Hostility
     /// nor <paramref name="alsoExclude"/>), is in the line of <paramref name="direction"/> from <paramref name="from"/>:
     /// within the cone's widening and the body's own reach of it, up to <paramref name="range"/>.
     /// </summary>
-    private static (bool Crew, bool Others) Line(Character me, Vector2 from, Vector2 direction, float cone, float range, Character? exclude, Character? alsoExclude = null)
+    private static (bool Crew, bool Others) Line(Character me, Vector2 from, Vector2 direction, float cone, float range, Character? exclude, Character? alsoExclude = null,
+        Submarine? aboard = null)
     {
         direction.Normalize();
         float spread = MathF.Tan(cone);
@@ -407,9 +567,9 @@ internal sealed class Hostility
         foreach (Character other in Character.CharacterList)
         {
             bool isCrew = (other == me || other.TeamID == me.TeamID) && !other.IsDead && !other.Removed && other != exclude && other != alsoExclude;
-            if (!isCrew && !Fought(me, other, exclude, alsoExclude, now))
+            if (!isCrew && !Fought(me, other, exclude, alsoExclude, now) || aboard is not null && other.Submarine == aboard)
             {
-                continue;
+                continue; // (the shooter's own people are no one it shoots at)
             }
             float extent = isCrew ? 50f : Extent(other);
             Vector2 toward = other.WorldPosition - from;

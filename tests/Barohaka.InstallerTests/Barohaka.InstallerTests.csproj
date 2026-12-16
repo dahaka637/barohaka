@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Barohaka.Tests/Runner/*.cs" LinkBase="Runner" />
+    <Compile Include="../Barohaka.Tests/Fixtures/Repo.cs" LinkBase="Fixtures" />
     <ProjectReference Include="../../tools/Barohaka.Installer/Barohaka.Installer.csproj" />
     <Reference Include="Mono.Cecil" Condition="Exists('$(GameDir)Mono.Cecil.dll')"><HintPath>$(GameDir)Mono.Cecil.dll</HintPath></Reference>
     <!-- Outside a game folder (continuous integration), the same version from NuGet. -->

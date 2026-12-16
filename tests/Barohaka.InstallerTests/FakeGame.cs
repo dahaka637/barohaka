@@ -20,7 +20,15 @@ public sealed class FakeGame : IDisposable
         foreach (string name in Layout.ModFiles)
         {
             string side = name.StartsWith("Barohaka.Client", StringComparison.Ordinal) ? "Client" : "Server";
-            File.WriteAllText(Path.Combine(Repository, "build", side, name), "mod " + name);
+            string path = Path.Combine(Repository, "build", side, name);
+            if (name.EndsWith(".dll", StringComparison.Ordinal))
+            {
+                WriteBuilt(path, Path.GetFileNameWithoutExtension(name), "Special"); // what barohaka install builds
+            }
+            else
+            {
+                File.WriteAllText(path, "mod " + name);
+            }
         }
         Output = new StringWriter();
         Operations = new Operations(new Layout(Repository), Output, runningGame: () => Running);
@@ -43,6 +51,29 @@ public sealed class FakeGame : IDisposable
         WriteAssembly(Game("DedicatedServer.dll"), "DedicatedServer", version, client: false);
         File.WriteAllText(Game("Barotrauma.deps.json"), "{\"v\":\"" + version + "\"}");
         File.WriteAllText(Game("DedicatedServer.deps.json"), "{\"v\":\"" + version + "\"}");
+    }
+
+    /// <summary>A built mod assembly carrying the edition the build marks it with (docs/adr/0015).</summary>
+    private static void WriteBuilt(string path, string name, string edition, string? monoGame = null)
+    {
+        var assembly = AssemblyDefinition.CreateAssembly(new AssemblyNameDefinition(name, new Version(9, 9, 9, 0)), name, ModuleKind.Dll);
+        ModuleDefinition module = assembly.MainModule;
+        var runtime = new AssemblyNameReference("System.Runtime", new Version(8, 0, 0, 0));
+        module.AssemblyReferences.Add(runtime);
+        if (monoGame is not null)
+        {
+            module.AssemblyReferences.Add(new AssemblyNameReference(monoGame, new Version(3, 7, 0, 0)));
+        }
+        module.AssemblyReferences.Add(new AssemblyNameReference("Barotrauma", new Version(1, 15, 38, 1)));
+        var constructor = new MethodReference(".ctor", module.TypeSystem.Void,
+            new TypeReference("System.Reflection", "AssemblyMetadataAttribute", module, runtime)) { HasThis = true };
+        constructor.Parameters.Add(new ParameterDefinition(module.TypeSystem.String));
+        constructor.Parameters.Add(new ParameterDefinition(module.TypeSystem.String));
+        var metadata = new CustomAttribute(constructor);
+        metadata.ConstructorArguments.Add(new CustomAttributeArgument(module.TypeSystem.String, "Edition"));
+        metadata.ConstructorArguments.Add(new CustomAttributeArgument(module.TypeSystem.String, edition));
+        assembly.CustomAttributes.Add(metadata);
+        assembly.Write(path);
     }
 
     private static void WriteAssembly(string path, string name, string version, bool client)
@@ -71,17 +102,30 @@ public sealed class FakeGame : IDisposable
     }
 
     /// <summary>
-    /// Replaces the built client with a real assembly that references the Linux MonoGame, as the real build does: the
-    /// mod-list package reads it to make the Windows copy.
+    /// Replaces the built client with a real assembly of <paramref name="edition"/> that references the Linux MonoGame, as
+    /// the real build does: the mod-list package reads it to make the Windows copy.
     /// </summary>
-    public string WriteBuiltClient()
+    public string WriteBuiltClient(string edition = "Public")
     {
         string path = Path.Combine(Repository, "build", "Client", "Barohaka.Client.dll");
-        var assembly = AssemblyDefinition.CreateAssembly(new AssemblyNameDefinition("Barohaka.Client", new Version(9, 9, 9, 0)), "Barohaka.Client", ModuleKind.Dll);
-        assembly.MainModule.AssemblyReferences.Add(new AssemblyNameReference(ModPackage.LinuxMonoGame, new Version(3, 7, 0, 0)));
-        assembly.MainModule.AssemblyReferences.Add(new AssemblyNameReference("Barotrauma", new Version(1, 15, 38, 1)));
-        assembly.Write(path);
+        WriteBuilt(path, "Barohaka.Client", edition, ModPackage.LinuxMonoGame);
         File.WriteAllText(Path.Combine(Repository, "LICENSE"), "MIT License");
+        // The package's content is the repository's own (the headset and its texts).
+        string visor = Barohaka.Tests.Fixtures.Repo.Path("content", "visor");
+        foreach (string file in Directory.EnumerateFiles(visor, "*", SearchOption.AllDirectories))
+        {
+            string copy = Path.Combine(Repository, "content", "visor", Path.GetRelativePath(visor, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+            File.Copy(file, copy, overwrite: true);
+        }
+        return path;
+    }
+
+    /// <summary>Replaces the built server part with a real assembly of <paramref name="edition"/> (the package carries it, docs/adr/0016).</summary>
+    public string WriteBuiltServer(string edition = "Public")
+    {
+        string path = Path.Combine(Repository, "build", "Server", "Barohaka.Server.dll");
+        WriteBuilt(path, "Barohaka.Server", edition);
         return path;
     }
 

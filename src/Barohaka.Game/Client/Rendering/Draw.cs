@@ -179,6 +179,22 @@ internal static class Draw
         Line(sb, max, new Vector2(max.X, max.Y - legY), color, width);
     }
 
+    /// <summary>Marks that share one label, joined: a bar at <paramref name="barY"/> across <paramref name="points"/>, a tooth down to each.</summary>
+    public static void Comb(SpriteBatch sb, ReadOnlySpan<Vector2> points, float barY, Color color, float width)
+    {
+        float left = float.MaxValue, right = float.MinValue;
+        foreach (Vector2 point in points)
+        {
+            left = MathF.Min(left, point.X);
+            right = MathF.Max(right, point.X);
+            Line(sb, new Vector2(point.X, barY), point, color, width);
+        }
+        if (right > left)
+        {
+            Line(sb, new Vector2(left, barY), new Vector2(right, barY), color, width);
+        }
+    }
+
     public static void Diamond(SpriteBatch sb, Vector2 center, float size, Color color, float width)
     {
         Vector2 up = new(0f, -size), right = new(size, 0f);

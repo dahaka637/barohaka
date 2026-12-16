@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Barohaka developer entry point. Run from anywhere.
 #   ./barohaka test               unit tests (Core, architecture, translations)
-#   ./barohaka build              client and server assemblies (Release)
-#   ./barohaka stage              build, patch the baseline, run the game tests against the stage
-#   ./barohaka install            stage, then install into the game (game must be closed)
-#   ./barohaka package            stage, then the mod-list package: build/mod, build/release zip, LocalMods/BarohakaMod
+#   ./barohaka build [Special|Public]   client and server assemblies (Release) of one edition (docs/adr/0015)
+#   ./barohaka stage              both editions: build, patch the baseline, game tests (ends staged as Special)
+#   ./barohaka install            the special edition: stage, then install into the game (game must be closed)
+#   ./barohaka package            the public edition: stage, then the mod-list package: build/mod, release zip, LocalMods/BarohakaMod
 #   ./barohaka smoke server|client start the installed game briefly and show Barohaka's start-up lines
 #   ./barohaka scenario          scripted in-game scenario (aim, settings tab, free camera, F3), JSON report
 #   ./barohaka scenario-mp       the same lock and fire over a real connection to a local dedicated server
@@ -19,19 +19,23 @@ installertests() { dotnet run --project "$root/tests/Barohaka.InstallerTests" -c
 # The mod compiles against a pristine copy of the game's assemblies: capture it the first time.
 ensure_baseline() { [ -f "$root/.baseline/baseline.json" ] || installer baseline; }
 build() {
+  case "$1" in Special|Public) ;; *) echo "edition must be Special or Public, not '$1'" >&2; exit 2 ;; esac
   ensure_baseline
-  dotnet build "$root/src/Barohaka.Client" -c Release --nologo -v quiet
-  dotnet build "$root/src/Barohaka.Server" -c Release --nologo -v quiet
+  echo "edition: $1"
+  dotnet build "$root/src/Barohaka.Client" -c Release --nologo -v quiet -p:Edition="$1"
+  dotnet build "$root/src/Barohaka.Server" -c Release --nologo -v quiet -p:Edition="$1"
 }
+# One edition built, staged and tested against the game.
+edition() { build "$1"; installer stage "$version"; gametests; }
 case "${1:-}" in
   test) tests; installertests ;;
-  build) build ;;
-  stage) tests; installertests; build; installer stage "$version"; gametests ;;
-  install) tests; installertests; build; installer stage "$version"; gametests; installer install ;;
-  package) tests; installertests; build; installer stage "$version"; gametests; installer package "$version" ;;
+  build) build "${2:-Special}" ;;
+  stage) tests; installertests; edition Public; edition Special ;;
+  install) tests; installertests; edition Special; installer install ;;
+  package) tests; installertests; edition Public; installer package "$version" ;;
   smoke) "$root/tools/smoke.sh" "${2:-server}" "${3:-150}" ;;
   scenario) "$root/tools/scenario.sh" "${2:-300}" "${3:-}" "${4:-}" ;;
-  scenario-mp) "$root/tools/scenario-mp.sh" "${2:-420}" ;;
+  scenario-mp) "$root/tools/scenario-mp.sh" "${2:-420}" "${3:-1}" ;;
   status|baseline|check|restore) installer "$1" ;;
   *) sed -n '2,11p' "$0"; exit 2 ;;
 esac

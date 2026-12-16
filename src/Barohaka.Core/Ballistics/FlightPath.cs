@@ -18,9 +18,11 @@ public static class FlightPath
     /// <param name="ticksPerPoint">Game ticks between points.</param>
     /// <param name="points">Output points, world sim units.</param>
     /// <param name="times">Optional: seconds since launch of each point (same length as <paramref name="points"/>, or empty).</param>
+    /// <param name="medium">Optional: how submerged the round is at a point, replacing <paramref name="submergedFraction"/>
+    /// when the flight passes between water and air (<see cref="AimRequest.Medium"/>).</param>
     /// <returns>Points written.</returns>
     public static int Sample(in ShotModel model, in Launcher launcher, float angle, float submergedFraction, float horizonSeconds,
-        int ticksPerPoint, Span<Vector2> points, Span<float> times = default)
+        int ticksPerPoint, Span<Vector2> points, Span<float> times = default, Func<Vector2, float>? medium = null)
     {
         bool timed = times.Length >= points.Length;
         if (points.Length < 2 || !model.IsValid)
@@ -48,12 +50,13 @@ public static class FlightPath
             Origin = launcher.Pivot,
             OriginVelocity = launcher.CarrierVelocity,
         };
+        float flag = medium?.Invoke(muzzle) ?? submergedFraction;
         int count = 1;
         int ticks = (int)(horizonSeconds / GamePhysics.TickSeconds);
         int every = Math.Max(1, ticksPerPoint);
         for (int tick = 1; tick <= ticks && count < points.Length; tick++)
         {
-            FlightIntegrator.Step(ref state, model, submergedFraction);
+            FlightIntegrator.Step(ref state, model, medium is null ? submergedFraction : FlightIntegrator.SubmergedOnStep(medium, state.Position, ref flag));
             if (!state.IsLive || tick == ticks || count == points.Length - 1 || tick % every == 0)
             {
                 if (timed)

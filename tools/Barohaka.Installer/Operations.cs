@@ -223,18 +223,24 @@ public sealed class Operations(Layout layout, TextWriter output, Func<string?>? 
         {
             return Fail("no baseline; run: barohaka baseline");
         }
-        foreach (string side in new[] { "Client", "Server" })
+        // Both parts of the mod: the client and the server part (docs/adr/0016), of the public edition alike.
+        foreach (string built in new[] { Path.Combine(layout.Build, "Client", "Barohaka.Client.dll"), Path.Combine(layout.Build, "Server", "Barohaka.Server.dll") })
         {
-            string built = Path.Combine(layout.Build, side, $"Barohaka.{side}.dll");
             if (!File.Exists(built))
             {
-                return Fail($"{built} is missing; build first (barohaka build)");
+                return Fail($"{built} is missing; build first (barohaka build Public)");
+            }
+            if (!ModPackage.IsEdition(built, "Public"))
+            {
+                return Fail($"{built} is the {ModPackage.EditionOf(built)?.ToLowerInvariant() ?? "unmarked"} edition; the mod is the public edition " +
+                    "(docs/adr/0015): run barohaka package, which builds it");
             }
         }
         string local = Path.Combine(layout.Game, "LocalMods", ModPackage.LocalFolder);
         string? workshopId = ModPackage.WorkshopIdOf(local);
         string package = Path.Combine(layout.Build, "mod", ModPackage.Name);
-        ModPackage.Write(layout.Build, package, modVersion, baseline.GameVersion, Path.Combine(layout.Repository, "LICENSE"), workshopId,
+        ModPackage.Write(layout.Build, package, modVersion, baseline.GameVersion, Path.Combine(layout.Repository, "LICENSE"),
+            Path.Combine(layout.Repository, "content", "visor"), workshopId,
             [layout.Baseline, layout.Game]);
         string zip = Path.Combine(layout.Build, "release", $"{ModPackage.Name}-{modVersion}.zip");
         ModPackage.Zip(package, zip);
@@ -293,6 +299,15 @@ public sealed class Operations(Layout layout, TextWriter output, Func<string?>? 
         if (baseline is null || stage.Baseline is null || !SameFiles(baseline.Files, stage.Baseline))
         {
             return Fail("the stage was made from another baseline; run: barohaka stage");
+        }
+        foreach (string side in new[] { "Client", "Server" })
+        {
+            string staged = Path.Combine(layout.Stage, "Barohaka", $"Barohaka.{side}.dll");
+            if (!ModPackage.IsEdition(staged, "Special"))
+            {
+                return Fail($"the staged {side.ToLowerInvariant()} is the {ModPackage.EditionOf(staged)?.ToLowerInvariant() ?? "unmarked"} edition; only the " +
+                    "special edition goes into the game, the public one is the mod (docs/adr/0015): run barohaka install, which builds it");
+            }
         }
         GameState state = Detect(out string detail);
         if (state is GameState.BarohakaChanged or GameState.Unknown)

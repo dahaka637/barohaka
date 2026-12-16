@@ -27,6 +27,7 @@ internal sealed class SettingsTab(ClientRuntime runtime)
 
     // Edit state of the open menu, owned by the runtime (one menu at a time).
     private BarohakaSettings? pending;
+    private SettingsForm? form;
     private string committed = "";
 
     // The game asks HasUnsavedChanges every GUI frame; the comparison is redone only after a widget changed.
@@ -44,11 +45,6 @@ internal sealed class SettingsTab(ClientRuntime runtime)
         yield return ("SettingsMenu.contentFrame", Menu is null ? null : AccessTools.Field(Menu, "contentFrame"), null);
         yield return ("SettingsMenu.SelectTab", Menu is null ? null : AccessTools.Method(Menu, "SelectTab"), null);
         yield return ("SettingsMenu.CreateSidebars", Menu is null ? null : AccessTools.Method(Menu, "CreateSidebars"), null);
-        yield return ("SettingsMenu.Tickbox", Menu is null ? null : AccessTools.Method(Menu, "Tickbox"), null);
-        yield return ("SettingsMenu.Slider", Menu is null ? null : AccessTools.Method(Menu, "Slider"), null);
-        yield return ("SettingsMenu.Dropdown", Menu is null ? null : AccessTools.Method(Menu, "Dropdown"), null);
-        yield return ("SettingsMenu.Label", Menu is null ? null : AccessTools.Method(Menu, "Label"), null);
-        yield return ("SettingsMenu.Spacer", Menu is null ? null : AccessTools.Method(Menu, "Spacer"), null);
         yield return ("SettingsMenu.Tab", TabType, null);
     }
 
@@ -84,6 +80,7 @@ internal sealed class SettingsTab(ClientRuntime runtime)
         committed = SettingsCodec.Write(runtime.Settings.Current);
         SettingsCodec.Read(committed, out BarohakaSettings copy, out _, out _);
         pending = copy;
+        form = new SettingsForm(copy, () => edited = true);
         edited = false;
         differs = false;
 
@@ -116,46 +113,56 @@ internal sealed class SettingsTab(ClientRuntime runtime)
         var right = (GUILayoutGroup)sides.GetType().GetField("Item2")!.GetValue(sides)!;
         BarohakaSettings s = pending;
 
-        Label(left, "settings.section.modules");
-        Tick(left, "settings.vision", s.General.Vision, v => s.General.Vision = v);
-        Tick(left, "settings.spawn", s.General.Spawn, v => s.General.Spawn = v);
-        Spacer(left);
-        Label(left, "settings.section.aim");
-        Tick(left, "settings.aim.predict", s.Aim.Predict, v => s.Aim.Predict = v);
-        Tick(left, "settings.aim.lock", s.Aim.Lock, v => s.Aim.Lock = v);
-        Choice(left, "settings.aim.targets", Enum.GetValues<TargetFilter>(), s.Aim.Targets, v => s.Aim.Targets = v, v => Texts.Get($"settings.aim.targets.{v}"));
-        Choice(left, "settings.aim.binding", ["Mouse4", "Mouse5", "MiddleMouse", "Q", "E", "R", "F", "LeftAlt"], s.Aim.LockBinding, v => s.Aim.LockBinding = v, v => v);
-        Tick(left, "settings.aim.latency", s.Aim.LatencyCompensation, v => s.Aim.LatencyCompensation = v);
-        Tick(left, "settings.aim.weakpoints", s.Aim.WeakPoints, v => s.Aim.WeakPoints = v);
-        Tick(left, "settings.aim.trajectory", s.Aim.ShowTrajectory, v => s.Aim.ShowTrajectory = v);
-        Tick(left, "settings.aim.handLine", s.Aim.HandLine, v => s.Aim.HandLine = v);
-        Choice(left, "settings.aim.zoom", AimSettings.WeaponZoomSteps, s.Aim.WeaponZoom, v => s.Aim.WeaponZoom = v,
+        form.Label(left, "settings.section.modules");
+        form.Tick(left, "settings.vision", s.General.Vision, v => s.General.Vision = v);
+        form.Tick(left, "settings.freeCamera", s.General.FreeCamera, v => s.General.FreeCamera = v);
+        form.Tick(left, "settings.spawn", s.General.Spawn, v => s.General.Spawn = v);
+        form.Spacer(left);
+        form.Label(left, "settings.section.aim");
+        form.Tick(left, "settings.aim.predict", s.Aim.Predict, v => s.Aim.Predict = v);
+        form.Tick(left, "settings.aim.lockAlways", s.Aim.LockAlwaysOn, v => s.Aim.LockAlwaysOn = v);
+        form.Choice(left, "settings.aim.targets", Enum.GetValues<TargetFilter>(), s.Aim.Targets, v => s.Aim.Targets = v, v => Texts.Get($"settings.aim.targets.{v}"));
+        form.Tick(left, "settings.aim.trajectory", s.Aim.ShowTrajectory, v => s.Aim.ShowTrajectory = v);
+        form.Tick(left, "settings.aim.handLine", s.Aim.HandLine, v => s.Aim.HandLine = v);
+        form.Choice(left, "settings.aim.zoom", AimSettings.WeaponZoomSteps, s.Aim.WeaponZoom, v => s.Aim.WeaponZoom = v,
             v => v <= 1f ? Texts.Get("settings.aim.zoom.default") : $"{v.ToString(System.Globalization.CultureInfo.InvariantCulture)}×");
-        Spacer(left);
-        Label(left, "settings.section.language");
-        Choice(left, "settings.language", ["auto", .. Texts.Localizer.Languages.OrderBy(l => l)], s.General.Language, v => s.General.Language = v,
-            v => v == "auto" ? Texts.Get("settings.language.auto") : v);
+        form.Choice(left, "settings.aim.handZoom", AimSettings.HandZoomSteps, s.Aim.HandZoom, v => s.Aim.HandZoom = v,
+            v => v <= 1f ? Texts.Get("settings.aim.zoom.default") : $"{v.ToString(System.Globalization.CultureInfo.InvariantCulture)}×");
+        form.Spacer(left);
+        form.Label(left, "settings.section.keys");
+        form.Keys(left, Edition.Keys);
+        form.Attach(content);
 
-        Label(right, "settings.section.hud");
-        Slide(right, "settings.hud.scale", 0.6f, 2f, 29, s.Hud.Scale, v => s.Hud.Scale = v);
-        Slide(right, "settings.hud.opacity", 0.2f, 1f, 17, s.Hud.Opacity, v => s.Hud.Opacity = v);
-        Tick(right, "settings.hud.arrows", s.Hud.ThreatArrows, v => s.Hud.ThreatArrows = v);
-        Tick(right, "settings.hud.tracers", s.Hud.Tracers, v => s.Hud.Tracers = v);
-        Tick(right, "settings.hud.grenades", s.Hud.Grenades, v => s.Hud.Grenades = v);
-        Tick(right, "settings.hud.diagnostics", s.Hud.Diagnostics, v => s.Hud.Diagnostics = v);
-        Spacer(right);
-        Label(right, "settings.section.map");
-        Tick(right, "settings.sonar.enhanced", s.Sonar.Enhanced, v => s.Sonar.Enhanced = v);
-        Choice(right, "settings.map.corner", Enum.GetValues<ScreenCorner>(), s.Map.Corner, v => s.Map.Corner = v, v => Texts.Get($"settings.corner.{v}"));
-        Spacer(right);
-        Label(right, "settings.section.camera");
-        Slide(right, "settings.camera.speed", 0.25f, 4f, 16, s.Camera.Speed, v => s.Camera.Speed = v);
-        Choice(right, "settings.camera.sight", Enum.GetValues<SightMode>(), s.Camera.Sight, v => s.Camera.Sight = v, v => Texts.Get($"settings.camera.sight.{v}"));
-        Choice(right, "settings.camera.sightkey", ["F", "J", "K", "U", "Y", "I", "O", "P", "B"], s.Camera.SightBinding, v => s.Camera.SightBinding = v, v => v);
+        form.Label(right, "settings.section.hud");
+        form.Slide(right, "settings.hud.scale", 0.6f, 2f, 29, s.Hud.Scale, v => s.Hud.Scale = v);
+        form.Slide(right, "settings.hud.opacity", 0.2f, 1f, 17, s.Hud.Opacity, v => s.Hud.Opacity = v);
+        form.Tick(right, "settings.hud.arrows", s.Hud.ThreatArrows, v => s.Hud.ThreatArrows = v);
+        form.Tick(right, "settings.hud.tracers", s.Hud.Tracers, v => s.Hud.Tracers = v);
+        form.Tick(right, "settings.hud.grenades", s.Hud.Grenades, v => s.Hud.Grenades = v);
+        form.Tick(right, "settings.hud.traitors", s.Hud.Traitors, v => s.Hud.Traitors = v);
+        form.Tick(right, "settings.hud.diagnostics", s.Hud.Diagnostics, v => s.Hud.Diagnostics = v);
+        form.Spacer(right);
+        form.Label(right, "settings.section.map");
+        form.Tick(right, "settings.sonar.enhanced", s.Sonar.Enhanced, v => s.Sonar.Enhanced = v);
+        form.Choice(right, "settings.map.corner", Enum.GetValues<ScreenCorner>(), s.Map.Corner, v => s.Map.Corner = v, v => Texts.Get($"settings.corner.{v}"));
+        form.Spacer(right);
+        form.Label(right, "settings.section.camera");
+        form.Slide(right, "settings.camera.speed", 0.25f, 4f, 16, s.Camera.Speed, v => s.Camera.Speed = v);
+        form.Choice(right, "settings.camera.sight", Enum.GetValues<SightMode>(), s.Camera.Sight, v => s.Camera.Sight = v, v => Texts.Get($"settings.camera.sight.{v}"));
 
-        left.Recalculate();
-        right.Recalculate();
+        Fit(left);
+        Fit(right);
         tabber.Recalculate();
+    }
+
+    /// <summary>
+    /// The menu's rows are each a fixed share of the column's height (as the game's own tabs): when they add up to more
+    /// than the column, the column's layout shrinks them all alike so the last stays above the menu's buttons.
+    /// </summary>
+    private static void Fit(GUILayoutGroup column)
+    {
+        column.Stretch = column.RectTransform.Children.Sum(c => c.RelativeSize.Y) > 1f;
+        column.Recalculate();
     }
 
     /// <summary>The tab icon: a ring, four ticks and a centre dot, in the game's tab colours for each state.</summary>
@@ -186,35 +193,6 @@ internal sealed class SettingsTab(ClientRuntime runtime)
             GUI.DrawLine(sb, center + axis * (radius * 0.55f), center + axis * (radius * 1.45f), color, width: width);
         }
         GUI.DrawRectangle(sb, center - new Vector2(width), new Vector2(width * 2f), color, isFilled: true);
-    }
-
-    private static void Label(GUILayoutGroup parent, string key) =>
-        AccessTools.Method(Menu, "Label").Invoke(null, [parent, (LocalizedString)Texts.Get(key), GUIStyle.SubHeadingFont]);
-
-    private static void Spacer(GUILayoutGroup parent) => AccessTools.Method(Menu, "Spacer").Invoke(null, [parent, 0.03f]);
-
-    private void Tick(GUILayoutGroup parent, string key, bool value, Action<bool> set) =>
-        AccessTools.Method(Menu, "Tickbox").Invoke(null, [parent, (LocalizedString)Texts.Get(key), (LocalizedString)Texts.Get(key + ".tooltip"), value, Edit(set)]);
-
-    /// <summary>Wraps a setter so the tab knows its copy changed.</summary>
-    private Action<T> Edit<T>(Action<T> set) => value =>
-    {
-        set(value);
-        edited = true;
-    };
-
-    private void Slide(GUILayoutGroup parent, string key, float min, float max, int steps, float value, Action<float> set)
-    {
-        Label(parent, key);
-        Func<float, string> text = v => v.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
-        AccessTools.Method(Menu, "Slider").Invoke(null, [parent, new Vector2(min, max), steps, text, value, Edit(set), null]);
-    }
-
-    private void Choice<T>(GUILayoutGroup parent, string key, IReadOnlyList<T> values, T value, Action<T> set, Func<T, string> name)
-    {
-        Label(parent, key);
-        Func<T, LocalizedString> text = v => name(v);
-        AccessTools.Method(Menu, "Dropdown").MakeGenericMethod(typeof(T)).Invoke(null, [parent, text, null, values, value, Edit(set)]);
     }
 
     private static void UnsavedPostfix(ref bool __result)
@@ -286,6 +264,8 @@ internal sealed class SettingsTab(ClientRuntime runtime)
     {
         if (ClientRuntime.Instance?.Tab is { } tab)
         {
+            tab.form?.StopCapture();
+            tab.form = null;
             tab.pending = null;
         }
     }
@@ -303,5 +283,7 @@ internal sealed class SettingsTab(ClientRuntime runtime)
         target.Map.ToggleBinding = source.Map.ToggleBinding;
         target.Map.RangeBinding = source.Map.RangeBinding;
         target.Camera = source.Camera;
+        // The spawn menu's favourites and quantity change in its window, not here; only its key does.
+        target.Spawn.MenuBinding = source.Spawn.MenuBinding;
     }
 }

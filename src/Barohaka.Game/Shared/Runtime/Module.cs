@@ -7,7 +7,7 @@ namespace Barohaka.Runtime;
 /// <summary>
 /// A feature with its own lifecycle and failure isolation. The host enables it when the settings ask for it, routes game
 /// events to it through the capability interfaces it implements, and disables it (with the reason) when it keeps failing.
-/// A failing module never takes another one, or the game, down with it (docs/02-architecture.md §5).
+/// A failing module never takes another one, or the game, down with it (docs/02-architecture.md §4.3).
 /// </summary>
 internal abstract class Module
 {
@@ -16,6 +16,9 @@ internal abstract class Module
 
     /// <summary>True while enabled and routed events.</summary>
     public bool Enabled { get; internal set; }
+
+    /// <summary>On only while the host's gate is open (the vision's modules and the Barohaka headset, docs/adr/0014).</summary>
+    public bool Gated { get; internal set; }
 
     /// <summary>Why the module is off despite the settings, or null.</summary>
     public string? DisabledReason { get; internal set; }

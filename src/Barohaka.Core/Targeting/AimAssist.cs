@@ -91,9 +91,6 @@ public sealed class AimAssist
     /// <summary>The followed target, or -1.</summary>
     public int TargetId { get; private set; } = -1;
 
-    /// <summary>When the current target was taken, seconds.</summary>
-    public double CapturedAt { get; private set; }
-
     /// <summary>True while the mode is on.</summary>
     public bool Active => Phase != AssistPhase.Off;
 
@@ -212,7 +209,6 @@ public sealed class AimAssist
     private void Take(in LockCandidate candidate, double now)
     {
         TargetId = candidate.Id;
-        CapturedAt = now;
         lastSolutionAt = now;
         pull = 0f;
         Phase = AssistPhase.Following;

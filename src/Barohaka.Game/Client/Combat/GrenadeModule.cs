@@ -1,6 +1,7 @@
 using System.Globalization;
 using Barohaka.Aim;
 using Barohaka.Core.Ballistics;
+using Barohaka.Core.Geometry;
 using Barohaka.Core.Settings;
 using Barohaka.Localization;
 using Barohaka.Rendering;
@@ -37,10 +38,18 @@ internal sealed class GrenadeModule : Module, IUpdates, IDrawsHud, IDrawsHudOver
 {
     private readonly ClientContext context;
 
+    // The armed grenades' times, laid out with the visor's other labels (docs/04-visual-language.md §5): grenades close
+    // together, all within reach of the player or all out of it, show the soonest once. Each label's colour this frame.
+    private readonly Callouts timers, edgeTimers;
+    private readonly List<Color> timerColors = [];
+    private readonly List<(Color Color, Vector2 Direction)> edgeArrows = [];
+
     public GrenadeModule(ClientContext context)
     {
         this.context = context;
         log = new AimLog(System.IO.Path.GetDirectoryName(context.Settings.Path)!, "throw");
+        timers = new Callouts(context.Labels, below: false);
+        edgeTimers = new Callouts(context.Labels, below: true);
     }
 
     /// <summary>Armed explosives farther than this from the player are not watched, display units (60 m).</summary>
@@ -206,6 +215,8 @@ internal sealed class GrenadeModule : Module, IUpdates, IDrawsHud, IDrawsHudOver
     protected internal override void OnRoundChanged()
     {
         armed.Clear();
+        timers.Forget();
+        edgeTimers.Forget();
         explosives.Clear();
         fused.Clear();
         fusedAt = double.NegativeInfinity;
@@ -595,6 +606,10 @@ internal sealed class GrenadeModule : Module, IUpdates, IDrawsHud, IDrawsHudOver
         Vector2 center = new(screen.Width / 2f, screen.Height / 2f);
         float time = (float)Timing.TotalTime;
         float soonest = float.PositiveInfinity;
+        timers.Begin(s);
+        edgeTimers.Begin(s);
+        timerColors.Clear();
+        edgeArrows.Clear();
         foreach (Armed grenade in armed)
         {
             if (grenade.Item.Removed || Explosives.Remaining(grenade.Item, grenade.Fuse) is not { } left)
@@ -610,7 +625,7 @@ internal sealed class GrenadeModule : Module, IUpdates, IDrawsHud, IDrawsHudOver
             }
             Color color = inside ? Theme.Hostile : Theme.Grenade;
             float pulse = 0.7f + 0.3f * MathF.Sin(time * (5f + 10f * Math.Clamp(1f - left / CalmSeconds, 0f, 1f)));
-            var (text, size) = context.TextCache.Tenths(seconds, (int)MathF.Ceiling(left * 10f));
+            Vector2 size = context.TextCache.Tenths(seconds, (int)MathF.Ceiling(left * 10f)).Size;
             Vector2 point = cam.WorldToScreen(at);
             if (screen.Contains(point.ToPoint()))
             {
@@ -618,7 +633,9 @@ internal sealed class GrenadeModule : Module, IUpdates, IDrawsHud, IDrawsHudOver
                 Draw.Ring(spriteBatch, point, MathF.Max(radius, 8f * s), color * (0.32f * pulse), width, 48);
                 Vector2 sign = point - new Vector2(0f, 24f * s);
                 Draw.Warning(spriteBatch, sign, 9f * s, color * pulse, width);
-                Draw.Text(spriteBatch, GUIStyle.SmallFont, text, sign - new Vector2(0f, 12f * s), color, new Vector2(0.5f, 1f), size);
+                // The time over the sign's top, the mark reaching down to the grenade.
+                timers.Add(grenade.Item.ID, inside ? 1 : 0, sign - new Vector2(0f, 9f * s), size, left, 33f * s);
+                timerColors.Add(color);
                 continue;
             }
             // Out of view: a chevron at the screen edge while it is close enough to matter.
@@ -629,7 +646,33 @@ internal sealed class GrenadeModule : Module, IUpdates, IDrawsHud, IDrawsHudOver
             Draw.Chevron(spriteBatch, tip, direction, 13f * s, color * pulse, width * 1.2f);
             Vector2 sign2 = tip - direction * 28f * s;
             Draw.Warning(spriteBatch, sign2, 8f * s, color * pulse, width);
-            Draw.Text(spriteBatch, GUIStyle.SmallFont, text, sign2 + new Vector2(0f, 10f * s), color, new Vector2(0.5f, 0f), size);
+            Vector2 under = sign2 + new Vector2(0f, 10f * s);
+            edgeTimers.Add(grenade.Item.ID, inside ? 1 : 0, under, under - new Vector2(size.X / 2f, 0f), under + new Vector2(size.X / 2f, size.Y), left);
+            edgeArrows.Add((color, direction));
+        }
+        timers.Join();
+        for (int n = 0; n < timers.Groups; n++)
+        {
+            LabelSet.Group group = timers[n];
+            Color color = timerColors[group.First];
+            var (text, size) = context.TextCache.Tenths(seconds, (int)MathF.Ceiling(group.Near * 10f));
+            Vector2 over = timers.Point(group.First);
+            if (group.Count > 1)
+            {
+                over = new Vector2(group.Middle, group.Top - Callouts.CombRise * s);
+                Draw.Comb(spriteBatch, timers.Points(group), over.Y, color * 0.6f, width);
+            }
+            Draw.Text(spriteBatch, GUIStyle.SmallFont, text, timers.Place(spriteBatch, over, size, color * 0.6f, width), color, new Vector2(0.5f, 1f), size);
+        }
+        edgeTimers.Join();
+        for (int n = 0; n < edgeTimers.Groups; n++)
+        {
+            LabelSet.Group group = edgeTimers[n];
+            var (text, size) = context.TextCache.Tenths(seconds, (int)MathF.Ceiling(group.Near * 10f));
+            var (color, direction) = edgeArrows[group.First];
+            var under = new Vector2(group.Middle, group.Top);
+            under.Y += edgeTimers.PlaceAtEdge(under - new Vector2(size.X / 2f, 0f), under + new Vector2(size.X / 2f, size.Y), direction);
+            Draw.Text(spriteBatch, GUIStyle.SmallFont, text, under, color, new Vector2(0.5f, 0f), size);
         }
         if (float.IsFinite(soonest))
         {

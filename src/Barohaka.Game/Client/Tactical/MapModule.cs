@@ -42,7 +42,6 @@ internal sealed partial class MapModule(ClientContext context) : Module, IUpdate
     private const float FireAroundMeters = 100f;
 
     private Binding? toggle, range;
-    private string rangeFormat = "{0} m";
 
     // What the panel shows, eased toward the wanted frame each tick (world display units).
     private float wheelFactor = 1f, fireWheelFactor = 1f;
@@ -58,7 +57,9 @@ internal sealed partial class MapModule(ClientContext context) : Module, IUpdate
     private bool enemyWasInside;
     // Free camera: the map's own zoom over the camera's view (the wheel over the map, or past the camera's widest), and
     // the camera zoom it was set against (a change of the camera's zoom brings the map back to the view).
+#if SPECIAL
     private float freeExtra = 1f, freeCameraZoom = float.NaN;
+#endif
     private float fade = 1f;
     // The drag: how far the view is moved from its centre (world display units), and whether the panel takes the click
     // (a transparent frame then keeps the game from reading it, see AddToGuiUpdateList).
@@ -148,6 +149,7 @@ internal sealed partial class MapModule(ClientContext context) : Module, IUpdate
         {
             (wantedCenter, wantedHalf) = FireView(fire, step);
         }
+#if SPECIAL
         else if (context.FreeCameraActive)
         {
             // The free camera's own zoom (the map shows what the view shows); at its widest, zooming out goes on in the map.
@@ -174,6 +176,7 @@ internal sealed partial class MapModule(ClientContext context) : Module, IUpdate
             Rectangle shown = cam.WorldView;
             wantedHalf = MathF.Max(shown.Width, shown.Height) / 2f * freeExtra;
         }
+#endif
         else
         {
             wantedCenter = me.WorldPosition; // the free camera has its own branch above
@@ -220,15 +223,17 @@ internal sealed partial class MapModule(ClientContext context) : Module, IUpdate
     /// <summary>A hostile contact or hull drawn by the game under the panel: the panel gives way so it can be seen.</summary>
     private bool ThreatBehind(Camera cam, Vector2 panelCenter, float reach)
     {
-        foreach (Contact contact in context.Scene.Contacts)
+        for (int i = 0; i < context.Scene.Contacts.Count; i++)
         {
+            Contact contact = context.Scene.Contacts[i];
             if (contact.Relation == Aim.Relation.Hostile && Under(cam.WorldToScreen(contact.Position)))
             {
                 return true;
             }
         }
-        foreach (Outline outline in context.Scene.Outlines)
+        for (int i = 0; i < context.Scene.Outlines.Count; i++)
         {
+            Outline outline = context.Scene.Outlines[i];
             if (outline.Relation == Aim.Relation.Hostile && Under(cam.WorldToScreen(outline.Center)))
             {
                 return true;
@@ -239,10 +244,6 @@ internal sealed partial class MapModule(ClientContext context) : Module, IUpdate
         bool Under(Vector2 point) => MathF.Abs(point.X - panelCenter.X) <= reach && MathF.Abs(point.Y - panelCenter.Y) <= reach;
     }
 
-    /// <summary>
-    /// The fire-control frame. Framed (N): the own hull, the nearest hostile submarine, and the target in focus with its
-    /// meeting point, with a margin. Otherwise, or with nothing to frame: a radius around the own hull.
-    /// </summary>
     /// <summary>
     /// What the fire-control map shows. Framed (N), the wheel widens the frame, or zooms in past it onto the own hull; it
     /// goes back to the automatic frame once zoomed out to it again, or when the enemy comes into the zoomed-in view.
@@ -295,8 +296,9 @@ internal sealed partial class MapModule(ClientContext context) : Module, IUpdate
     {
         Outline? enemy = null;
         float nearest = float.MaxValue;
-        foreach (Outline outline in context.Scene.Outlines)
+        for (int i = 0; i < context.Scene.Outlines.Count; i++)
         {
+            Outline outline = context.Scene.Outlines[i];
             float distance = Vector2.DistanceSquared(outline.Center, own);
             if (!outline.IsOwn && outline.Relation == Aim.Relation.Hostile && distance < nearest)
             {
@@ -422,7 +424,8 @@ internal sealed partial class MapModule(ClientContext context) : Module, IUpdate
         }
         Draw.Brackets(spriteBatch, center - new Vector2(half), center + new Vector2(half), 14f * s, (fireMode ? Theme.Lock : Theme.Ink) * 0.8f, width);
 
-        var (label, size) = context.TextCache.Number(rangeFormat, (int)MathF.Round(meters));
+        // The language's own unit (м, 米, 公尺): the format string is the texts', so the cache keeps one per language.
+        var (label, size) = context.TextCache.Number(Localization.Texts.Get("unit.meters"), (int)MathF.Round(meters));
         Draw.Text(spriteBatch, GUIStyle.SmallFont, label, center + new Vector2(-half + 8f * s, half - 6f * s), Theme.Ink * 0.65f, new Vector2(0f, 1f), size);
     }
 

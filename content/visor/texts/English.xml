@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="English" nowhitespace="false" translatedname="English">
+  <entityname.barohaka>Barohaka Tactical Visor</entityname.barohaka>
+  <entitydescription.barohaka>Smart combat visor with night vision, threat tracking, tactical map and aim assist.</entitydescription.barohaka>
+  <afflictionname.barohaka_enhancedvision>Enhanced vision</afflictionname.barohaka_enhancedvision>
+  <afflictiondescription.barohaka_enhancedvision>Vision and aim enhanced by the tactical visor.</afflictiondescription.barohaka_enhancedvision>
+  <disembarkperk.barohakavisors>Barohaka Visors</disembarkperk.barohakavisors>
+  <disembarkperkdescription.barohakavisors>The submarine carries a Barohaka Tactical Visor for every crew member.</disembarkperkdescription.barohakavisors>
+</infotexts>

@@ -8,6 +8,26 @@ namespace Barohaka.Tests.Core;
 public static class FlightTests
 {
     [Test]
+    public static void SubmergedOnStep_LagsTheWaterByOneTick()
+    {
+        // Air, air, then water: the first step in the water still flies as in air (the game's flag is a tick old), and
+        // the first step back in the air already does (inside a room the forces stop at the surface).
+        Func<Vector2, float> water = point => point.X >= 2f ? 1f : 0f;
+        float flag = water(Vector2.Zero);
+        float[] seen = new float[5];
+        float[] xs = [0f, 1f, 2f, 3f, 1.5f];
+        for (int i = 0; i < xs.Length; i++)
+        {
+            seen[i] = FlightIntegrator.SubmergedOnStep(water, new Vector2(xs[i], 0f), ref flag);
+        }
+        Check.Equal(0f, seen[0]);
+        Check.Equal(0f, seen[1]);
+        Check.Equal(0f, seen[2], "just in: still the air's step");
+        Check.Equal(1f, seen[3]);
+        Check.Equal(0f, seen[4], "back in the air: no water forces");
+    }
+
+    [Test]
     public static void DefaultRound_IsNeutrallyBuoyantUnderwater()
     {
         var model = new ShotModel(40f);

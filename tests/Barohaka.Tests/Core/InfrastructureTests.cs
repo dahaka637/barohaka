@@ -72,6 +72,73 @@ public static class InfrastructureTests
     }
 
     [Test]
+    public static void Settings_OptionsThatAreGoneStillRead()
+    {
+        // 1.1.0 had an aimlock switch, latency and weak point switches, a language and an 8x aiming zoom (docs/adr/0015).
+        string old = """{"General":{"Language":"ru","RequireVisor":false},"Aim":{"Lock":false,"LatencyCompensation":false,"WeakPoints":false,"WeaponZoom":8,"Predict":false}}""";
+        Check.Equal(SettingsCodec.ReadResult.Ok, SettingsCodec.Read(old, out var read, out var normalized, out _));
+        Check.False(read.Aim.Predict, "what is still an option keeps its value");
+        Check.Equal(4f, read.Aim.WeaponZoom, "8x is gone: the widest step left");
+        Check.True(normalized.Contains("Aim.WeaponZoom"));
+        Check.Equal(SettingsCodec.ReadResult.Ok, SettingsCodec.Read("""{"Aim":{"WeaponZoom":1.3}}""", out var between, out _, out _));
+        Check.Equal(1.25f, between.Aim.WeaponZoom, "a value between steps reads as the nearest");
+        Check.Equal(SettingsCodec.ReadResult.Ok, SettingsCodec.Read("""{"Aim":{"HandZoom":3}}""", out var hand, out _, out _));
+        Check.Equal(2.5f, hand.Aim.HandZoom, "the hand weapon's reach goes up to 2.5x");
+        Check.Equal(SettingsCodec.ReadResult.Ok, SettingsCodec.Read("""{"Aim":{"HandZoom":1.9}}""", out var nearHand, out _, out _));
+        Check.Equal(2f, nearHand.Aim.HandZoom, "the nearest step");
+        Check.Equal(1.5f, new BarohakaSettings().Aim.HandZoom, "1.5x by default");
+        Check.Equal(SettingsCodec.ReadResult.Ok, SettingsCodec.Read("""{"Aim":{}}""", out var unset, out _, out _));
+        Check.Equal(1.5f, unset.Aim.HandZoom, "a profile that never set it starts at 1.5x");
+    }
+
+    [Test]
+    public static void PublicProfile_HoldsWhatAPublicPlayerHasNoOptionFor()
+    {
+        var settings = new BarohakaSettings();
+        settings.General.Vision = false;
+        settings.General.FreeCamera = settings.General.Spawn = settings.Hud.Traitors = settings.Hud.Diagnostics = true;
+        settings.Camera.Sight = SightMode.FullLight;
+        settings.Aim.Predict = false;
+        Check.True(PublicProfile.Apply(settings));
+        Check.True(settings.General.Vision);
+        Check.False(settings.General.FreeCamera || settings.General.Spawn || settings.Hud.Traitors || settings.Hud.Diagnostics);
+        Check.Equal(SightMode.Normal, settings.Camera.Sight);
+        Check.False(settings.Aim.Predict, "an option the public player has is left alone");
+        Check.False(PublicProfile.Apply(settings), "nothing left to change");
+        settings.Camera.Sight = SightMode.NightVision;
+        Check.False(PublicProfile.Apply(settings), "smart vision is a public mode");
+    }
+
+    [Test]
+    public static void ModSettingsPage_TouchesOnlyItsKeysSizeAndOpacity()
+    {
+        var page = new BarohakaSettings();
+        page.Camera.ToggleBinding = "F6";
+        page.Hud.Scale = 1.5f;
+        page.Hud.Opacity = 0.4f;
+        page.Aim.Predict = false; // an F4 option: not the page's
+        var current = new BarohakaSettings();
+        Check.True(ModSettingsPage.Differs(page, current, KeyBindings.Public));
+
+        ModSettingsPage.Take(page, current, KeyBindings.Public);
+        Check.Equal("F6", current.Camera.ToggleBinding);
+        Check.Equal(1.5f, current.Hud.Scale);
+        Check.Equal(0.4f, current.Hud.Opacity);
+        Check.True(current.Aim.Predict, "what the page does not show is left alone");
+        Check.False(ModSettingsPage.Differs(page, current, KeyBindings.Public));
+
+        page.Spawn.MenuBinding = "F7"; // not a public key
+        Check.False(ModSettingsPage.Differs(page, current, KeyBindings.Public), "a key the edition does not read is not on its page");
+    }
+
+    [Test]
+    public static void Keys_ThePublicEditionHasNoCycleNorSpawnKey()
+    {
+        Check.Equal("menu|lock|map|range|sight", string.Join("|", KeyBindings.Public.Select(b => b.Id)));
+        Check.True(KeyBindings.Public.All(KeyBindings.All.Contains));
+    }
+
+    [Test]
     public static void Settings_UnreadableFileGivesDefaults()
     {
         Check.Equal(SettingsCodec.ReadResult.Unreadable, SettingsCodec.Read("{ not json", out var settings, out _, out string? error));

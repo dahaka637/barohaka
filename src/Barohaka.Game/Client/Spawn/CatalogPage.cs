@@ -1,6 +1,7 @@
 using System.Globalization;
 using Barohaka.Core.Settings;
 using Barohaka.Core.Spawning;
+using Barohaka.Interface;
 using Barohaka.Localization;
 using Barohaka.Rendering;
 using Barohaka.Runtime;

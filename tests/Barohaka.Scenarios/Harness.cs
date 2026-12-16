@@ -193,14 +193,14 @@ public static class Harness
             case Stage.WaitMenu:
                 if (Multiplayer && GameMain.Instance.HasLoaded)
                 {
-                    runtime.Settings.Update(s => { s.Map.Visible = true; s.Hud.Diagnostics = true; });
+                    runtime.Settings.Update(s => { s.Map.Visible = true; s.Hud.Diagnostics = true; s.General.FreeCamera = true; });
                     Report["mode"] = "multiplayer";
                     Advance(Stage.WaitRound);
                 }
                 else if (Screen.Selected == GameMain.MainMenuScreen && GameMain.Instance.HasLoaded)
                 {
                     CheckSettingsTab();
-                    runtime.Settings.Update(s => { s.Map.Visible = true; s.Hud.Diagnostics = true; s.Aim.WeaponZoom = 4f; });
+                    runtime.Settings.Update(s => { s.Map.Visible = true; s.Hud.Diagnostics = true; s.Aim.WeaponZoom = 4f; s.General.FreeCamera = true; });
                     GameMain.MainMenuScreen.QuickStart(fixedSeed: true, sub: Sub.ToIdentifier());
                     Advance(Stage.WaitRound);
                 }
@@ -314,7 +314,7 @@ public static class Harness
                         ["inputBlocked"] = Barohaka.Input.InputGuard.Blocked,
                         ["inputBlockingMenu"] = GUI.InputBlockingMenuOpen,
                         ["keyboardSubscriber"] = GUI.KeyboardDispatcher.Subscriber?.GetType().Name,
-                        ["lockSetting"] = runtime.Settings.Current.Aim.Lock,
+                        ["lockAlwaysOn"] = runtime.Settings.Current.Aim.LockAlwaysOn,
                         ["targets"] = aim.Scanner.Targets.Select(t => $"{t.Id} {t.Kind} d={t.Distance:0.0} {t.Solution.Status} blocked={t.Blocked}").ToList(),
                     };
                 }
@@ -632,6 +632,11 @@ public static class Harness
         {
             Vector2 mark = GameMain.GameScreen.Cam.WorldToScreen(new Vector2(nearest.Solution.Impact.X * 100f, nearest.Solution.Impact.Y * 100f));
             Microsoft.Xna.Framework.Input.Mouse.SetPosition((int)mark.X, (int)mark.Y);
+        }
+        // The aimlock works only with smart vision on (a round start turns it off).
+        if (runtime.Settings.Current.Camera.Sight != Barohaka.Core.Settings.SightMode.NightVision)
+        {
+            runtime.Settings.Update(s => s.Camera.Sight = Barohaka.Core.Settings.SightMode.NightVision);
         }
         // The aimlock is a mode: switched on once, it takes the target the cursor is brought to.
         if (!aim.Assist.Active)
@@ -1199,7 +1204,7 @@ public static class Harness
             int Listed() => ((ItemPrefab[])AccessTools.Field(catalogType, "filtered").GetValue(catalog)!).Length;
             CatalogReport["opened"] = spawn.IsOpen;
             CatalogReport["rows"] = Listed();
-            var search = (Barohaka.Spawn.TextField)AccessTools.Field(catalogType, "search").GetValue(catalog)!;
+            var search = (Barohaka.Interface.TextField)AccessTools.Field(catalogType, "search").GetValue(catalog)!;
             search.Text = "antibleeding1";
             AccessTools.Method(catalogType, "Filter").Invoke(catalog, null); // the menu filters after a pause in typing; at once here
             CatalogReport["rowsForBandage"] = Listed();

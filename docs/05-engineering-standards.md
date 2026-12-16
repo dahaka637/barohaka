@@ -5,7 +5,9 @@
 ## 1. Inviolable rules
 
 Barohaka code **never**:
-1. moves the OS mouse, writes `PlayerInput` state, fires a weapon or changes a weapon's physics;
+1. moves the OS mouse, except to ease the cursor toward a followed target (`AimModule.PullCursor`, a few pixels a tick,
+   ADR-0003 amended) where the player's own movement always wins; writes `PlayerInput` state, fires a weapon or changes
+   a weapon's physics;
 2. writes the game's configuration, saves, prefabs or text packs (its own files live in `ModData/Barohaka`);
 3. lets an exception escape a hook, or uses an empty `catch`;
 4. keeps mutable static state outside the runtime's scopes (02 §5). The one exception is `Rendering.Draw`'s frame
@@ -42,8 +44,10 @@ Barohaka code **never**:
 
 ## 5. Git and versions
 
-- `main` always builds and passes both suites. Conventional Commits in English, one subject per commit.
-- SemVer; `0.x` until the Vision module is complete. `CHANGELOG.md` keeps an "Unreleased" section.
+- `main` always builds and passes both suites. Commit messages are plain English prose, one paragraph saying what
+  changed and why, with no type prefix.
+- SemVer: a major version when players lose or must change something (2.0.0: the visor, features removed), a minor one
+  for new things, a patch for fixes. `CHANGELOG.md`, written for players, keeps an "Unreleased" section between releases.
 - The version lives only in `Directory.Build.props`.
 
 ## 6. Review checklist

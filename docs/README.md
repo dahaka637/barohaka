@@ -1,6 +1,6 @@
 # Developer notes
 
-The player guide is the [README](../README.md) at the root. This folder is for working on the mod itself.
+The project's overview is the [README](../README.md) at the root. This folder is for working on the mod itself.
 
 ## Building and testing
 
@@ -9,19 +9,30 @@ and bash. The mod targets .NET 8 like the game; the tools and tests run on .NET 
 
 ```bash
 ./barohaka test      # core and installer tests, no game needed (the same ones run in CI)
-./barohaka build     # client and server assemblies
-./barohaka stage     # build, patch a copy of the game, run the game tests against the real assemblies
-./barohaka install   # stage, then install into the game (the game and any server must be closed)
-./barohaka package   # stage, then the mod-list package: build/mod, the release zip, and LocalMods/BarohakaMod
+./barohaka build     # client and server assemblies (Special by default; ./barohaka build Public)
+./barohaka stage     # both editions: build, patch a copy of the game, run the game tests against the real assemblies
+./barohaka install   # the special edition: stage, then install into the game (the game and any server must be closed)
+./barohaka package   # the public edition: stage, then the mod-list package: build/mod, the release zip, LocalMods/BarohakaMod
 ```
 
-Two ways into the game, from the same build: `install` patches a loader into the Linux game ([ADR-0001](adr/0001-guarded-loader.md));
+Two editions come from the same source ([ADR-0015](adr/0015-two-editions.md)): **Public** is the mod (the Barohaka
+headset, options in the game's Mod settings and on F4; its server part is the authority for the visor's enhanced vision
+alone, [ADR-0016](adr/0016-enhanced-vision.md)) and **Special** is the owner's build (the spawn
+menu, the free camera, traitor intel, module timing, full light, its own settings tab, no headset). The command picks
+the edition; code only one edition has sits in the folders `src/Barohaka.Game/Edition.targets` leaves out, or behind
+`#if SPECIAL`. The installer installs only Special and packages only Public. Each edition keeps its settings file:
+`settings.json` (Special) and `public-settings.json` (Public, started from the other the first time).
+
+Two ways into the game: `install` patches a loader into the Linux game ([ADR-0001](adr/0001-guarded-loader.md));
 `package` makes the content package the game's own plugin loader starts, for Linux and Windows
 ([ADR-0013](adr/0013-mod-list-package.md)). `LocalMods/BarohakaMod` is what the in-game Workshop publisher uploads.
 
 To use the installed copy instead of the mod: verify the game files in Steam, clone into `<game>/LocalMods`, close the
 game and run `./barohaka install`. `./barohaka restore` undoes it. After a game update, verify the files again and run
-`./barohaka baseline` before installing. With both present, the installed copy runs and the mod stays off.
+`./barohaka baseline` before installing. The installed copy is the special edition: no headset, no mod needed on the
+server. With both
+present, the mod list decides ([ADR-0014](adr/0014-the-barohaka-headset.md)): Barohaka enabled in the list runs the mod
+(with the headset, and nothing on a server without it); disabled, the installed copy runs.
 
 `./barohaka status` and `check` show what is installed.
 
@@ -32,9 +43,11 @@ game and run `./barohaka install`. `./barohaka restore` undoes it. After a game 
 | `src/Barohaka.Core` | Pure logic with no game reference: ballistics, aim, targeting, settings, protocols. Unit tested. |
 | `src/Barohaka.Game` | Everything that talks to the game, client and server, checked against the real assemblies by the game tests. |
 | `src/Barohaka.Client`, `src/Barohaka.Server` | The two assemblies built from it. |
-| `content/` | Translations and the visor's sounds. |
+| `content/` | Translations, the visor's sounds, and the headset item (its XML, texts and texture). |
+| `art/visor` | The headset's art: the worn side view on the game's head cell (1024 px = the 128 px cell) and the front view. |
 | `tools/Barohaka.Installer` | Patches the game with the loader, installs, checks and restores. |
 | `tools/sounds` | Generates the visor's sounds. |
+| `tools/art` | Builds the headset's texture (`content/visor/barohaka.png`) from `art/visor`: `python3 tools/art/visor_atlas.py`. |
 | `tests/` | Unit, installer, game binding and in-game scenario tests. |
 
 ## Documents

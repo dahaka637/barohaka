@@ -12,4 +12,5 @@
   against a vanilla server.
 - **Alternatives:** guessing traitors from behaviour (unreliable); none (the feature is not possible otherwise).
 - **Consequences:** (+) the host gets the information on their own server; (−) it is an advantage over the other
-  players of that server, decided by whoever runs it — the README says so; (−) needs Barohaka on the server.
+  players of that server, decided by whoever runs it; traitor intel is the special edition's alone, so the published
+  mod has none (ADR-0015); (−) needs Barohaka on the server.

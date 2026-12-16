@@ -33,14 +33,17 @@ internal sealed class WeakPointProbe
     /// The parts of <paramref name="character"/> a round of <paramref name="attack"/> travelling along
     /// <paramref name="direction"/> (world, unit) could strike, world sim units. Empty when nothing can be scored.
     /// </summary>
-    public ReadOnlySpan<BodyPart> Read(Character character, Attack attack, NumVector2 direction)
+    public ReadOnlySpan<BodyPart> Read(Character character, Attack attack, NumVector2 direction) =>
+        Weigh(character, attack) ? Collect(character, new Vector2(direction.X, direction.Y), attack.Penetration, LimbHealths?.Invoke(character.CharacterHealth), scored: true) : [];
+
+    /// <summary>
+    /// The parts' shapes alone, every one x1: where a round can strike the body, for a line of fire to any part of it and
+    /// for rounds that hurt by their blast. Valid until the next read.
+    /// </summary>
+    public ReadOnlySpan<BodyPart> Shapes(Character character) => Collect(character, Vector2.Zero, 0f, null, scored: false);
+
+    private ReadOnlySpan<BodyPart> Collect(Character character, Vector2 shot, float penetration, IList? healths, bool scored)
     {
-        if (!Weigh(character, attack))
-        {
-            return [];
-        }
-        IList? healths = LimbHealths?.Invoke(character.CharacterHealth);
-        Vector2 shot = new(direction.X, direction.Y);
         Limb[] limbs = character.AnimController.Limbs;
         int count = 0;
         for (int i = 0; i < limbs.Length && count < MaxParts; i++)
@@ -55,7 +58,7 @@ internal sealed class WeakPointProbe
                 continue;
             }
             Vector2 center = limb.WorldPosition / 100f;
-            float multiplier = Multiplier(limb, shot, radius, attack.Penetration, healths);
+            float multiplier = scored ? Multiplier(limb, shot, radius, penetration, healths) : 1f;
             parts[count++] = new BodyPart(i, new NumVector2(center.X, center.Y), axis, halfLength, radius, multiplier);
         }
         return parts.AsSpan(0, count);

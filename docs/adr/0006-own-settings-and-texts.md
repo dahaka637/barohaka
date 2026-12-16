@@ -1,6 +1,7 @@
 # ADR-0006 — Own settings file and text files
 
-- **Status:** Accepted (2026-12-14).
+- **Status:** Accepted (2026-12-14). Amended by ADR-0015: one settings file per edition; the public edition shows its
+  options in the game's Mod settings and on F4, and the language follows the game's.
 - **Context:** The legacy mod added fields to `GameSettings.Config` through IL so its switches could live in the game's
   config file. `GameSettings.SaveCurrentConfig` rebuilds that file from scratch, and the game's text packs need content
   packages.

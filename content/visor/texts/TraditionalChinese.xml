@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="Traditional Chinese" nowhitespace="true" translatedname="中文(繁體)">
+  <entityname.barohaka>Barohaka 戰術面罩</entityname.barohaka>
+  <entitydescription.barohaka>智慧戰鬥面罩，具備夜視、威脅追蹤、戰術地圖和瞄準輔助。</entitydescription.barohaka>
+  <afflictionname.barohaka_enhancedvision>增強視覺</afflictionname.barohaka_enhancedvision>
+  <afflictiondescription.barohaka_enhancedvision>戰術面罩強化了視覺與瞄準。</afflictiondescription.barohaka_enhancedvision>
+  <disembarkperk.barohakavisors>Barohaka 面罩</disembarkperk.barohakavisors>
+  <disembarkperkdescription.barohakavisors>潛艇為每名船員配備一個 Barohaka 戰術面罩。</disembarkperkdescription.barohakavisors>
+</infotexts>

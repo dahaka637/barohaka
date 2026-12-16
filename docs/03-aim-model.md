@@ -1,7 +1,7 @@
 # 03 — Aim model
 
 > **Normative.** How Barohaka predicts, solves and steers. Every constant cites the game code it mirrors (Barotrauma
-> 1.15.38.1). A change to the game's physics or turret code requires updating this document, the code and the tests.
+> 1.15.40.0). A change to the game's physics or turret code requires updating this document, the code and the tests.
 
 ## 1. Units and conventions
 
@@ -85,19 +85,24 @@ In game (scenario, railgun with a low-skill spring against crawlers): median 0.0
 
 ## 6. Lock (`AimAssist`, Core)
 
-One button. Score of a candidate = `min(screenDistance/220 px, angle/0.35 rad)` at 1080p reference, +0.6 if no shot
-reaches it; outside the area → not lockable.
-- Idle + press → lock the best candidate, or "No target".
-- Locked + press → switch if another candidate scores under 0.45 **and** under 0.6× the current one; otherwise release.
-- Target gone, dead or no longer hostile → lost.
-- No reachable lead → *Holding*: the barrel keeps following the target on the best reachable angle — the solution's angle
-  clamped to the arc when the target is outside it, the barrel's own angle when the target is too close (at the pivot its
-  bearing spins with every small move, and the barrel used to whip after it), otherwise the target's bearing — and
-  resumes tracking the lead as soon as a shot reaches. Only the player (or the target's loss) ends a lock. An obstructed lead is still followed; the HUD
-  shows the obstruction and firing stays the player's decision.
+A mode, not a lock per press. Its key switches it on and off; with "Aimlock always on" it is on whenever it can work and
+the key does nothing. It works only in smart vision with a weapon it guides (a turret, or a held firearm whose round is
+modelled); without one a mode left on pauses and resumes by itself once it can (`AimModule`).
 
-Steering writes `Character.CursorPosition = pivot + dir(−command)·600 − Submarine.Position` in the cursor postfix; the
-server rebuilds the same angle from `intAim`. The OS cursor and the player's crosshair are untouched (ADR-0003).
+Score of a candidate = `max(screenDistance/120 px, |angle|/0.2443 rad)` at 1080p reference: 0 on the cursor, 1 at the
+capture zone's edge; infinite outside it or without a solution (no shot reaches it, or nothing of it can be hit).
+- On, no target → each tick, take the lowest finite score.
+- Following → switch when another candidate scores under 0.45 **and** under 0.6× the followed one.
+- The player's mouse travel 80 px away from the followed target lets it go (*Released*); it is not taken again until it
+  has left the capture zone and 0.3 s have passed.
+- No solution → *Waiting* ("NO SHOT"): the barrel is left to the player's cursor and the target kept for `LostGrace`
+  (0.25 s), then dropped. Gone, dead or no longer hostile → lost. Either way the mode stays on and searches again.
+
+Steering writes `Character.CursorPosition = pivot + dir(−command)·max(600, distance to the target) − Submarine.Position`
+in the cursor postfix at a turret (a held weapon's: §8); the server rebuilds the same angle from `intAim`. While a
+target is followed the OS cursor eases toward its marker (`PullCursor`: at most 4 px a tick at 60 fps, never with a
+menu open or the window unfocused); the player's own movement wins, and the eased part is not counted as pulling away
+(ADR-0003, amended).
 
 ## 7. Obstruction
 
@@ -115,31 +120,89 @@ handheld line of fire are cut the same way.
 
 ## 8. Handheld weapons
 
-While the character aims a held `RangedWeapon`, the same solver predicts its shots (no lock):
+While the character aims a held `RangedWeapon`, the same solver predicts its shots and the aimlock steers it (§6):
 
 - The round leaves from `TransformedBarrelPos + item.body.SimPosition` along the item body's rotation (minus π when the
   body faces left), as `RangedWeapon.Use` fires; launch speed is `projectile.LaunchImpulse + weapon.LaunchImpulse`.
+- Most of the game's firearms fire hitscan rounds (`Projectile.Launch` casts the ray at once, `DoHitscan`): the revolver,
+  SMG and machine pistol, assault rifle, rifle, shotguns, HMG, hand cannon, scrap cannon, nuclear gun and alien
+  pistol. Their lead is only the tick until the round leaves (and the network's delay in multiplayer, where the server
+  fires): no flight time, and the HUD shows none. The harpoons, grenades, syringes, stun darts and the depleted fuel
+  talent rounds fly, and only those are led by their flight. Read from the round itself (`hitscan`,
+  `hitscanmaxrange`), so a modded weapon is modelled as it fires.
+- The weapon turns with the arm, about the shoulder (`DoHoldItem` places it from the shoulder's anchor), its muzzle
+  with it. The solver turns the muzzle about the aim source, its offset read each tick from where it is
+  (`Launcher(aim source, muzzle offset, StrikesWithinReach)`): solved from the muzzle as a fixed point instead, every new
+  angle moved the muzzle and so the next solution, and with a long weapon close up (a grenade launcher at a husk on the
+  ladder 2 m overhead) the corrections overshot and the weapon swung (unit test: a 0.95 m arm settles at 1.6 m, where
+  the fixed muzzle still swings after half a second). Its round meets whatever lies between the aim source and the
+  muzzle (`Projectile.Shoot` casts from one to the other), so a target within the barrel's reach is shot at point
+  blank, the barrel straight at it, never "too close".
 - Inside a submarine the physics runs in that submarine's space, so the round inherits its motion: the solve runs in the
   submarine's frame (target velocity minus the submarine's) and the muzzle's world position adds `Submarine.SimPosition`.
-- In a dry room there is no buoyancy, so rounds fall (curved solve); underwater the usual model applies.
+- Water or air is decided where the round is, every tick, as the game does for any item (`Item.IsInWater`): outside
+  every room it is in the sea, inside one underwater below that room's water surface (`RoundMedium`). Underwater the usual
+  model applies; in dry air there is no buoyancy, so rounds fall (curved solve). When the line to a target passes between
+  the two (from a dry room through a breach at a creature outside, into a flooded room, up out of the water), the solver
+  simulates the round through both, the drawn line of fire too. `Item.Update` applies the water's forces by the flag it
+  set the tick before, and inside a room only below the surface where the round is now, so a step counts as underwater
+  only when the round's last two positions both were (`FlightIntegrator.SubmergedOnStep`; without that tick, a harpoon
+  into the water over a one-second flight lands 0.13 m off). The round
+  leaves with the launch impulse alone: `Item.Drop` resets the round's body before `Projectile.DoLaunch`, so the
+  shooter's own motion is not inherited (inside a submarine its motion is, through its physics space).
+- The game turns a held weapon toward the cursor's direction measured from the character's aim source
+  (`AnimController.AimSourceSimPos`, near the shoulders), not from the muzzle (`AnimController.DoHoldItem`), plus the
+  weapon's own turn: its `AimAngle`, the turn it eases out of when equipped (`Holdable.GetEquipRotationOffset`, 90° over
+  0.15 s by default, taken a tick on as `Holdable.Update` advances its timer before using it) and the
+  wobble of injured or encumbered hands (`GetAimWobble`, Perlin noise of a time the server shares through the input
+  ids; up to ±0.6 rad with a hand fully damaged). The rotation then eases toward that, `SmoothStep(rotation, target,
+  dt·25)` (38 % of the remaining angle a tick at 60 fps; a snap when the wrapped angles are more than π apart), after the
+  physics step, and the next trigger pull fires along it. In multiplayer the client sends the cursor's angle from the
+  same aim source and the server rebuilds the cursor 5 m along it. So the lead mark of a held weapon lies on the
+  direction from the aim source that fires along the solved angle (the round's own line passes it by the weapon's
+  offset from the aim source; the old mark on the round's line missed by that offset), and the aimlock puts the
+  character's cursor 30 m out on the direction that brings the barrel onto the solved angle in one tick (`HeldAim`:
+  the easing inverted, the lead kept within 0.15 rad, what a target crossing at 5 rad/s needs, and 2 mrad short of the
+  wrap, where the game would jump), from where
+  the aim source will be after the physics step, less the weapon's own turn. The client sends the next tick the angle
+  from where the aim source is then; the server rebuilds the cursor 5 m along it from where its aim source is before its
+  own physics step and turns the weapon from where it is after, so in multiplayer the angle sent is the one whose
+  rebuilt cursor lies on the wanted direction (moving across the line of fire at 4 m/s, about 0.01 rad otherwise).
+- The game turns the character to face the cursor once it is 40 px past its collider (`Character.Control`), and the
+  weapon changes hands with it. Aiming at someone overhead, a cursor far along a direction a hair past the vertical
+  turned it every tick, the solution flipping with the hands. The character now keeps the way it faces until the
+  wanted direction leans more than 15° past the vertical to the other side (`HeldAim.KeepsFacing`); until then the
+  cursor goes only so far along the direction that it stays within half the band (`HeldAim.CursorReach`; the direction
+  is the same at any distance), and on a turn the rotation is sent without lead (the game sets it outright).
 - Targets are characters within 80 m in the same physics space (the same submarine, or open water both), and those
-  across a hull (outside the submarine, or inside one from outside) while a ray from the muzzle to their body's centre
-  meets no wall, door or terrain: through a breach or an open hatch. Behind a whole hull they are no target. A round
-  passing from one space to another keeps its speed and only its position is moved (`Item.UpdateTransform`): a target
-  across a hull is solved in open water's frame (no submarine's motion), where the round flies most of its way, unless
-  the two submarines are docked and move together.
+  across a hull (outside the submarine, or inside one from outside) while a ray from the muzzle to their body's centre,
+  or else to one of four points spread over their body where rounds would strike it (`WeakPointSelector.Surface`), meets
+  no wall, door or terrain: through a breach or an open hatch, a flank showing is enough. Behind a whole hull they are
+  no target. A round passing from one space to another keeps its speed and only its position is moved
+  (`Item.UpdateTransform`): a target across a hull is solved in open water's frame (no submarine's motion), where the
+  round flies most of its way, unless the two submarines are docked and move together.
+- The spread the solver and the weak-point choice use is the game's (`RangedWeapon.GetSpread`), read from the
+  character, so it includes the visor's enhanced vision while the special vision is on (ADR-0016): a buff adding 2.0 to
+  `RangedSpreadReduction`, the stat the spread is divided by, summed with the user's talents and anything else; the
+  skill's part comes first. Decided where the game decides hits (the server in multiplayer, which receives the player's
+  vision through the game's plugin networking), so the shot, the game's crosshair and the aim's model agree.
 
-## 9. Turret zoom
+## 9. Weapon zoom
 
-`Aim.WeaponZoom` (1.5×–8×) divides the camera's zoom-out limit while a turret is operated: the game zooms between its
-default and `MinZoom` as the cursor moves away from the centre, so a lower limit shows farther water. The limit has a
-single owner (`ZoomLimit`): modules request one, the lowest applies, and the game's value returns when none remains.
+`Aim.WeaponZoom` (1×, 1.25×, 1.5×, 2×, 4×; 1×, the game's own, by default) divides the camera's farthest zoom while a
+turret is operated: the game zooms between its default and `MinZoom` as the cursor moves away from the centre, so a
+lower limit shows farther water; the turret's camera offset is raised so the zoom-out reaches the limit at the screen's
+edge (`TurretZoom`). `Aim.HandZoom` (1×, 1.25×, 1.5×, 2×, 2.5×; 1.5× by default) multiplies the game's aim offset for a
+hand weapon being aimed (scopes included), so the view reaches that much farther toward the cursor and zooms out with
+it. The limit and the offset have a single owner (`ZoomLimit`): modules request one, the lowest limit applies, the
+offset is changed only for the camera's move (`Camera.MoveCamera` prefix, put back in the postfix), and the game's
+values return when no request remains.
 
 ## 10. Weak points
 
-With `Aim.WeakPoints` on, the lead of the target in focus points at the part the loaded round hurts most instead of the
-main limb. The focus is the locked target at a turret, and the target nearest the cursor with a handheld weapon (which
-has no lock), so a rifle's ring lands beside a pirate's vest rather than on it. Every 0.1 s, for that target only:
+The lead of the target in focus points at the part the loaded round hurts most, among those a round reaches, instead
+of the main limb. The focus is the followed target (§6); without one, the fire-control guide at a turret, and the target
+nearest the cursor with a handheld weapon, so a rifle's ring lands beside a pirate's vest rather than on it. Every 0.1 s, for that target only:
 
 - **Damage per part** (`WeakPointProbe`, game side) follows `Limb.AddDamage`: for each of the round's afflictions,
   weighted by the vitality it takes (stuns weigh nothing), the product of the limb's and its worn items' damage
@@ -148,8 +211,8 @@ has no lock), so a rifle's ring lands beside a pirate's vest rather than on it. 
   direction from the limb back toward the shooter), deflecting armor softened by the attack's penetration, the chance the
   affliction lands (its probability cut by each matching modifier's probability multiplier), times the health config's
   per-limb vitality multiplier for limb-specific afflictions. The scenario checks this against `DamageLimb` itself on a
-  hammerhead, whose head is armored over half a turn. Rounds without direct afflictions (explosive shells) keep the main
-  limb.
+  hammerhead, whose head is armored over half a turn. Rounds without direct afflictions (explosive shells, beams) count
+  every part x1: the choice then weighs only where rounds land and what is in sight.
 - **Geometry** (`WeakPointSelector`, core): each collidable limb becomes a capsule from its physics shape. Every round
   crosses the target along nearly the same direction, so the body is read as a profile across the shot: at each offset
   (256 cells at most, 5 mm at finest), the part a round meets first there and what it does (an armor plate in front of
@@ -165,17 +228,48 @@ has no lock), so a rifle's ring lands beside a pirate's vest rather than on it. 
   that miss (misses waste ammunition and time). A precise shot takes the weak spot (a person's head is x2); as the spread
   at that distance grows the point slides to where more rounds land (the neck and upper chest catch head and torso),
   and with a wild weapon to the centre of mass.
+- **Aim point**: where a round aimed at an offset strikes the body, a little inside its surface (at most 5 cm, half
+  the part's radius), not the part's centre behind it. A close or steep shot sees those two in different directions:
+  from below a hatch, the waist straight above a foot that shows is seen past the ceiling's edge, and a round aimed at
+  it would meet the foot (or the ceiling) on its way. Between parts (a round there passes beside the body) it is the
+  holding part's centre's depth.
+- **Line of fire**: the ray from the muzzle to an aim point, carried to where it will be when the round arrives, is cast
+  as the obstruction check casts it (walls, doors, terrain, others' bodies; the target's own body is reached). It is
+  tested at 16 aim points spread evenly across the profile, each offset taking the verdict of the nearest; rounds
+  landing where a wall stands count as misses, and only an offset in sight is an aim point. The point chosen is tested
+  itself before it is taken, up to three times (an obstacle narrower than the spacing of the tests), after which only a
+  tested point is taken; the current point is tested again at each choice and kept only while it shows, so a test point
+  moving with the body does not flip it. So a hidden head gives way to the chest, a part whose centre is behind a door
+  frame is aimed at by its edge that shows, and from below a hatch the foot that shows is aimed at, not the waist. With
+  nothing in sight the aim stays on the body's centre.
 - **Stickiness**: a point elsewhere on the body takes over only when it scores 10% better; meanwhile the best point
-  within 15 cm of the current one is followed (1% better at least, no drifting on noise). The point is held by the part
-  it lies on (kept while still on it), as that part's centre plus a shift across the shot. When the target goes out of
-  reach the aim returns to the body for 1 s before choosing again, and a change of holding part restarts the lead's rate
-  estimate (the step in aim point is not motion).
+  within 15 cm of the current one is followed (1% better at least, no drifting on noise). A point gone out of sight is
+  not kept. The point is held by the part it lies on, kept while still on it (within 5 cm of its surface), as that
+  part's centre plus a shift across and along the shot. When the target goes out of reach the aim returns to the body
+  for 1 s before choosing again, and a change of holding part restarts the lead's rate estimate (the step in aim point
+  is not motion).
 
 The scanner then aims at the main limb plus the chosen point's offset from it (its part's centre and shift), with the
 body's velocity, so prediction, steering and the HUD's dashed leader follow it; a diamond marks it on the head, a ring
 elsewhere, amber when locked, with the hit chance beside it (red below even odds). The offset is smoothed (τ = 0.15 s) so
-the swimming animation's wiggle does not shake the lead, while the body's own motion is not delayed. Measured in the
-scenario: `weakPoint` in the report.
+the swimming animation's wiggle does not shake the lead, while the body's own motion is not delayed. A new point (on
+another part, or more than 20 cm away on the same one) is taken at once, but for one case: a handheld weapon already on
+the body moving to a better point while the old one still shows, every round aimed on the way between striking the body
+in sight. Each offset between them is read as the choice reads it (by the nearest of the tests over the body), and on a
+way longer than 15 cm its quarters are tested themselves too. An obstacle narrower than the tests' spacing can still lie
+across the way; the block check (every 0.05 s) then finds the aim's line meeting it, and the aim steps to a point in
+sight. The point aimed at steps at once and the aim covers the step in 0.2 s along a minimum-jerk path, the profile of a
+hand's reach (`AimGlide`: it starts and stops gently, fastest halfway), short of the point by what remains of the move
+while the body is followed as before; a shot fired meanwhile still strikes it. A move begun while another is under way
+adds to it, the way a hand corrects a reach in flight: the aim neither jumps nor stops halfway. A point left because it
+went out of sight, across a gap or past something in the way, and every change at a turret, is still a step. Measured in
+the scenario: `weakPoint` in the report.
+
+A target is blocked only when no part of it can be reached. When the ray to its aim point meets something, the focus
+chooses its point again at once among the parts in sight (the aim moves there from the next tick; the lock keeps the
+target meanwhile), and the aim takes that point at once, unsmoothed, where its part is now; any other creature or
+person counts as shootable while one of eight points where rounds would strike it is in sight, so a body half behind
+cover can be locked, and the choice then moves the aim onto what shows.
 
 ## 11. Known limits
 
@@ -187,4 +281,13 @@ scenario: `weakPoint` in the report.
 - A round definition with a density range is modelled at the range's middle; each item draws its own density.
 - Weak points assume the body keeps its shape during the flight (a turning creature brings other parts forward) and
   ignore damage resistances from active afflictions and talents.
+- The line of fire to a part is a straight ray, as the obstruction check: a round that sinks or rises on its way is
+  not followed around an obstacle's edge. Each choice casts up to 20 rays, and a hidden aim point up to eight more.
+- Between the obstruction checks (every 0.05 s for the focus) the eased aim point can trail its part into cover by a
+  few centimetres; the next check takes it back onto the point chosen.
 - A submarine's acceleration is estimated from velocity samples; violent manoeuvres after the shot cannot be predicted.
+- A held weapon: the muzzle swings with the arm, so after a large turn its first round leaves a little off the solved
+  muzzle (the solve follows it from the next tick). Near the barrel's rotation wrapping through 0 (aiming level, facing
+  right) the eased turn's lead is cut short of the wrap, which the game would jump to: a tick of the game's own lag.
+  Water currents in a flooding room (`Hull.ApplyFlowForces`) are not modelled, nor the harpoon rope's source moving
+  with a swimming shooter.

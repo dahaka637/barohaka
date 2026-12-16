@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="German" nowhitespace="false" translatedname="Deutsch">
+  <entityname.barohaka>Barohaka-Taktikvisier</entityname.barohaka>
+  <entitydescription.barohaka>Intelligentes Kampfvisier mit Nachtsicht, Bedrohungsverfolgung, taktischer Karte und Zielhilfe.</entitydescription.barohaka>
+  <afflictionname.barohaka_enhancedvision>Verbesserte Sicht</afflictionname.barohaka_enhancedvision>
+  <afflictiondescription.barohaka_enhancedvision>Sicht und Zielen durch das Taktikvisier verbessert.</afflictiondescription.barohaka_enhancedvision>
+  <disembarkperk.barohakavisors>Barohaka-Visiere</disembarkperk.barohakavisors>
+  <disembarkperkdescription.barohakavisors>Das U-Boot führt für jedes Besatzungsmitglied ein Barohaka-Taktikvisier mit.</disembarkperkdescription.barohakavisors>
+</infotexts>

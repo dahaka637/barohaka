@@ -13,6 +13,10 @@ namespace Barohaka.Core.Ballistics;
 /// <param name="WarmFlightTime">Flight time of the previous solution for this target, or a negative value for none.</param>
 /// <param name="BurstReach">A round with a time fuse (the flak bolt) bursts at the horizon and throws fragments on, this
 /// far beyond the burst point, sim units; 0 for rounds that do not.</param>
+/// <param name="Medium">When the flight passes between water and air: how submerged a round is at a point (world sim
+/// units), 0 in dry air to 1 underwater, as the game decides it each tick (with its one-tick delay,
+/// <see cref="FlightIntegrator.SubmergedOnStep"/>); it replaces <paramref name="SubmergedFraction"/> and the flight is
+/// simulated. Null when the whole flight is in one medium.</param>
 public readonly record struct AimRequest(
     Launcher Launcher,
     ShotModel Shot,
@@ -21,7 +25,8 @@ public readonly record struct AimRequest(
     float HorizonSeconds,
     float SubmergedFraction = 1f,
     float WarmFlightTime = -1f,
-    float BurstReach = 0f);
+    float BurstReach = 0f,
+    Func<Vector2, float>? Medium = null);
 
 /// <summary>
 /// Finds the launch angle whose round meets a moving target. Straight underwater flights (the common case) reduce to a
@@ -57,13 +62,22 @@ public static class InterceptSolver
             return AimSolution.Fail(AimStatus.Invalid);
         }
         float barrelLength = request.Launcher.MuzzleOffset.Length();
-        if (Vector2.Distance(request.Launcher.Pivot, request.Target.At(request.TimeOffset)) < barrelLength + MuzzleClearance)
+        Vector2 now = request.Target.At(request.TimeOffset);
+        if (Vector2.Distance(request.Launcher.Pivot, now) < barrelLength + MuzzleClearance)
         {
-            return AimSolution.Fail(AimStatus.TooClose);
+            if (!request.Launcher.StrikesWithinReach)
+            {
+                return AimSolution.Fail(AimStatus.TooClose);
+            }
+            // Point blank: the barrel straight at it from the pivot; the round meets it on its way out.
+            float angle = Angle.Of(now - request.Launcher.Pivot);
+            return request.Launcher.Arc.Contains(angle)
+                ? new AimSolution(AimStatus.Hit, angle, 0f, request.Launcher.MuzzleAt(angle), now, 1)
+                : AimSolution.Fail(AimStatus.OutsideArc);
         }
         AimSolution solution = request.Shot.Hitscan
             ? SolveHitscan(request)
-            : request.SubmergedFraction >= 1f && request.Shot.IsStraightUnderwater
+            : request.Medium is null && request.SubmergedFraction >= 1f && request.Shot.IsStraightUnderwater
                 ? SolveStraight(request)
                 : SolveCurved(request);
         if (solution.Status == AimStatus.OutOfRange && request.BurstReach > 0f && !request.Shot.Hitscan)
@@ -96,9 +110,11 @@ public static class InterceptSolver
             OriginVelocity = request.Launcher.CarrierVelocity,
         };
         int ticks = (int)(time / GamePhysics.TickSeconds);
+        float flag = request.Medium?.Invoke(muzzle) ?? request.SubmergedFraction;
         for (int tick = 0; tick < ticks && state.IsLive; tick++)
         {
-            FlightIntegrator.Step(ref state, request.Shot, request.SubmergedFraction);
+            FlightIntegrator.Step(ref state, request.Shot,
+                request.Medium is { } medium ? FlightIntegrator.SubmergedOnStep(medium, state.Position, ref flag) : request.SubmergedFraction);
         }
         return Vector2.Distance(state.Position, aimPoint) <= request.BurstReach
             ? new AimSolution(AimStatus.Hit, angle, time, muzzle, aimPoint, 1)
@@ -271,12 +287,14 @@ public static class InterceptSolver
             OriginVelocity = request.Launcher.CarrierVelocity,
         };
         int maxTicks = (int)MathF.Ceiling(request.HorizonSeconds / GamePhysics.TickSeconds);
+        float flag = request.Medium?.Invoke(state.Position) ?? request.SubmergedFraction;
         float bestDistance = float.MaxValue;
         Approach best = default;
         for (int tick = 1; tick <= maxTicks; tick++)
         {
             Vector2 previous = state.Position;
-            FlightIntegrator.Step(ref state, request.Shot, request.SubmergedFraction);
+            FlightIntegrator.Step(ref state, request.Shot,
+                request.Medium is { } medium ? FlightIntegrator.SubmergedOnStep(medium, previous, ref flag) : request.SubmergedFraction);
             float startTime = (tick - 1) * GamePhysics.TickSeconds;
             Vector2 targetStart = request.Target.At(startTime + request.TimeOffset);
             Vector2 targetEnd = request.Target.At(startTime + GamePhysics.TickSeconds + request.TimeOffset);

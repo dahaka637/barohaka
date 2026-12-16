@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<infotexts language="French" nowhitespace="false" translatedname="Français">
+  <entityname.barohaka>Visière tactique Barohaka</entityname.barohaka>
+  <entitydescription.barohaka>Visière de combat intelligente avec vision nocturne, suivi des menaces, carte tactique et aide à la visée.</entitydescription.barohaka>
+  <afflictionname.barohaka_enhancedvision>Vision améliorée</afflictionname.barohaka_enhancedvision>
+  <afflictiondescription.barohaka_enhancedvision>Vision et visée améliorées par la visière tactique.</afflictiondescription.barohaka_enhancedvision>
+  <disembarkperk.barohakavisors>Visières Barohaka</disembarkperk.barohakavisors>
+  <disembarkperkdescription.barohakavisors>Le sous-marin embarque une visière tactique Barohaka pour chaque membre d'équipage.</disembarkperkdescription.barohakavisors>
+</infotexts>

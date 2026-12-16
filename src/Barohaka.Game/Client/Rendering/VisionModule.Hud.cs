@@ -1,4 +1,5 @@
 using Barohaka.Aim;
+using Barohaka.Core.Geometry;
 using Barohaka.Core.Settings;
 using Barohaka.Localization;
 using Barohaka.Tactical;
@@ -11,6 +12,17 @@ namespace Barohaka.Rendering;
 /// <summary>Smart vision's visor on the HUD: the outlines composed, hazards, eggs and minerals, hostile marks, the panel and the alert.</summary>
 internal sealed partial class VisionModule
 {
+    // The visor's labels on the world, laid out with the other kinds' (docs/04-visual-language.md §5); what each label of
+    // the frame stands for, in the order they were added.
+    private readonly Callouts hazardTags = new(context.Labels, below: false), pointNames = new(context.Labels, below: true),
+        hostileDistances = new(context.Labels, below: true);
+    private readonly List<(HazardKind Kind, Color Color)> hazardsTagged = [];
+    private readonly List<(string Name, Color Color)> pointsNamed = [];
+    private readonly Dictionary<string, int> nameKeys = new(StringComparer.Ordinal);
+
+    /// <summary>A distance in display units as whole metres.</summary>
+    private static int Metres(float distance) => (int)MathF.Round(distance / 100f);
+
     public void DrawHud(SpriteBatch spriteBatch, Camera cam)
     {
         if (context.Settings.Current.Camera.Sight != SightMode.NightVision || !applied)
@@ -80,12 +92,15 @@ internal sealed partial class VisionModule
 
     /// <summary>
     /// Harmful zones on screen, tagged like a visor: a slowly turning ring of six arcs at the zone's reach, a short leader
-    /// line from its upper right to a small tag with the kind and the distance.
+    /// line from its upper right to a small tag with the kind and the distance. Zones of a kind close together share one
+    /// tag, on the highest of them, with the distances from the nearest to the farthest.
     /// </summary>
     private void DrawHazards(SpriteBatch sb, Camera cam, float s, float width)
     {
         Character? me = Character.Controlled;
         float turn = (float)(Timing.TotalTime * 0.25 % MathHelper.TwoPi);
+        hazardTags.Begin(s);
+        hazardsTagged.Clear();
         foreach (HazardZone zone in context.Scene.Hazards)
         {
             if (!zone.Damaging || zone.Kind == HazardKind.Current || !InView(cam, zone.Position, zone.Radius))
@@ -103,24 +118,49 @@ internal sealed partial class VisionModule
             }
             Draw.Dot(sb, center, 3f * s, color, shadow: false);
             Vector2 anchor = center + new Vector2(MathF.Cos(-MathHelper.PiOver4), MathF.Sin(-MathHelper.PiOver4)) * radius;
-            Vector2 elbow = anchor + new Vector2(10f, -10f) * s;
+            float distance = me is null ? 0f : Vector2.Distance(me.WorldPosition, zone.Position);
+            var (min, max) = HazardTag(anchor, hazardTexts[zone.Kind].Tag, me is null ? Vector2.Zero : context.TextCache.Number(metres, Metres(distance)).Size, s);
+            hazardTags.Add(HashCode.Combine(zone.Position.X, zone.Position.Y), (int)zone.Kind, anchor, min, max, distance);
+            hazardsTagged.Add((zone.Kind, color));
+        }
+        hazardTags.Join();
+        for (int n = 0; n < hazardTags.Groups; n++)
+        {
+            LabelSet.Group group = hazardTags[n];
+            var (kind, color) = hazardsTagged[group.Highest];
+            Vector2 anchor = hazardTags.Point(group.Highest);
+            string name = hazardTexts[kind].Tag;
+            var (distance, distanceSize) = me is null ? ("", Vector2.Zero) : context.TextCache.Range(metres, Metres(group.Near), Metres(group.Far));
+            var (min, max) = HazardTag(anchor, name, distanceSize, s);
+            float shift = hazardTags.Place(min, max);
+            Vector2 elbow = anchor + new Vector2(10f * s, -10f * s + shift);
             Vector2 end = elbow + new Vector2(14f * s, 0f);
             Draw.Line(sb, anchor, elbow, color * 0.85f, width);
             Draw.Line(sb, elbow, end, color * 0.85f, width);
-            string name = hazardTexts[zone.Kind].Tag;
-            Draw.Text(sb, GUIStyle.SmallFont, name, end + new Vector2(3f * s, 0f), color, new Vector2(0f, 1f), context.TextCache.Measure(name));
-            if (me is not null)
+            Vector2 text = end + new Vector2(3f * s, 0f);
+            Draw.Text(sb, GUIStyle.SmallFont, name, text, color, new Vector2(0f, 1f), context.TextCache.Measure(name));
+            if (distance.Length > 0)
             {
-                var (distance, distanceSize) = context.TextCache.Number(metres, (int)MathF.Round(Vector2.Distance(me.WorldPosition, zone.Position) / 100f));
-                Draw.Text(sb, GUIStyle.SmallFont, distance, end + new Vector2(3f * s, 0f), Theme.Ink * 0.7f, Vector2.Zero, distanceSize);
+                Draw.Text(sb, GUIStyle.SmallFont, distance, text, Theme.Ink * 0.7f, Vector2.Zero, distanceSize);
             }
         }
     }
 
-    /// <summary>Eggs, minerals and toxin vents: a mark in their colour, the name under the cursor.</summary>
+    /// <summary>A hazard's tag at the end of its leader from <paramref name="anchor"/>: the kind over the line, the distance under it.</summary>
+    private (Vector2 Min, Vector2 Max) HazardTag(Vector2 anchor, string name, Vector2 distanceSize, float s)
+    {
+        Vector2 text = anchor + new Vector2(27f * s, -10f * s);
+        Vector2 nameSize = context.TextCache.Measure(name);
+        return (text - new Vector2(0f, nameSize.Y), text + new Vector2(MathF.Max(nameSize.X, distanceSize.X), distanceSize.Y));
+    }
+
+    /// <summary>Eggs, minerals and toxin vents: a mark in their colour, the name under the cursor (several of the same close together, once with how many).</summary>
     private void DrawPoints(SpriteBatch sb, Camera cam, float s, float width)
     {
         Vector2 mouse = PlayerInput.MousePosition;
+        pointNames.Begin(s);
+        pointsNamed.Clear();
+        nameKeys.Clear();
         foreach (Point2 point in points)
         {
             if (point.Item.Removed || point.Item.ParentInventory is not null)
@@ -146,12 +186,30 @@ internal sealed partial class VisionModule
             if (Vector2.Distance(mouse, at) < 24f * s)
             {
                 string name = point.Item.Name;
-                Draw.Text(sb, GUIStyle.SmallFont, name, at + new Vector2(0f, 11f * s), color, new Vector2(0.5f, 0f), context.TextCache.Measure(name));
+                if (!nameKeys.TryGetValue(name, out int key))
+                {
+                    nameKeys[name] = key = nameKeys.Count;
+                }
+                pointNames.Add(point.Item.ID, key, at + new Vector2(0f, 8f * s), context.TextCache.Measure(name), 0f);
+                pointsNamed.Add((name, color));
             }
+        }
+        pointNames.Join();
+        for (int n = 0; n < pointNames.Groups; n++)
+        {
+            LabelSet.Group group = pointNames[n];
+            var (name, color) = pointsNamed[group.First];
+            var (text, size) = group.Count > 1 ? context.TextCache.Times(name, group.Count) : (name, context.TextCache.Measure(name));
+            Vector2 at = group.Count > 1 ? new Vector2(group.Middle, group.Bottom) : pointNames.Point(group.First);
+            Vector2 label = pointNames.Place(sb, at, size, color * 0.6f, width);
+            Draw.Text(sb, GUIStyle.SmallFont, text, label, color, new Vector2(0.5f, 0f), size);
         }
     }
 
-    /// <summary>Hostiles in view: brackets that breathe in and out around the body, and the distance under it.</summary>
+    /// <summary>
+    /// Hostiles in view: brackets that breathe in and out around the body, and the distance under it; hostiles close
+    /// together share one, from the nearest to the farthest, under them all.
+    /// </summary>
     private void DrawHostileMarks(SpriteBatch sb, Camera cam, float s, float width)
     {
         Character? me = Character.Controlled;
@@ -160,6 +218,7 @@ internal sealed partial class VisionModule
             return;
         }
         float wave = MathF.Sin((float)Timing.TotalTime * 3f);
+        hostileDistances.Begin(s);
         foreach (Character being in beings)
         {
             if (being.Removed || being.IsDead || context.Hostility.Of(me, being) != Relation.Hostile)
@@ -184,8 +243,18 @@ internal sealed partial class VisionModule
             }
             Vector2 pad = new((7f + 2f * wave) * s);
             Draw.Brackets(sb, min - pad, max + pad, MathF.Min(10f * s, (max.X - min.X) / 3f + 4f * s), Hostile, width * 1.2f);
-            var (distance, size) = context.TextCache.Number(metres, (int)MathF.Round(Vector2.Distance(me.WorldPosition, being.WorldPosition) / 100f));
-            Draw.Text(sb, GUIStyle.SmallFont, distance, new Vector2((min.X + max.X) / 2f, max.Y + pad.Y + 2f * s), Hostile, new Vector2(0.5f, 0f), size);
+            float distance = Vector2.Distance(me.WorldPosition, being.WorldPosition);
+            hostileDistances.Add(being.ID, 0, new Vector2((min.X + max.X) / 2f, max.Y + pad.Y - 1f * s), context.TextCache.Number(metres, Metres(distance)).Size,
+                distance, max.Y - min.Y + 2f * pad.Y);
+        }
+        hostileDistances.Join();
+        for (int n = 0; n < hostileDistances.Groups; n++)
+        {
+            LabelSet.Group group = hostileDistances[n];
+            var (text, size) = context.TextCache.Range(metres, Metres(group.Near), Metres(group.Far));
+            Vector2 at = group.Count > 1 ? new Vector2(group.Middle, group.Bottom) : hostileDistances.Point(group.First);
+            Vector2 label = hostileDistances.Place(sb, at, size, Hostile * 0.6f, width);
+            Draw.Text(sb, GUIStyle.SmallFont, text, label, Hostile, new Vector2(0.5f, 0f), size);
         }
     }
 

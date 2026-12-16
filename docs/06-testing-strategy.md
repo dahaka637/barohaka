@@ -19,7 +19,8 @@
 - The solver's round, flown by the game-exact integrator, passes within 5 cm of a moving target (400 random cases).
 - `StraightFlight` equals the integrator tick for tick; out-of-range answers cost one profile walk.
 - The controller never overshoots and tracks without lag on both vanilla springs, including the one-tick delay.
-- Lock rules: nearest acquire, clear-advantage switch, release, loss; without a reachable lead the lock holds and keeps steering.
+- Lock rules: the key toggles the mode, nearest acquire, automatic clear-advantage switch, release by pulling away, loss;
+  without a shot the target is kept 0.25 s, then dropped, and the barrel is left to the player's cursor.
 - Settings survive garbage; translations are complete.
 - The patched loader starts the mod when present and reports, without crashing, when absent. (This test caught a stack
   imbalance in the first emitted loader that would have corrupted memory on a failed start.)
@@ -99,11 +100,12 @@ restores the configuration. A smoke run without the `[compat] built for` line fa
 | S-A1 | Operate a coilgun, monster approaching | brackets and lead ring; ring stays on the monster's future position |
 | S-A2 | Mouse4 near the monster | amber lock, brackets contract; barrel swings without overshoot and tracks; dot appears when on target |
 | S-A3 | Fire while locked | rounds meet the monster; repeat at low skill (bot gunner skill) — still no overshoot |
-| S-A4 | Monster behind rock | × at the lead point and "Obstruído"; the barrel stays on the lead, firing is the player's call |
-| S-A5 | Mouse4 again / another monster near the cursor | release / switch |
-| S-A6 | Join a vanilla server as client, repeat S-A2/S-A3 | identical behaviour, server barrel follows |
-| S-G1 | Settings → Gameplay | two Barohaka switches; Apply saves, Cancel discards |
+| S-A4 | Monster behind rock | × at the lead point and "Blocked"; "NO SHOT", the target dropped after 0.25 s and the barrel back on the player's cursor |
+| S-A5 | Mouse4 again / cursor clearly nearer another monster / pull the mouse away | mode off / switch on its own / target let go |
+| S-A6 | Special only: join a vanilla server as client, repeat S-A2/S-A3 | identical behaviour, server barrel follows |
+| S-G1 | Special: Settings → Barohaka tab. Public: Settings → Mod Settings → Barohaka, and F4 | Special: every option; Public: the keys and the marks' size and opacity, the rest on F4. Apply saves, Cancel discards |
 | S-G2 | `barohaka` in the console (client without admin) | status and timings listed |
-| S-G3 | Hud.Diagnostics on | timing overlay top-right; aim mean under 0.15 ms with 10 contacts |
+| S-G3 | Special only: Hud.Diagnostics on | timing overlay top-right; aim mean under 0.15 ms with 10 contacts |
 
-Record date, game version, Barohaka version and outcome for each run in `CHANGELOG.md` under the release.
+The scripts keep only the last run's reports (`build/scenario/report.json`, `build/scenario-mp/`); results worth
+keeping are quoted with their date in §3.

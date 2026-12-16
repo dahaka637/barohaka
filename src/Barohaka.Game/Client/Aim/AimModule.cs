@@ -14,9 +14,10 @@ using NumVector2 = System.Numerics.Vector2;
 namespace Barohaka.Aim;
 
 /// <summary>
-/// Prediction and lock for submarine weapons (docs/03-aim-model.md). Every tick: read the operated turret, discover and
-/// solve hostile targets on a budget, and run the lock rules. When locked, the cursor hook commands the angle that makes the
-/// barrel follow the lead point exactly; the player's mouse and cursor are never moved.
+/// Prediction and lock for turrets and hand weapons (docs/03-aim-model.md). Every tick: read the operated turret or the
+/// aimed hand weapon, discover and solve targets on a budget, and run the lock rules. When locked, the cursor hook commands
+/// the angle that makes the barrel or the weapon follow the lead point; the player's cursor only eases toward the followed
+/// target (<see cref="PullCursor"/>).
 /// </summary>
 internal sealed partial class AimModule : Module, IUpdates, ICursorHook, IDrawsHud
 {
@@ -32,10 +33,11 @@ internal sealed partial class AimModule : Module, IUpdates, ICursorHook, IDrawsH
     /// <summary>Interval between obstruction ray casts for the locked target and for the others, seconds.</summary>
     private const double LockedBlockInterval = 0.05, OtherBlockInterval = 0.2;
 
-    /// <summary>How much nearer (ratio of cursor distances) another target must be to take the handheld focus.</summary>
-
     /// <summary>Interval between weak-point choices for the locked target, seconds.</summary>
     private const double WeakPointInterval = 0.1;
+
+    /// <summary>A move of the aim point on its part farther than this is a jump, sim units (following the best point nearby moves less).</summary>
+    private const float WeakPointJump = WeakPointSelector.FollowReach + 0.05f;
 
     /// <summary>How long the body stays the aim point after the weak part went out of reach, seconds.</summary>
     private const double WeakPointRetrySeconds = 1;
@@ -51,6 +53,7 @@ internal sealed partial class AimModule : Module, IUpdates, ICursorHook, IDrawsH
     private bool assistWasOn;
     private readonly AimHud hud;
     private readonly WeakPointProbe weakPoints = new();
+    private readonly RoundMedium medium = new();
     private readonly RoundDefinitions rounds = new();
     private readonly AimLog log;
     private readonly NumVector2[] pathBuffer = new NumVector2[FireControlPicture.MaxPoints];
@@ -88,7 +91,8 @@ internal sealed partial class AimModule : Module, IUpdates, ICursorHook, IDrawsH
 
     public override string Name => "aim";
 
-    public override bool IsWanted(BarohakaSettings settings) => settings.General.Vision && (settings.Aim.Predict || settings.Aim.Lock);
+    // The aimlock is always available (its key, or always on), so the module runs whenever the vision does.
+    public override bool IsWanted(BarohakaSettings settings) => settings.General.Vision;
 
     internal WeaponSnapshot Weapon => weapon;
     internal bool HasWeapon => hasWeapon;
@@ -116,6 +120,7 @@ internal sealed partial class AimModule : Module, IUpdates, ICursorHook, IDrawsH
     {
         // Content packages can change between rounds: round definitions are read again.
         rounds.Clear();
+        medium.Clear();
         RestoreZoom();
         hasWeapon = false;
         assist.TurnOff();
@@ -125,6 +130,10 @@ internal sealed partial class AimModule : Module, IUpdates, ICursorHook, IDrawsH
         context.FireControl.PathCount = 0;
         context.FireControl.HasFocus = false;
         context.FireControl.OwnSubmarine = null;
+        GuideTarget = null;
+        // What the casts' filters last read: a round's submarines and characters are not held past it.
+        hullOf = pathOwn = pathMoving = null;
+        launchShooter = pathShooter = handShooter = null;
         hand.Count = 0;
         pendingValid = false;
         commandTime = double.NaN;
@@ -148,11 +157,12 @@ internal sealed partial class AimModule : Module, IUpdates, ICursorHook, IDrawsH
             hasWeapon = false;
             pendingValid = false;
             context.FireControl.Active = false;
+            GuideTarget = null;
             hand.Count = 0;
             RestoreZoom();
             return;
         }
-        hasWeapon = turret is not null ? WeaponProbe.TryRead(me, turret, weapon, rounds) : WeaponProbe.TryReadHandheld(me, handheld!, weapon);
+        hasWeapon = turret is not null ? WeaponProbe.TryRead(me, turret, weapon, rounds) : WeaponProbe.TryReadHandheld(me, handheld!, weapon, medium);
         if (turret is not null && !hasWeapon && turret.Item != unreadTurret)
         {
             unreadTurret = turret.Item;
@@ -175,8 +185,8 @@ internal sealed partial class AimModule : Module, IUpdates, ICursorHook, IDrawsH
             commandTime = double.NaN;
         }
         ApplyZoom(turret is not null);
-        // A chat box keeping the keyboard focus does not suspend the lock in play: only menus and focus do.
-        suspended = InputGuard.MenuOrUnfocused || context.FreeCameraActive;
+        // A chat box keeping the keyboard focus does not suspend the lock in play: only menus (the mod's windows too) and focus do.
+        suspended = InputGuard.MenuOrUnfocused || InputGuard.Window is not null || context.FreeCameraActive;
         latencySeconds = MeasureLatency();
 
         scanner.Filter = context.Settings.Current.Aim.Targets;
@@ -194,18 +204,14 @@ internal sealed partial class AimModule : Module, IUpdates, ICursorHook, IDrawsH
 
         BarohakaSettings settings = context.Settings.Current;
         binding = Binding.Track(binding, settings.Aim.LockBinding);
-        // The lock commands turrets only; handheld weapons get prediction marks (docs/01 §3, non-goals).
         bool pressed = binding!.Pressed();
-        bool usable = settings.Aim.Lock && Guided;
-        bool toggle = pressed && !suspended && !(InputGuard.Typing && !binding.IsMouse) && usable;
-        if (usable && assistWasOn && !assist.Active)
+        // Only with smart vision on (the visor does the targeting); always on, it needs no press and its key does nothing.
+        bool usable = Guided && settings.Camera.Sight == SightMode.NightVision;
+        bool toggle = pressed && !settings.Aim.LockAlwaysOn && !suspended && !(InputGuard.Typing && !binding.IsMouse) && usable;
+        if (usable && (assistWasOn || settings.Aim.LockAlwaysOn) && !assist.Active)
         {
-            // Back at a turret with the mode left on: it resumes without a press.
+            // Back at a turret or in smart vision with the mode left on (or always on): it resumes without a press.
             assist.Update(true, candidates.AsSpan(0, candidateCount), 0f, now);
-            assistWasOn = false;
-        }
-        else if (!settings.Aim.Lock)
-        {
             assistWasOn = false;
         }
         // The mouse is followed every tick (menus and alt-tab included): travel made away from the game is no pull.
@@ -213,9 +219,9 @@ internal sealed partial class AimModule : Module, IUpdates, ICursorHook, IDrawsH
         AssistEvent assistEvent = assist.Update(toggle, candidates.AsSpan(0, candidateCount), suspended ? 0f : pull, now);
         if (!usable && assist.Active)
         {
-            // A handheld weapon: the mode waits for the next turret.
+            // No weapon it guides, or smart vision off: the mode waits until it can work again.
             assist.TurnOff();
-            assistWasOn = settings.Aim.Lock;
+            assistWasOn = true;
         }
         hud.OnAssistEvent(assistEvent, now);
         PullCursor(deltaTime);
@@ -371,7 +377,7 @@ internal sealed partial class AimModule : Module, IUpdates, ICursorHook, IDrawsH
     /// </summary>
     private void NoteHits(double now)
     {
-        int focus = weapon.Kind == WeaponKind.Handheld ? handheldFocus : assist.TargetId;
+        int focus = assist.TargetId >= 0 ? assist.TargetId : weapon.Kind == WeaponKind.Handheld ? handheldFocus : -1;
         if (!scanner.TryGet(focus, out Target target) || target.Character is not { } character)
         {
             return;
@@ -397,10 +403,9 @@ internal sealed partial class AimModule : Module, IUpdates, ICursorHook, IDrawsH
         }
         int count = scanner.Targets.Count;
         int solved = 0;
-        // The target in focus is solved every tick and gets the weak-point choice: the locked one at a turret, the one
-        // nearest the cursor with a handheld weapon (which has no lock).
-        // The guide's submarine is solved every tick too (it is shown whatever the cursor does).
-        int focus = weapon.Kind == WeaponKind.Handheld ? GuideTarget?.Id ?? handheldFocus : assist.TargetId >= 0 ? assist.TargetId : GuideTarget?.Id ?? -1;
+        // The target in focus (FocusId) is solved every tick and gets the weak-point choice; the guide's submarine is
+        // solved every tick too (it is shown whatever the cursor does).
+        int focus = FocusId;
         if (focus != lastFocus)
         {
             // The weak point belongs to the focus: the target that lost it shows its plain lead at once.
@@ -452,7 +457,7 @@ internal sealed partial class AimModule : Module, IUpdates, ICursorHook, IDrawsH
             target.AreaCount = 0;
         }
         float radius = MathF.Max(weapon.BlastRadius, weapon.BurstReach);
-        int focusId = weapon.Kind == WeaponKind.Handheld ? GuideTarget?.Id ?? handheldFocus : assist.TargetId >= 0 ? assist.TargetId : GuideTarget?.Id ?? -1;
+        int focusId = FocusId;
         if (!hasWeapon || !Guided || radius < 0.5f || !scanner.TryGet(focusId, out Target focus) || !focus.Solution.IsHit)
         {
             return;
@@ -486,7 +491,8 @@ internal sealed partial class AimModule : Module, IUpdates, ICursorHook, IDrawsH
             }
             var group = new TargetMotion(position / members, velocity / members, NumVector2.Zero);
             AimSolution plan = InterceptSolver.Solve(new AimRequest(weapon.Launcher, weapon.Shot, group, latencySeconds + CommandDelaySeconds,
-                weapon.ReachSeconds, weapon.SubmergedFraction, WarmFlightTime: focus.Solution.FlightTime, BurstReach: weapon.BurstReach));
+                weapon.ReachSeconds, weapon.SubmergedFraction, WarmFlightTime: focus.Solution.FlightTime, BurstReach: weapon.BurstReach,
+                Medium: MediumToward(group.Position)));
             if (plan.IsHit && NumVector2.Distance(focus.Position + focus.Velocity * plan.FlightTime, plan.Impact) <= radius * 0.95f
                 && !BlastReachesOwn(plan.Impact))
             {
@@ -520,7 +526,14 @@ internal sealed partial class AimModule : Module, IUpdates, ICursorHook, IDrawsH
     internal Vector2 AreaImpact { get; private set; }
     internal float AreaRadius { get; private set; }
     internal bool AreaDanger { get; private set; }
-    internal int AreaCount => scanner.TryGet(GuideTarget?.Id ?? -1, out Target focus) ? focus.AreaCount : 0;
+    internal int AreaCount => scanner.TryGet(FocusId, out Target focus) ? focus.AreaCount : 0;
+
+    /// <summary>
+    /// The target in focus: the locked one; else the fire-control picture's guide (at a turret, or a flying round's weapon
+    /// in open water); else, with a handheld weapon, the one nearest the cursor.
+    /// </summary>
+    private int FocusId => assist.TargetId >= 0 ? assist.TargetId
+        : GuideTarget?.Id ?? (weapon.Kind == WeaponKind.Handheld ? handheldFocus : -1);
 
     /// <summary>True when a blast at <paramref name="impact"/> (sim) would reach the own submarine or a crew member outside it.</summary>
     internal bool BlastReachesOwn(NumVector2 impact)
@@ -558,10 +571,14 @@ internal sealed partial class AimModule : Module, IUpdates, ICursorHook, IDrawsH
         AimSolution previous = target.Solution;
         TargetMotion motion = target.CurrentMotion;
         var request = new AimRequest(weapon.Launcher, weapon.Shot, motion, latencySeconds + CommandDelaySeconds,
-            weapon.ReachSeconds, weapon.SubmergedFraction, WarmFlightTime: previous.IsHit ? previous.FlightTime : -1f, BurstReach: weapon.BurstReach);
+            weapon.ReachSeconds, weapon.SubmergedFraction, WarmFlightTime: previous.IsHit ? previous.FlightTime : -1f, BurstReach: weapon.BurstReach,
+            Medium: MediumToward(motion.Position));
         AimSolution solution = InterceptSolver.Solve(request);
         target.Solution = solution;
         target.SolvedAt = now;
+        bool held = weapon.Kind == WeaponKind.Handheld;
+        target.CursorOrigin = held ? weapon.AimSourceDisplay : null;
+        target.CursorTurn = held ? weapon.AimTurn : 0f;
 
         target.Lead.Observe(solution, now, weapon.Dynamics.MaxSpeed);
         if (focused)
@@ -576,14 +593,26 @@ internal sealed partial class AimModule : Module, IUpdates, ICursorHook, IDrawsH
         if (solution.IsHit && now - target.BlockCheckedAt >= (focused ? LockedBlockInterval : OtherBlockInterval))
         {
             target.BlockCheckedAt = now;
-            target.Blocked = IsBlocked(target, solution);
+            target.Blocked = IsBlocked(target, solution) && !InSightElsewhere(target, solution, focused, now);
+            target.OwnHull &= target.Blocked;
         }
     }
 
     /// <summary>
+    /// The medium a round flies in toward <paramref name="point"/> (world sim units): the muzzle's for the whole flight,
+    /// unless a held weapon's line there passes between water and air (through a breach, into a flooded room), where the
+    /// solver flies the round through both (<see cref="RoundMedium"/>).
+    /// </summary>
+    private Func<NumVector2, float>? MediumToward(NumVector2 point) =>
+        weapon.Kind == WeaponKind.Handheld && !weapon.Shot.Hitscan && medium.Varies(weapon.Launcher.Pivot, point) ? medium.At : null;
+
+    /// <summary>
     /// Picks where on the focused creature the lead aims (docs/03-aim-model.md §10): the point across its body where the
     /// weapon's real spread at this distance (the user's skill included) lands the most damage, misses costing extra (see
-    /// <see cref="WeakPointSelector"/>); the scanner follows that point on its part from the next tick.
+    /// <see cref="WeakPointSelector"/>), among the parts a round reaches (<see cref="InSight"/>): a hidden head gives way
+    /// to whatever shows. The scanner follows that point on its part from the next tick, a hand weapon already on the body
+    /// easing over to it when the way there is clear (<see cref="AimGlide"/>); with nothing in sight the aim stays on the
+    /// body's centre and the selector holds no choice.
     /// </summary>
     private void ChooseWeakPoint(Target target, in AimSolution solution, double now)
     {
@@ -601,8 +630,7 @@ internal sealed partial class AimModule : Module, IUpdates, ICursorHook, IDrawsH
             target.WeakPointHeldUntil = now + WeakPointRetrySeconds;
             return;
         }
-        if (!context.Settings.Current.Aim.WeakPoints || target.Character is not { } character || weapon.Attack is not { } attack
-            || !solution.IsHit || path.LengthSquared() < 1e-6f)
+        if (target.Character is not { } character || !solution.IsHit || path.LengthSquared() < 1e-6f)
         {
             ClearWeakPoint(target);
             return;
@@ -610,17 +638,43 @@ internal sealed partial class AimModule : Module, IUpdates, ICursorHook, IDrawsH
         Limb[] limbs = character.AnimController.Limbs;
         int main = Array.IndexOf(limbs, character.AnimController.MainLimb);
         NumVector2 shot = NumVector2.Normalize(path);
-        ReadOnlySpan<BodyPart> parts = weakPoints.Read(character, attack, shot);
+        ReadOnlySpan<BodyPart> parts = weapon.Attack is { } attack ? weakPoints.Read(character, attack, shot) : [];
+        if (parts.IsEmpty)
+        {
+            parts = weakPoints.Shapes(character); // no part weaker (a blast, a beam): where rounds land and what shows still count
+        }
         Scatter scatter = Scatter.At(path.Length(), weapon.LauncherSpread, weapon.RoundSpread, solution.FlightTime, target.Velocity.Length());
-        AimChoice choice = target.WeakPoint.Choose(parts, path, scatter, main);
-        if (choice.Part < 0 || choice.Part >= limbs.Length)
+        AimChoice before = target.WeakPoint.Current;
+        (sightTarget, sightStart, sightLead) = (target, new Vector2(solution.Muzzle.X, solution.Muzzle.Y), solution.Impact - target.Position);
+        inSight ??= InSight;
+        AimChoice choice = target.WeakPoint.Choose(parts, path, scatter, main, inSight);
+        sightTarget = null;
+        if (choice.Part < 0 || choice.Part >= limbs.Length || target.WeakPoint.Current.Part < 0)
         {
             ClearWeakPoint(target);
             return;
         }
         SetWeakLimb(target, choice.Part);
-        // The shift is across the shot, so it holds the same point of the body whatever the part's own swing.
-        target.WeakShift = new Vector2(-shot.Y, shot.X) * (choice.Offset * 100f);
+        if (before.Part != choice.Part || MathF.Sqrt((choice.Offset - before.Offset) * (choice.Offset - before.Offset)
+                + (choice.Depth - before.Depth) * (choice.Depth - before.Depth)) > WeakPointJump)
+        {
+            if (before.Part >= 0 && choice.Glides && weapon.Kind == WeaponKind.Handheld && target.WeakOffsetLimb == before.Part)
+            {
+                // Already on the body, a better point there and every round on the way would still strike it in sight: the
+                // point steps at once and a hand weapon's aim eases over from where it is (AimGlide), also from a move
+                // still under way.
+                target.WeakOffsetLimb = -1;
+                target.GlideNext = true;
+            }
+            else
+            {
+                // A turret, a first point, the point held gone out of sight, a gap or something in the way between: the
+                // new point is taken at once.
+                Step(target);
+            }
+        }
+        // To where a round aimed there meets the body (across the shot and along it), riding with the part.
+        target.WeakShift = (new Vector2(-shot.Y, shot.X) * choice.Offset + new Vector2(shot.X, shot.Y) * choice.Depth) * 100f;
         target.HitChance = choice.HitChance;
         target.WeakIsHead = limbs[choice.Part] is { type: LimbType.Head };
     }
@@ -631,7 +685,18 @@ internal sealed partial class AimModule : Module, IUpdates, ICursorHook, IDrawsH
         target.WeakShift = Vector2.Zero;
         target.HitChance = 0f;
         target.WeakIsHead = false;
+        target.Glide.Stop();
+        target.GlideNext = false;
         target.WeakPoint.Reset();
+    }
+
+    /// <summary>The aim takes its new point at once: a step, not motion (the lead's rate is learnt again from it).</summary>
+    private static void Step(Target target)
+    {
+        target.WeakOffsetLimb = -1;
+        target.Glide.Stop();
+        target.GlideNext = false;
+        target.Lead.Reset();
     }
 
     /// <summary>A new aim point is a step, not motion: the lead's rate is learnt again from it.</summary>
@@ -739,13 +804,9 @@ internal sealed partial class AimModule : Module, IUpdates, ICursorHook, IDrawsH
         }
         if (weapon.Kind == WeaponKind.Handheld)
         {
-            // A guided handheld weapon has no barrel to drive: the character's aim is put on the launch ray itself.
             if (Guided && !suspended && assist.Steering && scanner.TryGet(assist.TargetId, out Target aimed) && aimed.Solution.IsHit)
             {
-                float angle = aimed.Solution.Angle;
-                float reach = MathF.Max(CommandCursorDistance, Vector2.Distance(weapon.PivotDisplay, aimed.AimMarkDisplay));
-                Vector2 point = weapon.PivotDisplay + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * reach;
-                character.CursorPosition = character.Submarine is null ? point : point - character.Submarine.Position;
+                AimHeldWeapon(character, aimed.Solution.Angle);
             }
             return;
         }
@@ -779,8 +840,64 @@ internal sealed partial class AimModule : Module, IUpdates, ICursorHook, IDrawsH
         float worldAngle = steering.Angle, rate = steering.Rate;
         float command = BarrelController.Command(dynamics, predicted, -worldAngle, -rate);
 
-        // On the target, not just in its direction: a guided torpedo's laser stops at the cursor and the torpedo follows it.
+        // On the target, not just in its direction: the cursor sits on it.
         SetCommand(character, command, MathF.Max(CommandCursorDistance, Vector2.Distance(weapon.PivotDisplay, targetDisplay)), now);
+    }
+
+    /// <summary>Distance of a held weapon's synthetic cursor from the aim source, display units: far, so the aim source's own
+    /// small moves within the tick leave its direction as sent (in multiplayer only that direction is sent).</summary>
+    private const float HeldCursorDistance = 3000f;
+
+    /// <summary>How far from the aim source the server rebuilds a player's cursor along the angle sent, display units (<c>Character</c> input).</summary>
+    private const float ServerCursorDistance = 500f;
+
+    /// <summary>
+    /// Points a held weapon so its next round leaves at <paramref name="launchAngle"/> (docs/03-aim-model.md §8). The game
+    /// turns the weapon toward the cursor's direction from the character's aim source (not from the muzzle), plus the
+    /// weapon's own turn (<see cref="WeaponProbe.AimTurnOf"/>), easing toward it after the physics step, and the next
+    /// round leaves along that eased rotation (<see cref="HeldAim"/>): the cursor is put on the direction that brings the
+    /// barrel onto the angle in that one step, from where the aim source will be then. In multiplayer the server rebuilds
+    /// the cursor 5 m along the angle sent from where the aim source was before its physics step, and turns the weapon from
+    /// where it is after: the angle sent is the one whose rebuilt cursor lies on the wanted direction from there.
+    /// </summary>
+    private void AimHeldWeapon(Character character, float launchAngle)
+    {
+        // The cursor hook runs before the next update reads the weapon again: in multiplayer the game may have removed it
+        // in between (its body gone).
+        if (weapon.Item.Removed || weapon.Item.body is not { } body)
+        {
+            return;
+        }
+        AnimController anim = character.AnimController;
+        float turn = WeaponProbe.AimTurnOf(character, weapon.Item);
+        // Aiming at someone overhead, the character keeps the way it faces until the direction leans clearly to the other
+        // side: the game turns it to face the cursor, the weapon then changes hands and the solution with it.
+        int facing = anim.Dir < 0f ? -1 : 1;
+        bool keepFacing = HeldAim.KeepsFacing(launchAngle - turn, facing);
+        // The item's rotation faces the other way while it is flipped: the launch angle is its rotation less π. When the
+        // character turns, the game sets the rotation outright: no lead then.
+        float flip = body.Dir < 0f ? MathF.PI : 0f;
+        float rotation = keepFacing ? HeldAim.Target(body.Rotation, launchAngle + flip, HeldAim.Gain((float)Timing.Step)) - flip : launchAngle;
+        float angle = rotation - turn;
+        Vector2 step = anim.Collider.LinearVelocity * ((float)Timing.Step * 100f);
+        Vector2 source = anim.AimSourceWorldPos + step;
+        if (GameMain.Client is not null)
+        {
+            // From the source before the step: |step + t·d| = 5 m along the wanted direction d from the source after it.
+            var wanted = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
+            float along = Vector2.Dot(step, wanted);
+            float reach = along * along - step.LengthSquared() + ServerCursorDistance * ServerCursorDistance;
+            if (reach > 0f)
+            {
+                Vector2 sent = step + wanted * (MathF.Sqrt(reach) - along);
+                angle = MathF.Atan2(sent.Y, sent.X);
+            }
+        }
+        // The game reads the facing from the cursor against the collider, where the source will be after the step.
+        float sourceOffset = anim.AimSourcePos.X + step.X - anim.Collider.Position.X;
+        float distance = HeldAim.CursorReach(angle, facing, keepFacing, sourceOffset, HeldCursorDistance);
+        Vector2 point = source + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * distance;
+        character.CursorPosition = character.Submarine is null ? point : point - character.Submarine.Position;
     }
 
     /// <summary>Points the character's aim along the turret-convention angle <paramref name="native"/> from the pivot.</summary>
@@ -821,29 +938,35 @@ internal sealed partial class AimModule : Module, IUpdates, ICursorHook, IDrawsH
     /// </summary>
     private void ApplyZoom(bool atTurret)
     {
-        float factor = context.Settings.Current.Aim.WeaponZoom;
+        AimSettings aim = context.Settings.Current.Aim;
         float gameOffset = context.ZoomLimit.GameOffset;
-        if (atTurret && factor > 1f && gameOffset > 0f)
+        if (atTurret && aim.WeaponZoom > 1f && gameOffset > 0f)
         {
+            // The game's offset carries the turret's upgrades: the farthest view is the factor over the turret's own.
             Camera cam = GameMain.GameScreen.Cam;
-            context.ZoomLimit.Request(Name, TurretZoom.Limit(cam.DefaultZoom, context.ZoomLimit.GameValue(cam), gameOffset, factor));
+            context.ZoomLimit.Request(Name, TurretZoom.Limit(cam.DefaultZoom, context.ZoomLimit.GameValue(cam), gameOffset, aim.WeaponZoom));
             context.ZoomLimit.RequestOffset(TurretZoom.FullOffset);
         }
         else
         {
-            RestoreZoom();
+            context.ZoomLimit.Release(Name);
+            context.ZoomLimit.RequestOffset(0f);
         }
+        // A hand weapon being aimed: the game's aim offset for it (scopes included) times the factor, so its reach grows
+        // over what the weapon already gives (a raised floor would grow a pistol's far more than a scoped rifle's).
+        context.ZoomLimit.RequestOffsetScale(atTurret ? 1f : aim.HandZoom);
     }
 
     private void RestoreZoom()
     {
         context.ZoomLimit.Release(Name);
         context.ZoomLimit.RequestOffset(0f);
+        context.ZoomLimit.RequestOffsetScale(1f);
     }
 
     private float MeasureLatency()
     {
-        if (!context.Settings.Current.Aim.LatencyCompensation || GameMain.Client is null)
+        if (GameMain.Client is null)
         {
             return 0f;
         }

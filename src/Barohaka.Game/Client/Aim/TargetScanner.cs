@@ -219,15 +219,27 @@ internal sealed class TargetScanner
                 if (target.WeakLimb >= 0 && target.WeakLimb < limbs.Length && limbs[target.WeakLimb] is { Removed: false, IsSevered: false } weak)
                 {
                     Vector2 offset = weak.WorldPosition + target.WeakShift - main.WorldPosition;
+                    Vector2 was = target.WeakOffset;
                     float blend = target.WeakOffsetLimb == target.WeakLimb ? 1f - MathF.Exp(-(float)(now - target.WeakOffsetAt) / WeakOffsetSmoothing) : 1f;
                     target.WeakOffset += (offset - target.WeakOffset) * Math.Clamp(blend, 0f, 1f);
+                    if (target.GlideNext)
+                    {
+                        // A hand weapon's move to a better point, the way there in sight: the point steps at once, the aim
+                        // covers the step from where it was, riding with the body.
+                        target.GlideNext = false;
+                        Vector2 step = target.WeakOffset - was;
+                        target.Glide.Begin(new NumVector2(step.X, step.Y), now);
+                    }
                     target.WeakOffsetLimb = target.WeakLimb;
                     target.WeakOffsetAt = now;
-                    aimPoint += target.WeakOffset;
+                    NumVector2 left = target.Glide.Remaining(now);
+                    aimPoint += target.WeakOffset - new Vector2(left.X, left.Y);
                 }
                 else
                 {
                     target.WeakOffsetLimb = -1;
+                    target.Glide.Stop();
+                    target.GlideNext = false;
                 }
                 Set(target, aimPoint, velocity - frameVelocity, min, max, radius, origin, now);
                 return true;

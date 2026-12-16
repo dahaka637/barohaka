@@ -12,7 +12,8 @@ namespace Barohaka.Rendering;
 
 /// <summary>
 /// How the world is seen, everywhere (not only in the free camera): its key (F by default) turns smart vision on and off,
-/// Ctrl+L cycles every mode; turning smart vision on or off plays the tube's power-up whine or its power-down.
+/// and in the special edition Ctrl+L cycles every mode (docs/adr/0015); turning smart vision on or off plays the tube's
+/// power-up whine or its power-down.
 /// <para>
 /// Full light: the game's lighting is off, nothing is dark.
 /// </para>
@@ -31,7 +32,7 @@ namespace Barohaka.Rendering;
 /// little light clears it; stronger the darker the player's surroundings), amplified and given a green phosphor's mint,
 /// the same whatever colours the level or the submarine have; over it, a soft vignette;</item>
 /// <item>every being in view is outlined along its real shape, a thin line along the edge of its own sprites with a soft
-/// glow and no fill, over everything, walls included, as a target detector marks them: orange-red for hostiles, yellow
+/// glow and no fill, over everything, walls included, as a target detector marks them: red for hostiles, sky blue
 /// for neutrals, green for the own side; the dead turn grey at once, their outline fading as they cool. The silhouettes
 /// are drawn with the game's solid-colour shader (the one its highlight and thermal goggles use) into an image of their
 /// own before the world is drawn (<see cref="PrepareOutlines"/>, when switching render targets is safe), and their edge
@@ -78,7 +79,7 @@ internal sealed partial class VisionModule(ClientContext context) : Module, IUpd
     private static readonly Color Tone = new(166, 255, 217);
 
     /// <summary>The outlines, by relation, as a target detector marks them; also the hostiles' brackets.</summary>
-    private static readonly Color Hostile = new(255, 96, 32), Neutral = new(255, 214, 64), Ally = new(64, 255, 96);
+    private static readonly Color Hostile = new(255, 64, 56), Neutral = new(96, 184, 255), Ally = new(64, 255, 96);
 
     /// <summary>The visor's own readouts (its panel's title).</summary>
     private static readonly Color Readout = new(90, 220, 255);
@@ -199,12 +200,34 @@ internal sealed partial class VisionModule(ClientContext context) : Module, IUpd
 
     private bool applied, savedLighting = true;
     private float savedLosAlpha = 1f;
-    private Binding? cycle, toggle;
+    private Binding? toggle;
+#if SPECIAL
+    private Binding? cycle;
+#endif
     private SightMode beforeSmart = SightMode.Normal;
     private SightMode? lastMode;
-    private bool hadLiving;
+    // The last living character the player had: the module can be off while there is none (the visor's gate closes with no
+    // character), so a new life is told by the one before it being gone, not by having seen the gap.
+    private Character? lastLiving;
+
+    /// <summary>
+    /// Drops the last living character once it is dead or removed, so the last round's is not held in memory; none counts
+    /// as a new life just as a gone one does. A living one is kept: the visor taken off and put back is no new life.
+    /// </summary>
+    private void ForgetGoneCharacter()
+    {
+        if (lastLiving is { } character && (character.IsDead || character.Removed))
+        {
+            lastLiving = null;
+        }
+    }
     private Barotrauma.Sounds.Sound? powerOn, powerOff;
     private bool soundsTried;
+
+    // A switch sound still being decoded when asked for, played once it is ready (dropped after PendingSeconds).
+    private Barotrauma.Sounds.Sound? pending;
+    private double pendingUntil;
+    private const double PendingSeconds = 1;
 
     private readonly List<Character> beings = [];
     private readonly List<Point2> points = [];
@@ -235,6 +258,7 @@ internal sealed partial class VisionModule(ClientContext context) : Module, IUpd
     protected internal override void OnDisable()
     {
         Restore();
+        ForgetGoneCharacter();
         if (active == this)
         {
             active = null;
@@ -251,34 +275,54 @@ internal sealed partial class VisionModule(ClientContext context) : Module, IUpd
 
     protected internal override void OnRoundChanged()
     {
+        ForgetGoneCharacter();
         beings.Clear();
         points.Clear();
         alive.Clear();
         diedAt.Clear();
+        hazardTags.Forget();
+        pointNames.Forget();
+        hostileDistances.Forget();
     }
 
     public void Update(float deltaTime)
     {
+        LoadSounds();
+        PlayPending();
         BarohakaSettings settings = context.Settings.Current;
         // Off whenever the player gets a living character again (a round starts, a respawn): on by choice only, quietly.
-        bool living = Character.Controlled is { IsDead: false, Removed: false };
-        if (living && !hadLiving && settings.Camera.Sight == SightMode.NightVision)
+        // Switching to another living crew member is not a new life.
+        Character? controlled = Character.Controlled;
+        bool living = controlled is { IsDead: false, Removed: false };
+        bool newLife = living && controlled != lastLiving && (lastLiving is null || lastLiving.IsDead || lastLiving.Removed);
+        if (newLife && settings.Camera.Sight == SightMode.NightVision)
         {
             SightMode back = beforeSmart == SightMode.NightVision ? SightMode.Normal : beforeSmart;
             context.Settings.Update(s => s.Camera.Sight = back);
             settings = context.Settings.Current;
             lastMode = back;
         }
-        hadLiving = living;
-        cycle = Binding.Track(cycle, "L");
+        if (living)
+        {
+            lastLiving = controlled;
+        }
         toggle = Binding.Track(toggle, settings.Camera.SightBinding);
         bool inGame = Screen.Selected == GameMain.GameScreen && Character.Controlled is not null;
-        if (inGame && cycle!.Pressed() && PlayerInput.IsCtrlDown() && !InputGuard.Blocked)
+        // Both read every tick (each keeps its own edge); with Ctrl+L and F, a press reaches only its own chord.
+        bool togglePressed = toggle!.Pressed();
+#if SPECIAL
+        cycle = Binding.Track(cycle, settings.Camera.CycleBinding);
+        bool cyclePressed = cycle!.Pressed();
+#else
+        // Two sight modes in the public edition (docs/adr/0015): F alone switches.
+        bool cyclePressed = false;
+#endif
+        if (inGame && cyclePressed && !InputGuard.Blocked)
         {
             context.Settings.Update(s => s.Camera.Sight = (SightMode)(((int)s.Camera.Sight + 1) % 3));
             settings = context.Settings.Current;
         }
-        else if (inGame && toggle!.Pressed() && !PlayerInput.IsCtrlDown() && !InputGuard.Blocked)
+        else if (inGame && togglePressed && !InputGuard.Blocked)
         {
             // Smart vision on, or back to what was on before it.
             SightMode current = settings.Camera.Sight;
@@ -340,7 +384,8 @@ internal sealed partial class VisionModule(ClientContext context) : Module, IUpd
         shownExposure += (exposure - shownExposure) * MathF.Min(1f, deltaTime * 6f);
     }
 
-    private void Restore()
+    /// <summary>The game's own lighting back, the vision's picture dropped (off, normal sight, or paused by its breaker).</summary>
+    internal void Restore()
     {
         AmbientOverride = null;
         beings.Clear();
@@ -364,13 +409,57 @@ internal sealed partial class VisionModule(ClientContext context) : Module, IUpd
     /// </summary>
     private void PlaySwitch(bool on)
     {
-        if (!soundsTried)
+        LoadSounds();
+        Barotrauma.Sounds.Sound? sound = on ? powerOn : powerOff;
+        pending = null;
+        if (sound is { Loading: true })
         {
-            soundsTried = true;
+            pending = sound;
+            pendingUntil = Timing.TotalTime + PendingSeconds;
+            return;
+        }
+        sound?.Play(0.6f, Barotrauma.Sounds.SoundManager.SoundCategoryUi);
+    }
+
+    /// <summary>
+    /// Loads the switch sounds once, ahead of the first switch: the game decodes an ogg in the background
+    /// (<c>OggSound</c>, <c>Loading</c>) and a sound played meanwhile is silent, so loaded on the first switch the first
+    /// whine was never heard.
+    /// </summary>
+    private void LoadSounds()
+    {
+        if (soundsTried || GameMain.SoundManager is not { Disabled: false })
+        {
+            return;
+        }
+        soundsTried = true;
+        try
+        {
             powerOn = LoadSound("nightvision_on");
             powerOff = LoadSound("nightvision_off");
         }
-        (on ? powerOn : powerOff)?.Play(0.6f, Barotrauma.Sounds.SoundManager.SoundCategoryUi);
+        catch (IOException)
+        {
+            // No writable folder for the files: the switch stays silent.
+        }
+    }
+
+    /// <summary>Plays a switch sound asked for while it was still decoding, as soon as it is ready.</summary>
+    private void PlayPending()
+    {
+        if (pending is null)
+        {
+            return;
+        }
+        if (Timing.TotalTime > pendingUntil)
+        {
+            pending = null;
+        }
+        else if (!pending.Loading)
+        {
+            pending.Play(0.6f, Barotrauma.Sounds.SoundManager.SoundCategoryUi);
+            pending = null;
+        }
     }
 
     private Barotrauma.Sounds.Sound? LoadSound(string name)

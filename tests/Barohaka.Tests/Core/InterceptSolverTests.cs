@@ -22,10 +22,14 @@ public static class InterceptSolverTests
         var state = new FlightState(request.Launcher.MuzzleAt(solution.Angle),
             FlightIntegrator.LaunchVelocity(request.Shot, direction, request.Launcher.CarrierVelocity));
         float best = float.MaxValue;
+        // As Item.Update: the water's forces by the flag set the tick before, gated by where the round is now.
+        float flag = request.Medium?.Invoke(state.Position) ?? request.SubmergedFraction;
         for (int tick = 1; tick <= 900 && state.IsLive; tick++)
         {
             Vector2 previous = state.Position;
-            FlightIntegrator.Step(ref state, request.Shot, request.SubmergedFraction);
+            float here = request.Medium?.Invoke(previous) ?? request.SubmergedFraction;
+            FlightIntegrator.Step(ref state, request.Shot, MathF.Min(flag, here));
+            flag = here;
             float start = (tick - 1) * GamePhysics.TickSeconds + request.TimeOffset;
             best = MathF.Min(best, Vectors.ClosestApproach(previous, state.Position,
                 request.Target.At(start), request.Target.At(start + GamePhysics.TickSeconds), out _));
@@ -90,6 +94,82 @@ public static class InterceptSolverTests
         Check.True(solution.IsHit, $"status {solution.Status}");
         Check.AtLeast(0.01f, solution.Angle);
         Check.AtMost(InterceptSolver.CurvedMissTolerance * 1.5f, Miss(request, solution));
+    }
+
+    [Test]
+    public static void RoundPassingFromAirIntoWater_IsFlownThroughBoth()
+    {
+        // From a dry room through a breach at a creature in the water beyond: the harpoon falls in the air for 6 m, then
+        // flies straight (its buoyancy cancels its weight), slowing, with the rope pulling back.
+        Func<Vector2, float> breach = point => point.X > 6f ? 1f : 0f;
+        var harpoon = new ShotModel(30f, InheritsCarrierVelocity: false, RopePull: 6.25f, RopeLength: 80f);
+        var request = Request(new Vector2(30f, -2f), new Vector2(0f, 1.5f), harpoon) with { SubmergedFraction = 0f, Medium = breach };
+        AimSolution solution = InterceptSolver.Solve(request);
+        Check.True(solution.IsHit, $"status {solution.Status}");
+        Check.AtMost(InterceptSolver.CurvedMissTolerance * 1.5f, Miss(request, solution), "flown through both, it meets the target");
+        // Taken as all air (the shooter's room), it would be aimed for a fall it does not make in the water.
+        AimSolution allAir = InterceptSolver.Solve(request with { Medium = null });
+        Check.True(allAir.IsHit);
+        Check.AtLeast(0.5f, Miss(request, allAir), "the shooter's medium alone misses");
+        // And the other way: from the water into a dry room, the round starts to fall where the air begins.
+        Func<Vector2, float> intoAir = point => point.X > 8f ? 0f : 1f;
+        var inward = Request(new Vector2(20f, 1f), Vector2.Zero, harpoon) with { Medium = intoAir };
+        AimSolution inwardSolution = InterceptSolver.Solve(inward);
+        Check.True(inwardSolution.IsHit, $"status {inwardSolution.Status}");
+        Check.AtMost(InterceptSolver.CurvedMissTolerance * 1.5f, Miss(inward, inwardSolution));
+    }
+
+    [Test]
+    public static void HeldWeapon_DoesNotChaseItsOwnMuzzle()
+    {
+        // A held weapon turns about the shoulder, its muzzle with it. Solved from where the muzzle is now, as a fixed point,
+        // every new angle moves the muzzle and so the next solution: close up the corrections overshoot and the weapon
+        // swings (a grenade launcher at a husk on the ladder overhead). With the muzzle turning about the aim source,
+        // its offset read from where it is, the solution no longer moves with the barrel.
+        var shoulder = Vector2.Zero;
+        var grip = new Vector2(0.95f, -0.12f);          // the muzzle from the shoulder, barrel frame: a long launcher
+        var aimSource = new Vector2(0.05f, 0.2f);       // where the game measures the aim from, near the shoulder
+        var arm = new Launcher(shoulder, grip, Vector2.Zero, AngleArc.Full);
+        var shot = new ShotModel(30f, InheritsCarrierVelocity: false);
+        foreach (float distance in new[] { 1.6f, 2f, 3f })
+        {
+            var target = new TargetMotion(new Vector2(0.4f, distance), Vector2.Zero, Vector2.Zero);   // nearly overhead
+            float fixedAngle = 0.3f, turningAngle = 0.3f, fixedStep = 0f, turningStep = 0f;
+            for (int tick = 0; tick < 30; tick++)
+            {
+                var before = new AimRequest(new Launcher(arm.MuzzleAt(fixedAngle), Vector2.Zero, Vector2.Zero, AngleArc.Full), shot, target, 0f, 3f, 0f);
+                AimSolution b = InterceptSolver.Solve(before);
+                fixedStep = b.IsHit ? MathF.Abs(Angle.Delta(fixedAngle, b.Angle)) : float.PositiveInfinity;
+                fixedAngle = b.IsHit ? b.Angle : fixedAngle + 1f;
+
+                Vector2 offset = Angle.Rotate(arm.MuzzleAt(turningAngle) - aimSource, -turningAngle);
+                var now = new AimRequest(new Launcher(aimSource, offset, Vector2.Zero, AngleArc.Full, StrikesWithinReach: true), shot, target, 0f, 3f, 0f);
+                AimSolution n = InterceptSolver.Solve(now);
+                Check.True(n.IsHit, $"{distance} m, tick {tick}: {n.Status}");
+                turningStep = MathF.Abs(Angle.Delta(turningAngle, n.Angle));
+                turningAngle = n.Angle;
+            }
+            Check.AtMost(1e-3f, turningStep, $"{distance} m: settled");
+            var fired = new AimRequest(arm, shot, target, 0f, 3f, 0f);
+            Check.AtMost(0.05f, Miss(fired, new AimSolution(AimStatus.Hit, turningAngle, 0f, arm.MuzzleAt(turningAngle), target.Position, 1)),
+                $"{distance} m: from the real muzzle the round meets the target");
+            if (distance < 1.7f)
+            {
+                Check.AtLeast(0.05f, fixedStep, "a fixed muzzle is still swinging after half a second");
+            }
+        }
+    }
+
+    [Test]
+    public static void HeldWeapon_ShootsAtPointBlankInsteadOfTooClose()
+    {
+        var target = new TargetMotion(new Vector2(0.7f, 0.3f), Vector2.Zero, Vector2.Zero);
+        var held = new Launcher(Vector2.Zero, new Vector2(0.9f, -0.1f), Vector2.Zero, AngleArc.Full, StrikesWithinReach: true);
+        AimSolution close = InterceptSolver.Solve(new AimRequest(held, new ShotModel(30f), target, 0f, 3f));
+        Check.True(close.IsHit, $"status {close.Status}");
+        Check.Near(Angle.Of(target.Position), close.Angle, 1e-4f, "the barrel straight at it from the pivot");
+        Check.Equal(AimStatus.TooClose, InterceptSolver.Solve(new AimRequest(held with { StrikesWithinReach = false }, new ShotModel(30f), target, 0f, 3f)).Status,
+            "a turret's round cannot");
     }
 
     [Test]

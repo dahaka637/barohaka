@@ -21,19 +21,24 @@ internal sealed class ModuleHost
 
     public IReadOnlyList<Module> Modules => modules;
 
-    public T Add<T>(T module) where T : Module
+    /// <summary>Adds <paramref name="module"/>; a <paramref name="gated"/> one runs only while <see cref="Sync"/>'s gate is open.</summary>
+    public T Add<T>(T module, bool gated = false) where T : Module
     {
+        module.Gated = gated;
         module.Stats = Profiler.Section(module.Name);
         modules.Add(module);
         return module;
     }
 
-    /// <summary>Enables the modules the settings want and that have not failed for good; disables the others.</summary>
-    public void Sync(BarohakaSettings settings)
+    /// <summary>
+    /// Enables the modules the settings want, that have not failed for good and, if gated, while <paramref name="gateOpen"/>;
+    /// disables the others.
+    /// </summary>
+    public void Sync(BarohakaSettings settings, bool gateOpen = true)
     {
         foreach (Module module in modules)
         {
-            bool wanted = module.IsWanted(settings) && module.Breaker.State != BreakerState.Tripped && module.DisabledReason is null;
+            bool wanted = module.IsWanted(settings) && (gateOpen || !module.Gated) && module.Breaker.State != BreakerState.Tripped && module.DisabledReason is null;
             if (wanted && !module.Enabled)
             {
                 Enable(module);
@@ -160,6 +165,8 @@ internal sealed class ModuleHost
         try
         {
             module.OnEnable();
+            // Off, it heard no round change (the headset taken off, a death, a setting): it comes back to a clean round.
+            module.OnRoundChanged();
             module.Enabled = true;
         }
         catch (Exception e)

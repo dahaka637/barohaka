@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Barohaka headset (docs/adr/0014): a radio headset with the vision of Barohaka's public edition. Its art is
+     barohaka.png, built by tools/art/visor_atlas.py from art/visor: worn (0,0,256,256: the head cell at twice its
+     resolution, so scale 0.5 over the head's own), icon (256,0,128,128), on the floor (256,128,64,64). -->
+<Items>
+  <Item name="" identifier="barohaka" scale="0.5" category="Equipment" tags="smallitem,mobileradio" description="" cargocontaineridentifier="metalcrate" impactsoundtag="impact_metal_light">
+    <PreferredContainer primary="crewcab" secondary="divingcab,outpostdivingcab"/>
+    <PreferredContainer secondary="outpoststoragecab"/>
+    <!-- Rare loot, as likely as the game's weapon blueprints. -->
+    <PreferredContainer secondary="wrecksecarmcab,abandonedsecarmcab,piratesecarmcab" amount="1" spawnprobability="0.03" />
+    <!-- Advanced military gear (docs/adr/0017), for crews the station's faction trusts. From the start, a colony's or a military
+         outpost's armory has a single one for the whole campaign, dear; from the Europan Ridge on, the military outpost's
+         merchant keeps one or two in stock. -->
+    <Price baseprice="2500">
+      <Price storeidentifier="merchantarmory" multiplier="1.2" minavailable="1" maxavailable="1" lifetimeavailable="1">
+        <Reputation faction="coalition" min="25" />
+        <Reputation faction="separatists" min="25" />
+      </Price>
+      <Price storeidentifier="merchantmilitary" multiplier="0.9" minleveldifficulty="15" minavailable="1" maxavailable="2">
+        <Reputation faction="coalition" min="40" />
+        <Reputation faction="separatists" min="40" />
+      </Price>
+    </Price>
+    <InventoryIcon texture="%ModDir%/visor/barohaka.png" sourcerect="256,0,128,128" origin="0.5,0.5" />
+    <Sprite name="Barohaka" texture="%ModDir%/visor/barohaka.png" depth="0.6" sourcerect="256,128,64,64" origin="0.5,0.5" />
+    <Body radius="20" height="20" density="15" />
+    <Deconstruct time="10">
+      <Item identifier="silicon" />
+      <Item identifier="copper" />
+    </Deconstruct>
+    <WifiComponent range="35000.0" LinkToChat="true" MinChatMessageInterval="0.0">
+      <StatusEffect type="OnActive" targettype="This">
+        <Conditional JamTimer="gt 0" targetitemcomponent="WifiComponent" />
+        <sound file="Content/Sounds/RadioStatic.ogg" range="500.0" frequencymultiplier="0.7" loop="true" volume="0.5" />
+      </StatusEffect>
+    </WifiComponent>
+    <Wearable limbtype="Head" slots="Any,Headset" msg="ItemMsgPickUpSelect" displaycontainedstatus="true">
+      <sprite name="Barohaka Wearable" texture="%ModDir%/visor/barohaka.png" limb="Head" depth="0.1" hidelimb="false" inheritlimbdepth="true" inheritscale="true" ignorelimbscale="false" scale="0.5" hideotherwearables="false" sourcerect="0,0,256,256" origin="0.5,0.5" />
+    </Wearable>
+  </Item>
+</Items>

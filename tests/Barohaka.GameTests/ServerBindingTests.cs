@@ -36,7 +36,7 @@ public static class ServerBindingTests
         Check.Equal(0, missing.Count, string.Join("; ", missing));
     }
 
-    [Test]
+    [Test(Edition = "Special")]
     public static void SpawnCommandTargets_AllExist()
     {
         Type command = Server.Value.GetType("Barohaka.Spawn.SpawnCommand", throwOnError: true)!;
@@ -51,7 +51,7 @@ public static class ServerBindingTests
         Check.Equal(6, count);
     }
 
-    [Test]
+    [Test(Edition = "Special")]
     public static void LoadoutKitTargets_AllExist()
     {
         foreach (string type in new[] { "Barohaka.Spawn.LoadoutKit" })
@@ -68,7 +68,7 @@ public static class ServerBindingTests
         }
     }
 
-    [Test]
+    [Test(Edition = "Special")]
     public static void TraitorIntelTargets_AllExist()
     {
         Type intel = Server.Value.GetType("Barohaka.Intel.TraitorIntel", throwOnError: true)!;
@@ -83,7 +83,7 @@ public static class ServerBindingTests
         Check.Equal(1, count);
     }
 
-    [Test]
+    [Test(Edition = "Special")]
     public static void CameraRelevanceTargets_AllExist()
     {
         Type relevance = Server.Value.GetType("Barohaka.Camera.CameraRelevance", throwOnError: true)!;

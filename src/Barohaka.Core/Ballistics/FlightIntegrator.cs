@@ -123,6 +123,21 @@ public static class FlightIntegrator
         state.Origin += state.OriginVelocity * dt;
     }
 
+    /// <summary>
+    /// How submerged the water's forces take a round to be on its next step, where <paramref name="medium"/> tells the
+    /// water or air at a point: <c>Item.Update</c> applies them by the flag it set the tick before, from where the round
+    /// was then, and inside a room only while it is below the surface where it is now (<c>Item.ApplyWaterForces</c>).
+    /// So both its last two positions count, the second the round's <paramref name="position"/> now;
+    /// <paramref name="previous"/> carries the first between calls (at launch the medium at the muzzle).
+    /// </summary>
+    public static float SubmergedOnStep(Func<Vector2, float> medium, Vector2 position, ref float previous)
+    {
+        float here = medium(position);
+        float seen = MathF.Min(previous, here);
+        previous = here;
+        return seen;
+    }
+
     // PhysicsBody.ApplyForce(force, maxVelocity = 64): limits the velocity change a force may cause near the cap.
     private static Vector2 ClampForceDelta(Vector2 velocity, Vector2 acceleration)
     {

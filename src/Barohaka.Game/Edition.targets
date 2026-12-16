@@ -1,0 +1,26 @@
+<Project>
+  <!--
+    docs/adr/0015: the public edition (the mod) leaves out what only the owner's build has: the spawn menu and loadouts,
+    the free camera, traitor intel, module timing, the scenario harness and the Barohaka settings tab. Imported last by
+    both projects, after every Compile item; the paths are the ones the items were included by.
+  -->
+  <ItemGroup Condition="'$(Edition)' == 'Public'">
+    <Compile Remove="$(GameSourceDir)Shared/Spawn/**/*.cs" />
+    <Compile Remove="$(GameSourceDir)Shared/Diagnostics/TestHarness.cs" />
+    <Compile Remove="../Barohaka.Game/Client/Spawn/**/*.cs" />
+    <Compile Remove="../Barohaka.Game/Client/Camera/**/*.cs" />
+    <Compile Remove="../Barohaka.Game/Client/Interface/SettingsTab.cs" />
+    <Compile Remove="../Barohaka.Game/Client/Interface/DiagnosticsModule.cs" />
+    <Compile Remove="../Barohaka.Game/Server/Spawn/**/*.cs" />
+    <Compile Remove="../Barohaka.Game/Server/Intel/**/*.cs" />
+    <Compile Remove="../Barohaka.Game/Server/Camera/**/*.cs" />
+    <Compile Remove="$(GameSourceDir)../Barohaka.Core/Spawning/**/*.cs" />
+    <Compile Remove="$(GameSourceDir)../Barohaka.Core/Loadouts/**/*.cs" />
+    <Compile Remove="$(GameSourceDir)../Barohaka.Core/Intel/**/*.cs" />
+  </ItemGroup>
+  <!-- The Barohaka headset and the page in the game's Mod settings are the public edition's (docs/adr/0014, 0015). -->
+  <ItemGroup Condition="'$(Edition)' == 'Special'">
+    <Compile Remove="../Barohaka.Game/Client/Visor/**/*.cs" />
+    <Compile Remove="../Barohaka.Game/Client/Interface/ModSettingsPanel.cs" />
+  </ItemGroup>
+</Project>

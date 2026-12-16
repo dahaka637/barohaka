@@ -143,6 +143,229 @@ public static class WeakPointTests
         Check.Equal(0, selector.Choose(Crawler, Vector2.UnitY, new Scatter(float.NaN, 0f, 0f), fallback: 0).Part);
     }
 
+    /// <summary>A wall in front of the person (shots along +X) hiding everything above <paramref name="top"/>.</summary>
+    private static Func<Vector2, bool> WallAbove(float top) => point => point.Y < top;
+
+    [Test]
+    public static void Choose_AimsAtWhatShowsWhenTheWeakSpotIsHidden()
+    {
+        AimChoice choice = new WeakPointSelector().Choose(Person, Vector2.UnitX, Precise, fallback: 0, inSight: WallAbove(0.3f));
+        Check.True(choice.Part >= 0, "the body shows below the wall: still a target");
+        Check.AtMost(0.3f, Height(choice, Person), "not the hidden head: what shows");
+        Check.AtLeast(0.95f, choice.HitChance, "the rounds land on the body, not on the wall");
+    }
+
+    [Test]
+    public static void Choose_TakesAPartsEdgeWhenItsCentreIsHidden()
+    {
+        // One round body whose centre is behind a wall: only its top 0.2 m shows.
+        BodyPart[] ball = [Ball(0, 0f, 0f, 0.6f, 1f)];
+        Func<Vector2, bool> above = point => point.Y > 0.4f;
+        AimChoice choice = new WeakPointSelector().Choose(ball, Vector2.UnitX, Precise, fallback: 0, inSight: above);
+        Check.Equal(0, choice.Part, "the edge that shows is enough");
+        Check.AtLeast(0.4f, Height(choice, ball), "aimed at what shows");
+    }
+
+    [Test]
+    public static void Choose_LeavesAPointThatGoesOutOfSight()
+    {
+        var selector = new WeakPointSelector();
+        Check.Equal(1, selector.Choose(Person, Vector2.UnitX, Precise, fallback: 0, inSight: static _ => true).Part, "the head while it shows");
+        AimChoice hidden = selector.Choose(Person, Vector2.UnitX, Precise, fallback: 0, inSight: WallAbove(0.3f));
+        Check.AtMost(0.3f, Height(hidden, Person), "the head went behind the wall: stickiness does not keep it");
+        Check.False(hidden.Glides, "the point it held went out of sight: the aim leaves it at once");
+    }
+
+    [Test]
+    public static void Choose_GlidesToABetterPointOverTheBody()
+    {
+        var selector = new WeakPointSelector();
+        AimChoice low = selector.Choose(Person, Vector2.UnitX, Precise, fallback: 0, inSight: WallAbove(0.3f));
+        Check.AtMost(0.3f, Height(low, Person));
+        Check.False(low.Glides, "the first point: nothing to glide from");
+        AimChoice head = selector.Choose(Person, Vector2.UnitX, Precise, fallback: 0, inSight: static _ => true);
+        Check.Equal(1, head.Part, "the head came out: it takes over");
+        Check.True(head.Glides, "from a point still in sight, over the body all the way");
+        Check.True(selector.Choose(Person, Vector2.UnitX, Precise, fallback: 0, inSight: static _ => true).Glides, "and staying on it");
+    }
+
+    [Test]
+    public static void Choose_StepsOverAGapOrSomethingInTheWay()
+    {
+        BodyPart[] twins = [Ball(0, 0f, 0f, 0.5f, 1f), Ball(1, 3f, 0f, 0.5f, 0.9f)];
+        var apart = new WeakPointSelector();
+        apart.Choose(twins, Vector2.UnitY, Precise, fallback: 0);
+        twins[1] = twins[1] with { Multiplier = 1.5f };
+        AimChoice across = apart.Choose(twins, Vector2.UnitY, Precise, fallback: 0);
+        Check.Equal(1, across.Part);
+        Check.False(across.Glides, "rounds aimed between the two would miss");
+
+        // A narrow beam halfway between the point held and the head: narrower than the tests over the body are apart.
+        var person = new WeakPointSelector();
+        float low = Height(person.Choose(Person, Vector2.UnitX, Precise, fallback: 0, inSight: WallAbove(0.3f)), Person);
+        float beam = (low + 0.58f) / 2f;
+        AimChoice head = person.Choose(Person, Vector2.UnitX, Precise, fallback: 0, inSight: point => MathF.Abs(point.Y - beam) > 0.04f);
+        Check.Equal(1, head.Part, "the head shows: it takes over");
+        Check.False(head.Glides, $"the beam at {beam:0.00} lies across the way from {low:0.00}");
+    }
+
+    [Test]
+    public static void Choose_TestsTheWayItWouldGlideItself()
+    {
+        // The tests over the body (a first choice tests nothing else), then those of a switch to the head.
+        var overBody = new List<float>();
+        new WeakPointSelector().Choose(Person, Vector2.UnitX, Precise, fallback: 0, inSight: point => { overBody.Add(point.Y); return true; });
+        var probe = new WeakPointSelector();
+        float low = Height(probe.Choose(Person, Vector2.UnitX, Precise, fallback: 0, inSight: WallAbove(0.3f)), Person);
+        var heights = new List<float>();
+        AimChoice glided = probe.Choose(Person, Vector2.UnitX, Precise, fallback: 0, inSight: point => { heights.Add(point.Y); return true; });
+        Check.True(glided.Glides);
+        float onTheWay = heights.Where(h => h > low + 0.05f && h < Height(glided, Person) - 0.05f && overBody.All(o => MathF.Abs(o - h) > 0.03f))
+            .DefaultIfEmpty(float.NaN).First();
+        Check.True(float.IsFinite(onTheWay), "a point on the way is tested itself, between the tests over the body");
+
+        // A thin pipe there: the head is taken, but not glided to across it.
+        var selector = new WeakPointSelector();
+        selector.Choose(Person, Vector2.UnitX, Precise, fallback: 0, inSight: WallAbove(0.3f));
+        AimChoice head = selector.Choose(Person, Vector2.UnitX, Precise, fallback: 0, inSight: point => MathF.Abs(point.Y - onTheWay) > 0.01f);
+        Check.Equal(1, head.Part);
+        Check.False(head.Glides, $"a pipe at {onTheWay:0.000} across the way from {low:0.00}");
+    }
+
+    [Test]
+    public static void Choose_TestsThePointItChoosesBetweenTests()
+    {
+        // A narrow beam hides a band across the head, narrower than the spacing of the tests over the body: wherever it
+        // falls, the point chosen is in sight.
+        for (float band = 0.46f; band < 0.72f; band += 0.02f)
+        {
+            float low = band, high = band + 0.06f;
+            int calls = 0;
+            Func<Vector2, bool> beam = point => { calls++; return point.Y < low || point.Y > high; };
+            AimChoice choice = new WeakPointSelector().Choose(Person, Vector2.UnitX, Precise, fallback: 0, inSight: beam);
+            float at = Height(choice, Person);
+            Check.True(choice.Part >= 0 && (at < low || at > high), $"beam {low:0.00}-{high:0.00}: aimed at {at:0.000}");
+            Check.AtMost(WeakPointSelector.SightSamples + 4, calls, "a bounded number of rays");
+        }
+    }
+
+    /// <summary>Where the lock steers for a choice: its part's centre moved across the shot and along it.</summary>
+    private static Vector2 Steered(AimChoice choice, BodyPart[] parts, Vector2 direction)
+    {
+        direction = Vector2.Normalize(direction);
+        BodyPart holder = Array.Find(parts, p => p.Id == choice.Part);
+        return holder.Center + new Vector2(-direction.Y, direction.X) * choice.Offset + direction * choice.Depth;
+    }
+
+    [Test]
+    public static void Choose_TestsThePointTheLockSteersAt()
+    {
+        // The point steered at is tested in sight before it is taken, and the current one is tested again at the next choice.
+        var calls = new List<(Vector2 Point, bool Clear)>();
+        Func<Vector2, bool> wall = point =>
+        {
+            bool clear = point.Y < 0.3f;
+            calls.Add((point, clear));
+            return clear;
+        };
+        var selector = new WeakPointSelector();
+        AimChoice choice = selector.Choose(Person, Vector2.UnitX, Precise, fallback: 0, inSight: wall);
+        Vector2 steered = Steered(choice, Person, Vector2.UnitX);
+        Check.True(calls.Exists(c => c.Clear && Vector2.Distance(c.Point, steered) < 1e-3f), "the steered point was tested in sight");
+        Check.True(Array.Exists(Person, part => Within(part, steered)), "and lies on the body");
+
+        calls.Clear();
+        selector.Choose(Person, Vector2.UnitX, Precise, fallback: 0, inSight: wall);
+        Check.True(calls.Exists(c => Vector2.Distance(c.Point, steered) < 0.01f), "the current point is tested again");
+    }
+
+    /// <summary>Where a straight round from <paramref name="muzzle"/> toward <paramref name="aimed"/> first enters the body (1 cm steps).</summary>
+    private static Vector2 Meets(BodyPart[] parts, Vector2 muzzle, Vector2 aimed)
+    {
+        Vector2 step = Vector2.Normalize(aimed - muzzle) * 0.01f;
+        for (Vector2 at = muzzle; Vector2.Dot(at - aimed, step) < 0.5f; at += step)
+        {
+            if (Array.Exists(parts, part => Within(part, at)))
+            {
+                return at;
+            }
+        }
+        return aimed;
+    }
+
+    [Test]
+    public static void Choose_AimsWhereTheRoundMeetsTheBodyOnASteepShot()
+    {
+        // From below and close, through a hatch: shots go nearly straight up a standing person, only the feet show past the
+        // ceiling. Rays fan out from the muzzle, so the waist above the foot is seen past the ceiling's edge. The torso held
+        // the aim and still spans the feet across the shot: the lock must steer at the foot where the round meets it, not
+        // at the torso's centre moved across (the game showed it pulling to the waist, obstructed).
+        var muzzle = new Vector2(0.5f, -4f);
+        const float ceiling = -1.32f, openLeft = -0.1f, openRight = 0.1f;
+        Func<Vector2, bool> hatch = point =>
+        {
+            float t = (ceiling - muzzle.Y) / (point.Y - muzzle.Y);
+            float x = muzzle.X + (point.X - muzzle.X) * t;
+            return point.Y <= ceiling || x >= openLeft && x <= openRight;
+        };
+        BodyPart[] standing =
+        [
+            new(0, new Vector2(0f, 0f), Vector2.UnitY, 0.25f, 0.2f, 1f),         // torso (main part)
+            new(1, new Vector2(0f, -0.85f), Vector2.UnitY, 0.25f, 0.12f, 0.5f), // legs
+            Ball(2, 0.06f, -1.22f, 0.08f, 0.5f),                                // foot, its tip forward
+        ];
+        Vector2 direction = standing[0].Center - muzzle;
+        var selector = new WeakPointSelector();
+        // From farther away the torso held the aim; then the shooter came under the hatch.
+        selector.Choose(standing, new Vector2(-1f, 0.2f), Precise, fallback: 0);
+        for (int choice = 0; choice < 3; choice++)
+        {
+            AimChoice taken = selector.Choose(standing, direction, Precise, fallback: 0, inSight: hatch);
+            Check.True(taken.Part >= 0, "the feet show: still a target");
+            Vector2 steered = Steered(taken, standing, direction);
+            Check.True(hatch(steered), $"choice {choice}: steered at {steered.X:0.00},{steered.Y:0.00}, in sight");
+            Check.True(Array.Exists(standing, part => Within(part, steered)), "on the body");
+            Vector2 met = Meets(standing, muzzle, steered);
+            Check.AtMost(0.1f, Vector2.Distance(met, steered), $"a round aimed there meets the body there, not at {met.X:0.00},{met.Y:0.00} on its way");
+        }
+    }
+
+    [Test]
+    public static void Choose_FindsNoPointWhenAllIsHidden()
+    {
+        var selector = new WeakPointSelector();
+        selector.Choose(Person, Vector2.UnitX, Precise, fallback: 0);
+        Check.Equal(-1, selector.Choose(Person, Vector2.UnitX, Precise, fallback: 0, inSight: static _ => false).Part);
+        Check.Equal(-1, selector.Current.Part, "the choice is forgotten");
+    }
+
+    /// <summary>Whether <paramref name="point"/> lies inside the capsule.</summary>
+    private static bool Within(BodyPart part, Vector2 point)
+    {
+        float along = Math.Clamp(Vector2.Dot(point - part.Center, part.Axis), -part.HalfLength, part.HalfLength);
+        return Vector2.Distance(point, part.Center + part.Axis * along) <= part.Radius + 1e-4f;
+    }
+
+    [Test]
+    public static void Surface_IsWhereRoundsStrikeTheBodySpreadOverIt()
+    {
+        Span<Vector2> points = stackalloc Vector2[8];
+        int count = WeakPointSelector.Surface(Person, Vector2.UnitX, points);
+        Check.Equal(8, count);
+        for (int i = 0; i < count; i++)
+        {
+            Vector2 point = points[i];
+            Check.True(Array.Exists(Person, part => Within(part, point)), $"point {i} lies inside the body");
+            if (i > 0)
+            {
+                Check.True(point.Y > points[i - 1].Y, "spread across it in order");
+            }
+        }
+        Check.AtLeast(1.4f, points[count - 1].Y - points[0].Y, "from the legs to the head");
+        Check.Equal(0, WeakPointSelector.Surface([], Vector2.UnitX, points));
+        Check.Equal(0, WeakPointSelector.Surface(Person, Vector2.Zero, points));
+    }
+
     [Test]
     public static void Kernel_IsTheGamesSpreadSmoothedByTheError()
     {

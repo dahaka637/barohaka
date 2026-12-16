@@ -15,27 +15,43 @@ namespace Barohaka.Aim;
 internal sealed partial class AimModule
 {
     /// <summary>
-    /// Casts the straight path from the muzzle to the meeting point as a round flies it (<see cref="RoundCast"/>): walls,
-    /// doors, terrain and bodies block; a submarine stops it only where a wall of it stands, so through a breach it reaches
-    /// whoever is inside or beyond. A submarine aimed at is hit by its walls, not blocked. A turret sits outside its own
-    /// submarine's outer hull: its walls are looked for apart (<see cref="OwnHullHit"/>), to be told as the own hull.
+    /// Casts the straight path from the muzzle to the meeting point as a round flies it (<see cref="PathBlocked"/>), after
+    /// the held weapon's own launch (a barrel poking through a door shoots into it). <see cref="Target.OwnHull"/> tells when
+    /// what blocks is the firing submarine's own hull.
     /// </summary>
     private bool IsBlocked(Target target, in AimSolution solution)
     {
-        target.OwnHull = false;
         Vector2 start = new(solution.Muzzle.X, solution.Muzzle.Y);
-        Vector2 end = new(solution.Impact.X, solution.Impact.Y);
-        bool handheld = weapon.Kind == WeaponKind.Handheld;
-        if (handheld && Character.Controlled is { } shooter
-            && LaunchBehindWall(shooter, start - (weapon.Frame?.SimPosition ?? Vector2.Zero)) is not null)
+        if (MuzzleBlocked(start))
         {
+            target.OwnHull = false;
             return true; // the barrel pokes through a door or wall: the round leaves from behind the shoulder into it
         }
+        bool blocked = PathBlocked(target, start, new Vector2(solution.Impact.X, solution.Impact.Y), out bool ownHull);
+        target.OwnHull = ownHull;
+        return blocked;
+    }
+
+    /// <summary>True when a held weapon's round leaves from behind a wall or door its barrel pokes through (<see cref="LaunchBehindWall"/>).</summary>
+    private bool MuzzleBlocked(Vector2 muzzle) => weapon.Kind == WeaponKind.Handheld && Character.Controlled is { } shooter
+        && LaunchBehindWall(shooter, muzzle - (weapon.Frame?.SimPosition ?? Vector2.Zero)) is not null;
+
+    /// <summary>
+    /// Whether a round flying straight from <paramref name="start"/> to <paramref name="end"/> (world sim units) is stopped
+    /// before reaching <paramref name="target"/> (<see cref="RoundCast"/>): walls, doors, terrain and bodies block; a
+    /// submarine stops it only where a wall of it stands, so through a breach it reaches whoever is inside or beyond. A
+    /// submarine aimed at is hit by its walls, not blocked, and the target's own body is reached. A turret sits outside its
+    /// own submarine's outer hull: its walls are looked for apart (<see cref="OwnHullHit"/>), told by <paramref name="ownHull"/>.
+    /// </summary>
+    private bool PathBlocked(Target target, Vector2 start, Vector2 end, out bool ownHull)
+    {
+        ownHull = false;
+        bool handheld = weapon.Kind == WeaponKind.Handheld;
         Submarine? own = handheld ? weapon.Frame : weapon.Item.Submarine;
         Submarine? targetSub = target.Submarine;
         if (!handheld && own != targetSub && OwnHullHit(own, start, end) is not null)
         {
-            target.OwnHull = true;
+            ownHull = true;
             return true; // the firing submarine's own wall is in the way: the round would strike it
         }
         // Bodies block too (a corpse, a creature that is not the target, a severed limb): the round stops on them.
@@ -59,6 +75,65 @@ internal sealed partial class AimModule
         };
     }
 
+    /// <summary>Points of a body whose line of fire is tested when its aim point is hidden, and when its centre is past a hull (every contact there, each scan).</summary>
+    private const int SurfacePoints = 8, BreachPoints = 4;
+
+    private readonly NumVector2[] surface = new NumVector2[SurfacePoints];
+
+    // The line of fire the weak-point choice tests (set by ChooseWeakPoint for its call): from the muzzle to a point of the
+    // body carried to where it will be when the round arrives. The delegate is made once.
+    private Target? sightTarget;
+    private Vector2 sightStart;
+    private NumVector2 sightLead;
+    private Func<NumVector2, bool>? inSight;
+
+    /// <summary>Whether a round reaches <paramref name="point"/> of the body being chosen on (its position now, sim units).</summary>
+    private bool InSight(NumVector2 point) =>
+        sightTarget is not null && !PathBlocked(sightTarget, sightStart, new Vector2(point.X + sightLead.X, point.Y + sightLead.Y), out _);
+
+    /// <summary>
+    /// With the aim point hidden, whether a round still reaches another part of the body (docs/03-aim-model.md §10): the
+    /// focus chooses its weak point again among the parts in sight, unless it chose a moment ago, and the aim takes that
+    /// point from the next tick; any other target counts while some part of it shows, an edge past a wall included, so a
+    /// body half behind cover can be taken. A barrel poking through a wall reaches nothing.
+    /// </summary>
+    private bool InSightElsewhere(Target target, in AimSolution solution, bool focused, double now)
+    {
+        Vector2 start = new(solution.Muzzle.X, solution.Muzzle.Y);
+        if (target.Character is not { } character || MuzzleBlocked(start))
+        {
+            return false;
+        }
+        if (focused)
+        {
+            if (now - target.WeakPointAt >= LockedBlockInterval)
+            {
+                target.WeakPointAt = double.NegativeInfinity;
+                ChooseWeakPoint(target, solution, now);
+            }
+            if (target.WeakPoint.Current.Part < 0)
+            {
+                return false;
+            }
+            // The aim takes the chosen point at once, where its part is now (not eased toward it from behind the wall):
+            // the very point the choice tested. The step is not motion.
+            Step(target);
+            return true;
+        }
+        NumVector2 path = solution.Impact - solution.Muzzle;
+        int count = WeakPointSelector.Surface(weakPoints.Shapes(character), path, surface);
+        NumVector2 lead = solution.Impact - target.Position;
+        for (int i = 0; i < count; i++)
+        {
+            NumVector2 at = surface[i] + lead;
+            if (!PathBlocked(target, start, new Vector2(at.X, at.Y), out _))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /// <summary>What a round meets: walls and doors, the living and the dead, terrain.</summary>
     private const Category RoundMeets = Physics.CollisionLevel | Physics.CollisionWall | Physics.CollisionCharacter;
 
@@ -70,6 +145,12 @@ internal sealed partial class AimModule
     private Predicate<Fixture> roundMeets = static _ => true;
     private Submarine? roundLauncher, roundInside;
     private Predicate<Fixture>? inWorld, inSubmarine;
+
+    // The same for the casts made every tick (OwnHullHit, LaunchBehindWall, the paths drawn): each filter reads what its
+    // cast leaves out from a field, so it is made once.
+    private Submarine? hullOf, pathOwn, pathMoving;
+    private Character? launchShooter, pathShooter, handShooter;
+    private Predicate<Fixture>? ownHullWalls, launchMeets, pathMeets, handMeets;
 
     /// <summary>
     /// What a round flying straight from <paramref name="a"/> to <paramref name="b"/> (world physics space) meets first,
@@ -131,16 +212,35 @@ internal sealed partial class AimModule
     /// <summary>
     /// Whether a round from the handheld weapon reaches <paramref name="character"/>, who is in another physics space
     /// (outside the shooter's submarine, or inside one from outside): no wall, door or terrain between the muzzle and its
-    /// body's centre, as through a breach or an open hatch. Others' bodies come and go, they are the aim's own check. Asked
-    /// by the target scanner for each such contact in range, a few times a second.
+    /// body, as through a breach or an open hatch: its centre, or else one of four points spread over it where rounds would
+    /// strike (<see cref="WeakPointSelector.Surface"/>), so a large creature showing its flank through the breach is taken. Others' bodies come and go, they are the aim's own
+    /// check. Asked by the target scanner for each such contact in range, a few times a second.
     /// </summary>
     private bool ThroughBreach(Character character)
     {
-        // shortcut: one ray to the body's centre; a large creature showing only a limb through the breach is not taken.
-        return character.AnimController.MainLimb is { Removed: false } main
-            && RoundCast(weapon.PivotDisplay / 100f, main.WorldPosition / 100f, static fixture => OwnerOf(fixture.Body.UserData) is null,
-                weapon.Frame, null, null, allowInside: false, out _, out _) is null;
+        if (character.AnimController.MainLimb is not { Removed: false } main)
+        {
+            return false;
+        }
+        Vector2 from = weapon.PivotDisplay / 100f, centre = main.WorldPosition / 100f;
+        if (WallFree(from, centre))
+        {
+            return true;
+        }
+        int count = WeakPointSelector.Surface(weakPoints.Shapes(character), new NumVector2(centre.X - from.X, centre.Y - from.Y), surface.AsSpan(0, BreachPoints));
+        for (int i = 0; i < count; i++)
+        {
+            if (WallFree(from, new Vector2(surface[i].X, surface[i].Y)))
+            {
+                return true;
+            }
+        }
+        return false;
     }
+
+    /// <summary>True when no wall, door or terrain stands between two points (world sim units) for a round from the handheld weapon.</summary>
+    private bool WallFree(Vector2 from, Vector2 to) =>
+        RoundCast(from, to, static fixture => OwnerOf(fixture.Body.UserData) is null, weapon.Frame, null, null, allowInside: false, out _, out _) is null;
 
     /// <summary>
     /// True when a body met in <paramref name="sub"/>'s own physics space stops a round there, as the game's ray in a
@@ -162,16 +262,17 @@ internal sealed partial class AimModule
     /// does not let a round through it: a round touching its own hull looks for a wall in the submarine's own physics space
     /// there and strikes it when one stands (<c>Projectile.ShouldIgnoreSubmarineCollision</c>). Searched in the same space.
     /// </summary>
-    private static float? OwnHullHit(Submarine? own, Vector2 a, Vector2 b)
+    private float? OwnHullHit(Submarine? own, Vector2 a, Vector2 b)
     {
         if (own is null || Vector2.DistanceSquared(a, b) < 1e-8f)
         {
             return null;
         }
         Vector2 offset = own.SimPosition;
-        Body? wall = Submarine.PickBody(a - offset, b - offset, null, Physics.CollisionWall,
-            customPredicate: fixture => fixture.Body.UserData is Structure { Submarine: var wallOf } && wallOf == own
-                || fixture.Body.UserData is Item { Submarine: var itemOf } && itemOf == own);
+        hullOf = own;
+        ownHullWalls ??= fixture => fixture.Body.UserData is Structure { Submarine: var wallOf } && wallOf == hullOf
+            || fixture.Body.UserData is Item { Submarine: var itemOf } && itemOf == hullOf;
+        Body? wall = Submarine.PickBody(a - offset, b - offset, null, Physics.CollisionWall, customPredicate: ownHullWalls);
         return wall is null ? null : Math.Clamp(Submarine.LastPickedFraction, 0f, 1f);
     }
 
@@ -236,7 +337,7 @@ internal sealed partial class AimModule
     /// so the round meets that obstacle. The game lets a barrel poke through a door, its round does not. Null when the
     /// muzzle is clear. Physics space (the shooter's), as the muzzle given.
     /// </summary>
-    private static Vector2? LaunchBehindWall(Character me, Vector2 muzzle)
+    private Vector2? LaunchBehindWall(Character me, Vector2 muzzle)
     {
         Vector2 source = me.AnimController.AimSourceSimPos;
         if (Vector2.DistanceSquared(source, muzzle) < 1e-4f)
@@ -244,8 +345,11 @@ internal sealed partial class AimModule
             return null;
         }
         // The shooter's own bodies and the pushers of what it holds are the round's ignored bodies.
+        launchShooter = me;
+        launchMeets ??= fixture => !IsCharacter(fixture.Body.UserData, launchShooter!)
+            && !(fixture.Body.UserData is Holdable held && launchShooter!.HeldItems.Contains(held.Item));
         Body? wall = Submarine.PickBody(source, muzzle, null, Physics.CollisionWall | Physics.CollisionItemBlocking | Physics.CollisionLevel,
-            customPredicate: fixture => !IsCharacter(fixture.Body.UserData, me) && !(fixture.Body.UserData is Holdable held && me.HeldItems.Contains(held.Item)));
+            customPredicate: launchMeets);
         // shortcut: the game backs off by the round's own size when it is over 0.1 m; the round still meets the same wall.
         return wall is null ? null : source - Vector2.Normalize(muzzle - source) * 0.1f;
     }

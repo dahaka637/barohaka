@@ -57,7 +57,7 @@ internal sealed class Target
     /// <summary>Index in the character's limbs of the part the aim point lies on, or -1 (the body's centre).</summary>
     public int WeakLimb = -1;
 
-    /// <summary>The aim point's offset from that part's centre, across the shot, display units (rides with the part).</summary>
+    /// <summary>The aim point's offset from that part's centre to where a round aimed there meets it, display units (rides with the part).</summary>
     public Vector2 WeakShift;
 
     /// <summary>The chance a round aimed there strikes the body at all, with the weapon's spread at this distance.</summary>
@@ -74,6 +74,13 @@ internal sealed class Target
     public int WeakOffsetLimb = -1;
     public double WeakOffsetAt;
 
+    /// <summary>
+    /// A hand weapon's aim easing to new points (<see cref="Barohaka.Core.Targeting.AimGlide"/>): it lies short of the point
+    /// by what remains of each move. <see cref="GlideNext"/>: the point's next step is covered by a move, not at once.
+    /// </summary>
+    public readonly Barohaka.Core.Targeting.AimGlide Glide = new();
+    public bool GlideNext;
+
     /// <summary>The character's vitality at the last look, and when it last dropped (the HUD's hit flash).</summary>
     public float LastVitality = float.NaN;
     public double HitAt = double.NegativeInfinity;
@@ -89,16 +96,33 @@ internal sealed class Target
     public TargetMotion CurrentMotion => new(Position, Velocity, Motion.Acceleration);
 
     /// <summary>
+    /// A held weapon: where the game measures the cursor's direction from (its user's aim source, world display units),
+    /// and how far the weapon turns past that direction, radians; null for a turret. Set with each solution.
+    /// </summary>
+    public Microsoft.Xna.Framework.Vector2? CursorOrigin;
+    public float CursorTurn;
+
+    /// <summary>
     /// Where to point, world display units: along the solved launch angle, at the meeting point's distance. With sinking
     /// rounds or the carrier's velocity added, the round does not fly along the line to the meeting point, so marking the
-    /// meeting point itself would make a player who aims at the ring miss.
+    /// meeting point itself would make a player who aims at the ring miss. A held weapon turns toward the cursor's
+    /// direction from its user's aim source, plus its own turn: its mark lies on that direction, so a cursor put on it
+    /// fires along the angle (the round's own line passes the mark by the weapon's offset from the aim source).
     /// </summary>
     public Microsoft.Xna.Framework.Vector2 AimMarkDisplay
     {
         get
         {
-            float distance = System.Numerics.Vector2.Distance(Solution.Muzzle, Solution.Impact);
-            System.Numerics.Vector2 mark = Solution.Muzzle + Barohaka.Core.Mathematics.Angle.Direction(Solution.Angle) * distance;
+            System.Numerics.Vector2 mark;
+            if (CursorOrigin is { } origin)
+            {
+                mark = Barohaka.Core.Aim.HeldAim.Mark(new System.Numerics.Vector2(origin.X / 100f, origin.Y / 100f), Solution.Angle - CursorTurn, Solution.Impact);
+            }
+            else
+            {
+                float distance = System.Numerics.Vector2.Distance(Solution.Muzzle, Solution.Impact);
+                mark = Solution.Muzzle + Barohaka.Core.Mathematics.Angle.Direction(Solution.Angle) * distance;
+            }
             return new Microsoft.Xna.Framework.Vector2(mark.X * 100f, mark.Y * 100f);
         }
     }

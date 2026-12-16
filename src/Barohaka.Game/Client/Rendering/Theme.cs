@@ -13,8 +13,8 @@ internal static class Theme
     /// <summary>Neutral marks and text.</summary>
     public static readonly Color Ink = new(233, 228, 214);
 
-    /// <summary>Hostile contacts.</summary>
-    public static readonly Color Hostile = new(255, 77, 46);
+    /// <summary>Hostile contacts: a plain red, apart from every warm colour of the lock, grenades and hazards.</summary>
+    public static readonly Color Hostile = new(255, 59, 48);
 
     /// <summary>The locked target and everything about the lock.</summary>
     public static readonly Color Lock = new(255, 184, 28);
@@ -25,8 +25,11 @@ internal static class Theme
     /// <summary>Own crew and allies.</summary>
     public static readonly Color Friendly = new(89, 214, 164);
 
-    /// <summary>Neutral contacts (traders, wrecks, outposts).</summary>
-    public static readonly Color Neutral = new(143, 161, 174);
+    /// <summary>Neutral contacts (traders, encounter submarines, wrecks, outposts): a blue, never mistaken for the hostile red.</summary>
+    public static readonly Color Neutral = new(96, 176, 255);
+
+    /// <summary>The terrain's lines on the maps and the trails of rounds fired by neither side.</summary>
+    public static readonly Color Steel = new(143, 161, 174);
 
     /// <summary>The smart vision's aiming laser, an infrared beam as the tube shows it: a blue-green, and gold while the aimlock follows a target.</summary>
     public static readonly Color Laser = new(40, 235, 195), LaserLocked = new(255, 204, 64);

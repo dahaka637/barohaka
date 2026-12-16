@@ -14,6 +14,12 @@ if pgrep -x Barotrauma >/dev/null || pgrep -x DedicatedServer >/dev/null; then
   echo "error: close Barotrauma and any dedicated server first" >&2
   exit 1
 fi
+# The mod list's copy runs instead of the installed one under test (docs/adr/0014): it must be off in the mod list.
+# Any Barohaka package (the local one, a Workshop subscription): the game names each enabled package in a comment.
+if grep -qE '<!--Barohaka-->|LocalMods/BarohakaMod/filelist.xml' "$game/config_player.xml"; then
+  echo "error: Barohaka is enabled in the game's mod list; disable it there first (the installed copy under test stays off otherwise)" >&2
+  exit 1
+fi
 rm -rf "$work"; mkdir -p "$work"
 cp -p "$game/config_player.xml" "$work/config_player.xml.bak"
 cp -p "$game/serversettings.xml" "$work/serversettings.xml.bak"

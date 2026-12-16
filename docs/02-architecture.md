@@ -23,7 +23,9 @@ and reports "did not start" once on the console.
 The same assemblies also reach the game as a mod in its mod list (ADR-0013): the game's own plugin loader reads the
 package's `plugin.xml`, loads the client for its platform (Linux, or Windows with the MonoGame reference renamed) or the
 server, and creates `Plugin`, which starts `Entry` at the same point as the injected loader and stops it when the
-package is disabled. A game carrying the injected loader runs that copy; the mod list's stays off.
+package is disabled. The mod list decides which copy runs (ADR-0014, decision 5): the installed copy stays off while the
+mod list holds Barohaka, and a list copy that starts while the installed one runs stops it and takes over, once its own
+check passed.
 
 ## 2. Principles
 
@@ -44,7 +46,7 @@ package is disabled. A game carrying the injected loader runs that copy; the mod
 | `src/Barohaka.Core` | net8.0 library | Domain: `Mathematics`, `Geometry`, `Ballistics`, `Aim`, `Targeting` (lock rules, weak points, grudges), `Settings`, `Localization`, `Resilience`, `Diagnostics`, `Spawning`, `Loadouts`, `Intel` (wire formats) | BCL only |
 | `src/Barohaka.Game` | code folder | Game adapter: `Shared/` (entry, runtime, log, link check, settings store, texts), `Client/`, `Server/` | Core, game, Harmony |
 | `src/Barohaka.Client`, `src/Barohaka.Server` | build projects | One DLL per side: Core + Game/Shared + Game/<side>, compiled against the **pristine baseline** | — |
-| `tools/Barohaka.Installer` | net10.0 tool | Baseline capture, patching (Mono.Cecil from the game), stage, install, check, restore | game's Mono.Cecil (NuGet's outside a game folder) |
+| `tools/Barohaka.Installer` | net10.0 tool | Baseline capture, patching (Mono.Cecil from the game), stage, install, check, restore, package (the mod-list package, ADR-0013) | game's Mono.Cecil (NuGet's outside a game folder) |
 | `tests/Barohaka.Tests` | net10.0 runner | Core and architecture tests; translations complete | Core |
 | `tests/Barohaka.InstallerTests` | net10.0 runner | Installer flows end to end on a fake game folder | installer |
 | `tests/Barohaka.GameTests` | net10.0 runner | Built mod against the real baseline/stage assemblies, in process | game assemblies |
@@ -61,33 +63,40 @@ Rules (verified):
 1. `GameMain.Load` (loading thread) sets `HasLoaded = true`, then calls `BarohakaLoader.Start("Barohaka.Client.dll")`.
 2. `Entry.Start` binds the log, runs `LinkCheck`; any unresolved member → log each, stay off.
 3. The mod's files kept under its former name (ModData/Baroraka) move to ModData/Barohaka.
-4. `ClientRuntime.Start`: settings load, texts load and select, hooks install (`ClientHooks`, `SettingsTab.Install`,
-   console command), modules constructed. Modules are enabled on the first update tick (main thread) by `ModuleHost.Sync`.
+4. `ClientRuntime.Start`: settings load, texts load and select, hooks install (`ClientHooks`; Special:
+   `SettingsTab.Install`; Public: `ModSettingsPanel.Register`, the page in the game's Mod settings; console command),
+   modules constructed. Modules are enabled on the first update tick (main thread) by `ModuleHost.Sync`.
 
 ### 4.2 Hooks
-| Game method | Kind | Dispatch |
-|---|---|---|
-| `GameScreen.Update(double)` | postfix | settings sync, round change, `IUpdates.Update` |
-| `Character.UpdateLocalCursor(Camera)` | postfix | `ICursorHook.AfterLocalCursor` (local character only) |
-| `Character.DrawHUD(SpriteBatch, Camera, bool)` | prefix | `IDrawsHud.DrawHud` (controlled character, HUD not hidden), under the game's hotbar and item HUDs |
-| `Character.DrawHUD(SpriteBatch, Camera, bool)` | postfix | `IDrawsHudOverlay.DrawHudOverlay`: screen-edge threat cues and the spawn placement hint, over the game's HUD |
-| `Sonar.DrawSonar(SpriteBatch, Rectangle)` | postfix | `IDrawsSonar.DrawSonar` (inside the sonar's batch) |
-| `GameScreen.AddToGUIUpdateList()` | postfix | `IGuiLayer.AddToGuiUpdateList` (modules with game widgets) |
-| `DebugConsole.Toggle()` | prefix | `IConsoleToggle` may take F3 (spawn menu) |
-| `SettingsMenu..ctor / HasUnsavedChanges / ApplyInstalledModChanges / Close` | postfix | Barohaka settings tab |
-| `DebugConsole.IsCommandPermitted` | postfix | lets the local `barohaka` command run without admin |
-| `Camera.ClientWrite` | postfix | free camera position in the game's `SpectatingPos` segment (ADR-0010) |
-| `Camera.MoveCamera` | prefix | zoom limit (turret zoom, free camera) |
-| `Steering.DrawHUD`, `Steering.UpdateHUDComponentSpecific` | prefix + postfix | the widened sonar's scale for the navigation terminal |
-| `Level.DrawBack`, `LightManager.GetVisibleHulls / RenderLightMap / UpdateObstructVision`, `RenderLightMap` local `DrawCharacters` | prefix / postfix | sight modes: full light, smart vision's light, outlines |
-| `GameScreen.DrawMap` | transpiler | smart vision's tube on the finished frame, before the game's screen effects |
-| `Explosion.Explode`, `Projectile.DoLaunch`, `Projectile.LaunchProjSpecific` | postfix | round trails and bursts; neutrals firing at the crew |
-| `Character.AddAttacker` | postfix | blows between the player and allies (hostility) |
-| `StatusEffect.Apply` (protected), `Character.ApplyAttack`, `Explosion.DamageCharacters` | prefix + finalizer | what the game is doing when it deals damage (`Intel/Blows`): an act with what the attacker holds is a blow; care, work tools, affliction ticks, fires and machines are not |
-| `DebugConsole.NewMessage` | postfix | the server's `[F3]`/`[F3L]`/`[F3I]` lines, handed to the main thread through queues |
-| `SubmarineEncounterMission.SonarLabels` | postfix | the encounter submarine where it is instead of guesses |
+| Game method | Kind | Dispatch | Edition |
+|---|---|---|---|
+| `GameScreen.Update(double)` | postfix | settings sync, round change, `IUpdates.Update`, then the zoom limit (`ZoomLimit.Apply`) | both |
+| `Character.UpdateLocalCursor(Camera)` | postfix | `ICursorHook.AfterLocalCursor` (local character only) | both |
+| `Character.DrawHUD(SpriteBatch, Camera, bool)` | prefix | `IDrawsHud.DrawHud` (controlled character, HUD not hidden), under the game's hotbar and item HUDs | both |
+| `Character.DrawHUD(SpriteBatch, Camera, bool)` | postfix | `IDrawsHudOverlay.DrawHudOverlay`: threat arrows, grenade warnings and (Special) the spawn placement hint, over the game's HUD | both |
+| `Sonar.DrawSonar(SpriteBatch, Rectangle)` | prefix + postfix | `IDrawsSonar.BeforeDrawSonar` (the overlay may widen the display for that pass), then `IDrawsSonar.DrawSonar` (inside the sonar's batch) | both |
+| `GameScreen.AddToGUIUpdateList()` | postfix | `IGuiLayer.AddToGuiUpdateList` (modules with game widgets) | both |
+| `DebugConsole.Toggle()` | prefix | `IConsoleToggle` may take F3 (the spawn menu, the only taker, is Special) | both |
+| `GUI.TogglePauseMenu()` | prefix | with one of the mod's windows open, Escape is the window's (it closes its pop-up, then itself): the pause menu stays shut | both |
+| `SettingsMenu..ctor / HasUnsavedChanges / ApplyInstalledModChanges / Close` | postfix | Barohaka settings tab | Special |
+| `DebugConsole.IsCommandPermitted` | postfix | lets the local `barohaka` command run without admin | both |
+| `Camera.ClientWrite` | postfix | free camera position in the game's `SpectatingPos` segment (ADR-0010) | Special |
+| `Camera.MoveCamera` | prefix + postfix | the camera's cursor offset for the move (`ZoomLimit`): raised at a turret (turret zoom), multiplied while a hand weapon is aimed (hand weapon zoom); the postfix puts the game's own back, since the game eases it from its last value | both |
+| `Steering.DrawHUD`, `Steering.UpdateHUDComponentSpecific` | prefix + postfix | the widened sonar's scale for the navigation terminal | both |
+| `Level.DrawBack`, `LightManager.GetVisibleHulls / RenderLightMap / UpdateObstructVision`, `RenderLightMap` local `DrawCharacters` | prefix / postfix | sight modes: full light, smart vision's light, outlines | both |
+| `GameScreen.DrawMap` | transpiler | smart vision's tube on the finished frame, before the game's screen effects | both |
+| `Explosion.Explode`, `Projectile.DoLaunch`, `Projectile.LaunchProjSpecific` | postfix | round trails and bursts; neutrals firing at the crew | both |
+| `Character.AddAttacker` | postfix | blows between the player and allies (hostility) | both |
+| `StatusEffect.Apply` (protected), `Character.ApplyAttack`, `Explosion.DamageCharacters` | prefix + finalizer | what the game is doing when it deals damage (`Intel/Blows`): an act with what the attacker holds is a blow; care, work tools, affliction ticks, fires and machines are not | both |
+| `DebugConsole.NewMessage` | postfix | the server's `[F3]`/`[F3L]`/`[F3I]` lines, handed to the main thread through queues | Special |
+| `SubmarineEncounterMission.SonarLabels` | postfix | the encounter submarine where it is instead of guesses | both |
 
-Server: `Client.SpectatePos` setter, `GameServer.Update`, `GameServer.ClientWriteIngame`,
+Server, public package: `EnhancedVisionAuthority` patches nothing. It registers with the game's plugin services once per
+load: a network handler for the sight message (`PluginNet.Header.Sight`) and the hooks `PluginOnPostUpdateDelegate`
+(the buff given or taken each tick) and `PluginRoundEndedDelegate` (ADR-0016). It is compiled into both editions, but an
+installed copy has no plugin services, so it runs only as the package's server part.
+
+Server, Special: `Client.SpectatePos` setter, `GameServer.Update`, `GameServer.ClientWriteIngame`,
 `Character.GetDistanceSqrToClosestPlayer` (`Camera/CameraRelevance`); `TraitorManager.CreateTraitorEvent`
 (`Intel/`); console commands `f3spawn`, `f3loadout`, `f3intel`.
 
@@ -100,19 +109,26 @@ A module (`Runtime/Module`) declares a name, `IsWanted(settings)`, `OnEnable`/`O
 catches exceptions and feeds the module's `CircuitBreaker` (3 failures in 10 s → paused 5 s; third pause → off for the
 session with the reason). Dispatch uses static lambdas with value-tuple state: no closure allocation per frame.
 
-| Module | Capabilities | Wanted when |
-|---|---|---|
-| `vision` | update, HUD | Vision (does work only in a sight mode other than normal) |
-| `aim` | update, cursor, HUD | Vision and (Predict or Lock) |
-| `tracers` | update, HUD | Vision, Hud.Tracers and smart vision |
-| `grenades` | update, HUD, overlay | Vision, Hud.Grenades and smart vision |
-| `map` | update, HUD, GUI | Vision |
-| `sonar` | sonar, update | Vision and Sonar.Enhanced |
-| `camera` | update, cursor, HUD, GUI | Vision |
-| `spawn` | update, cursor, overlay, GUI, console key | Spawn |
-| `threats` | update, overlay | Vision and Hud.ThreatArrows |
-| `intel` | update, HUD | Vision (does work only with smart vision) |
-| `diagnostics` | HUD | Hud.Diagnostics |
+The vision's modules (every one but `spawn`, `visor`, `enhancedvision` and `diagnostics`) are registered gated: the host
+enables them only while the vision is allowed, in Public while the controlled character wears the visor (ADR-0014).
+Public holds `Vision` on (ADR-0015).
+
+| Module | Capabilities | Wanted when | Edition |
+|---|---|---|---|
+| `vision` | update, HUD | Vision (does work only in a sight mode other than normal) | both |
+| `aim` | update, cursor, HUD | Vision (the aimlock itself only with smart vision) | both |
+| `tracers` | update, HUD | Vision, Hud.Tracers and smart vision | both |
+| `grenades` | update, HUD, overlay | Vision, Hud.Grenades and smart vision | both |
+| `map` | update, HUD, GUI | Vision | both |
+| `sonar` | sonar, update | Vision and Sonar.Enhanced | both |
+| `camera` | update, cursor, HUD, GUI | Vision and FreeCamera | Special |
+| `quick` | GUI | Vision and not FreeCamera (F4 is then the free camera's) | both |
+| `spawn` | update, cursor, overlay, GUI, console key | Spawn | Special |
+| `visor` | GUI | the visor is required (Public, the item loaded) | Public |
+| `enhancedvision` | update | always (not gated: taking the visor off must take the buff away) | Public |
+| `threats` | update, overlay | Vision and Hud.ThreatArrows | both |
+| `intel` | update, HUD | Vision (does work only with smart vision) | both |
+| `diagnostics` | HUD | Hud.Diagnostics | Special |
 
 Shared client state lives in `ClientContext`: settings, profiler, text cache, `Hostility` (one verdict for every module),
 the `TacticalScene` (one picture, collected around one focus), the fire-control picture, the visor's `Briefing` and the
@@ -148,17 +164,25 @@ a command one tick late. Details and formulas: [03-aim-model.md](03-aim-model.md
 
 ## 7. Multiplayer model
 
-- The client sends only its aim angle (`intAim`, 20 Hz). The lock's command travels that path, so a vanilla server turns
-  the turret exactly as the client predicts, one round trip later; predictions add the measured round trip (ADR-0003).
-- Spawning (F3) in multiplayer uses Barohaka's own console commands, `f3spawn` (catalogue) and `f3loadout` (a whole
-  loadout in one Base64 argument, as the server takes at most 50 commands in 5 s): the game's dispatch applies its
-  permission checks (owner, or `givecommandperm`), and the server answers in the requester's console (ADR-0011). They
-  need Barohaka on the server.
-- The server side is optional. With it, the free camera's surroundings are simulated and streamed to the owner and to
-  clients with console permission, through the game's own spectating segment (ADR-0010); a vanilla server ignores that
-  segment for living players, so nothing new is ever sent to a vanilla peer.
-- With it, the server also tells its owner (and players granted `f3intel`) the round's traitors (ADR-0012), as console
-  lines tied to the level they belong to. Nothing else comes from the server: hostility is judged on the client.
+- Both editions: the lock's command travels the game's own aim input (`intAim`, 20 Hz), so the server turns the weapon
+  exactly as the client predicts, one round trip later; predictions add the measured round trip (ADR-0003). Hostility
+  is judged on the client.
+- **Public.** The visor is an item, so the package is synced and the server must run Barohaka (ADR-0014); on a server
+  without it the game turns the mod off for that session. Besides its aim input, the client sends one message of its
+  own through the game's plugin networking: its special vision, on or off (`SightMessage`, from `EnhancedVisionModule`,
+  on every change and again for each new character). The server's part (`EnhancedVisionAuthority`) checks the visor
+  itself and gives or takes the enhanced vision buff (ADR-0016). Nothing else travels.
+- **Special.** Nothing is synced and it joins any server; against a vanilla one it sends only its aim input. The server
+  side is optional:
+  - Spawning (F3) in multiplayer uses Barohaka's own console commands, `f3spawn` (catalogue) and `f3loadout` (a whole
+    loadout in one Base64 argument, as the server takes at most 50 commands in 5 s): the game's dispatch applies its
+    permission checks (owner, or `givecommandperm`), and the server answers in the requester's console (ADR-0011). They
+    need Barohaka on the server.
+  - With it, the free camera's surroundings are simulated and streamed to the owner and to clients with console
+    permission, through the game's own spectating segment (ADR-0010); a vanilla server ignores that segment for living
+    players, so nothing new is ever sent to a vanilla peer.
+  - With it, the server also tells its owner (and players granted `f3intel`) the round's traitors (ADR-0012), as console
+    lines tied to the level they belong to.
 
 ## 8. Resilience and errors
 

@@ -7,7 +7,7 @@ namespace Barohaka.Installer;
 
 /// <summary>
 /// Barohaka as a mod for the game's mod list (docs/adr/0013-mod-list-package.md): a content package whose plugin the
-/// game's own loader starts, with no change to the game's files. The client is built against the Linux game; the Windows
+/// game's own loader starts, with no change to the game's files, and which carries the Barohaka headset (docs/adr/0014). The client is built against the Linux game; the Windows
 /// game ships the same MonoGame under another assembly name, so the Windows copy of the client is the same assembly with
 /// that one reference renamed, and the plugin file tells the game which copy is whose.
 /// </summary>
@@ -24,22 +24,28 @@ public static class ModPackage
 
     /// <summary>
     /// Writes the package into <paramref name="folder"/> (replaced) from the assemblies in <paramref name="build"/>
-    /// (Client/, Server/), with <paramref name="license"/>; keeps <paramref name="workshopId"/> so the publisher updates
-    /// the existing Workshop item. <paramref name="gameFolders"/> hold the game's assemblies the client references.
+    /// (Client/, Server/), with <paramref name="license"/> and the headset's content in <paramref name="visor"/> (its item
+    /// file, its enhanced vision buff with its icon, and their texts/, docs/adr/0014, 0016); keeps <paramref name="workshopId"/> so the publisher updates the existing
+    /// Workshop item. <paramref name="gameFolders"/> hold the game's assemblies the client references.
     /// </summary>
-    public static void Write(string build, string folder, string version, string gameVersion, string license, string? workshopId,
+    public static void Write(string build, string folder, string version, string gameVersion, string license, string visor, string? workshopId,
         IReadOnlyList<string> gameFolders)
     {
         if (Directory.Exists(folder))
         {
             Directory.Delete(folder, recursive: true);
         }
+        // The public edition: a client for each platform, and the server part that is the authority for the visor's enhanced vision
+        // (docs/adr/0016), one assembly for every platform (the server has no MonoGame).
         string client = Path.Combine(build, "Client", "Barohaka.Client.dll");
-        string server = Path.Combine(build, "Server", "Barohaka.Server.dll");
         Copy(client, Path.Combine(folder, "bin", "Client", "Linux", "Barohaka.Client.dll"));
         Retarget(client, Path.Combine(folder, "bin", "Client", "Windows", "Barohaka.Client.dll"), LinuxMonoGame, WindowsMonoGame, gameFolders);
-        Copy(server, Path.Combine(folder, "bin", "Server", "Barohaka.Server.dll"));
+        Copy(Path.Combine(build, "Server", "Barohaka.Server.dll"), Path.Combine(folder, "bin", "Server", "Barohaka.Server.dll"));
         File.Copy(license, Path.Combine(folder, "LICENSE"));
+        foreach (string file in Directory.EnumerateFiles(visor, "*", SearchOption.AllDirectories))
+        {
+            Copy(file, Path.Combine(folder, "visor", Path.GetRelativePath(visor, file)));
+        }
 
         var package = new XElement("contentpackage",
             new XAttribute("name", Name),
@@ -47,13 +53,17 @@ public static class ModPackage
             new XAttribute("modversion", version),
             new XAttribute("corepackage", "false"),
             new XAttribute("gameversion", gameVersion),
+            new XElement("Item", new XAttribute("file", "%ModDir%/visor/barohaka.xml")),
+            new XElement("Afflictions", new XAttribute("file", "%ModDir%/visor/afflictions.xml")),
+            new XElement("DisembarkPerk", new XAttribute("file", "%ModDir%/visor/perks.xml")),
+            Directory.EnumerateFiles(Path.Combine(visor, "texts"), "*.xml").Order(StringComparer.Ordinal)
+                .Select(text => new XElement("Text", new XAttribute("file", "%ModDir%/visor/texts/" + Path.GetFileName(text)))),
             new XElement("PluginInfo", new XAttribute("file", "%ModDir%/plugin.xml")));
         Save(package, Path.Combine(folder, "filelist.xml"));
 
-        // Not synced: players without Barohaka join a server that runs it, and the other way round. A plugin without a
-        // Platforms attribute loads everywhere (the server has no MonoGame).
+        // A client and a server part: the game syncs the plugin in multiplayer, as it does the package for the headset item,
+        // so a server with the mod runs its part and every player the same build. No Platforms: loads everywhere.
         var plugin = new XElement("PluginInfos",
-            new XAttribute("notSyncedInMultiplayer", "true"),
             MainAssembly("bin/Client/Linux/Barohaka.Client.dll", "Linux", "Client"),
             MainAssembly("bin/Client/Windows/Barohaka.Client.dll", "Windows", "Client"),
             MainAssembly("bin/Server/Barohaka.Server.dll", null, "Server"));
@@ -101,6 +111,27 @@ public static class ModPackage
         reference.PublicKeyToken = [];
         Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
         definition.Write(destination);
+    }
+
+    /// <summary>True when <paramref name="assembly"/> is of <paramref name="edition"/> (names compared as MSBuild does, ignoring case).</summary>
+    public static bool IsEdition(string assembly, string edition) => string.Equals(EditionOf(assembly), edition, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The edition a build marked <paramref name="assembly"/> with (docs/adr/0015), or null (none, or not an assembly).</summary>
+    public static string? EditionOf(string assembly)
+    {
+        try
+        {
+            using AssemblyDefinition definition = AssemblyDefinition.ReadAssembly(assembly);
+            return definition.CustomAttributes
+                .Where(a => a.AttributeType.FullName == "System.Reflection.AssemblyMetadataAttribute" && a.ConstructorArguments.Count == 2
+                    && a.ConstructorArguments[0].Value as string == "Edition")
+                .Select(a => a.ConstructorArguments[1].Value as string)
+                .FirstOrDefault();
+        }
+        catch (BadImageFormatException)
+        {
+            return null;
+        }
     }
 
     /// <summary>The assembly references of <paramref name="assembly"/>, by name.</summary>

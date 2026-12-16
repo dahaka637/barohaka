@@ -31,7 +31,7 @@ internal sealed class AimHud
     private double acquiredAt = double.NegativeInfinity;
     private int textVersion = -1;
     private string lockWord = "", holdWord = "", nothingWord = "", lostWord = "", metres = "{0} m", seconds = "{0} s";
-    private string onWord = "", offWord = "", disabledWord = "", releasedWord = "", dangerWord = "", timesFormat = "×{0}";
+    private string onWord = "", offWord = "", visionWord = "", releasedWord = "", dangerWord = "", timesFormat = "×{0}";
     private string outrunWord = "", unpredictableWord = "";
     private string ownHullWord = "", blockedWord = "", rangeWord = "", arcWord = "", closeWord = "", reloadWord = "", ammoWord = "", powerWord = "";
 
@@ -68,9 +68,10 @@ internal sealed class AimHud
         var min = new Vector2(center.X - half, y);
         var max = new Vector2(center.X + half, y + height);
 
-        bool on = settings.Aim.Lock && aim.Assist.Active;
-        string word = !settings.Aim.Lock ? disabledWord : on ? onWord : offWord;
-        Color color = on ? Theme.Lock : Theme.Ink * (settings.Aim.Lock ? 0.8f : 0.5f);
+        bool smartVision = settings.Camera.Sight == SightMode.NightVision;
+        bool on = smartVision && aim.Assist.Active;
+        string word = !smartVision ? visionWord : on ? onWord : offWord;
+        Color color = on ? Theme.Lock : Theme.Ink * 0.8f;
         Draw.Fill(sb, min, max, on ? Theme.Lock * 0.22f : Theme.Shadow * 0.62f);
         if (on)
         {
@@ -83,8 +84,11 @@ internal sealed class AimHud
         Vector2 wordSize = context.TextCache.Measure(word);
         Draw.Text(sb, GUIStyle.SmallFont, word, position, color, new Vector2(0f, 0.5f), wordSize);
         position.X += wordSize.X + 10f * s;
-        if (!settings.Aim.Lock)
+        if (!smartVision)
         {
+            // The key that turns smart vision on, where the lock's own key would be.
+            string sight = settings.Camera.SightBinding;
+            Draw.Text(sb, GUIStyle.SmallFont, sight, position, Theme.Ink * 0.55f, new Vector2(0f, 0.5f), context.TextCache.Measure(sight));
             return;
         }
         if (!on)
@@ -185,19 +189,7 @@ internal sealed class AimHud
         Color color = target.Blocked ? Theme.Hostile : barrelOn ? Theme.Friendly : cursorOn ? Theme.Lock : Theme.Ink;
 
         float radius = 13f * s;
-        if (weapon.Kind == WeaponKind.Handheld && !context.FireControl.Active)
-        {
-            // A firearm's sight: a small ring with four ticks closing on it and a centre dot, tight like the weapon.
-            radius = 9f * s;
-            for (int i = 0; i < 4; i++)
-            {
-                var axis = new Vector2(MathF.Cos(i * MathHelper.PiOver2 + MathHelper.PiOver4), MathF.Sin(i * MathHelper.PiOver2 + MathHelper.PiOver4));
-                Draw.Line(sb, marker + axis * (radius + 6f * s), marker + axis * (radius - 1f * s), color, width * 1.3f);
-            }
-            Draw.Ring(sb, marker, 4f * s, color, width, 14);
-            Draw.Dot(sb, marker, 2f * s, color);
-        }
-        else if (weapon.Kind == WeaponKind.Handheld)
+        if (weapon.Kind == WeaponKind.Handheld)
         {
             // A handheld optic: a square sight with a centre cross and a range scale of ticks under it.
             float half = 11f * s;
@@ -289,8 +281,8 @@ internal sealed class AimHud
 
     /// <summary>
     /// Where the guide marker for <paramref name="target"/> sits on screen: on its lead when that is inside the screen
-    /// (80 px in), else on the launch ray from the pivot, 82 % of the way across the screen (any point on the ray asks the
-    /// barrel for the same angle). Null when the ray misses the screen. Shared with the aimlock, which takes a target whose
+    /// (80 px in), else on the ray from the pivot (a held weapon's aim source) through the lead, 82 % of the way across the
+    /// screen (any point on the ray asks the barrel for the same angle). Null when the ray misses the screen. Shared with the aimlock, which takes a target whose
     /// marker the cursor is on.
     /// </summary>
     internal static Vector2? GuideMarker(Camera cam, WeaponSnapshot weapon, Target target, Rectangle screen, float s, out bool projected)
@@ -303,7 +295,8 @@ internal sealed class AimHud
         {
             return lead;
         }
-        Vector2 a = cam.WorldToScreen(weapon.PivotDisplay), b = lead;
+        // From where the cursor's direction is measured: the pivot, or a held weapon's aim source (its mark lies on that ray).
+        Vector2 a = cam.WorldToScreen(target.CursorOrigin ?? weapon.PivotDisplay), b = lead;
         var view = new Tactical.Viewport(Vector2.Zero, 1f, safe.Center.ToVector2(), new Vector2(safe.Width, safe.Height) / 2f, Tactical.ViewportShape.Rectangle);
         return view.ClipSegment(ref a, ref b) ? Vector2.Lerp(a, b, 0.82f) : null;
     }
@@ -720,7 +713,7 @@ internal sealed class AimHud
         releasedWord = Texts.Get("aim.lock.released");
         onWord = Texts.Get("aim.lockstate.on");
         offWord = Texts.Get("aim.lockstate.off");
-        disabledWord = Texts.Get("aim.lockstate.disabled");
+        visionWord = Texts.Get("aim.lockstate.vision");
         metres = Texts.Get("unit.meters");
         seconds = Texts.Get("unit.seconds");
         blockedWord = Texts.Get("aim.status.blocked");

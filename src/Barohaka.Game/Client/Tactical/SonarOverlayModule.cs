@@ -55,6 +55,14 @@ internal sealed class SonarOverlayModule(ClientContext context) : Module, IDraws
         widening = targetWidening = 1f;
     }
 
+    /// <summary>The last round's sonar is let go (kept, it would hold its submarine alive through the next round).</summary>
+    protected internal override void OnRoundChanged()
+    {
+        RestorePending();
+        shownSonar = null;
+        widening = targetWidening = 1f;
+    }
+
     public void Update(float deltaTime)
     {
         RestorePending();

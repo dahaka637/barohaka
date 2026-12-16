@@ -26,7 +26,7 @@ internal sealed partial class AimModule
                 .Append(" ready=").Append(weapon.Readiness).Append(" suspended=").Append(suspended)
                 .Append(" menu=").Append(GUI.InputBlockingMenuOpen).Append(" focus=").Append(GameMain.WindowActive)
                 .Append(" typing=").Append(InputGuard.Typing)
-                .Append(" lockSetting=").Append(context.Settings.Current.Aim.Lock)
+                .Append(" alwaysOn=").Append(context.Settings.Current.Aim.LockAlwaysOn)
                 .Append(" targets=").Append(scanner.Targets.Count).Append(" candidates=").Append(candidateCount);
             log.Flush();
             for (int i = 0; i < Math.Min(candidateCount, 12); i++)

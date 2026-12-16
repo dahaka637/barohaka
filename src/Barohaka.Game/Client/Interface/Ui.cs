@@ -3,7 +3,7 @@ using Barotrauma;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
-namespace Barohaka.Spawn;
+namespace Barohaka.Interface;
 
 /// <summary>A rectangle on screen, pixels.</summary>
 internal readonly record struct Box(float X, float Y, float W, float H)
@@ -297,6 +297,51 @@ internal sealed class Ui(TextCache text)
         float scale = MathF.Min(box.W / sprite.size.X, box.H / sprite.size.Y);
         Color color = prefab.InventoryIcon is not null ? prefab.InventoryIconColor : prefab.SpriteColor;
         sprite.Draw(sb, box.Center, color * alpha, sprite.size / 2f, 0f, scale);
+    }
+
+    /// <summary>A hint by the mouse: <paramref name="value"/> wrapped on a dark plate, kept on the screen.</summary>
+    public void Tooltip(SpriteBatch sb, string value)
+    {
+        string[] lines = Wrap(value, 360f * S);
+        float lineHeight = text.Measure("Ag").Y, widest = 0f;
+        foreach (string line in lines)
+        {
+            widest = MathF.Max(widest, text.Measure(line).X);
+        }
+        Vector2 pad = new(10f * S, 7f * S), size = new Vector2(widest, lines.Length * lineHeight) + pad * 2f;
+        float x = MathF.Min(Mouse.X + 16f * S, GameMain.GraphicsWidth - size.X - 4f * S);
+        float y = Mouse.Y + 22f * S;
+        if (y + size.Y > GameMain.GraphicsHeight - 4f * S)
+        {
+            y = Mouse.Y - 10f * S - size.Y;
+        }
+        var box = new Box(x, y, size.X, size.Y);
+        Draw.Fill(sb, box.Min, box.Max, Theme.Shadow * 0.94f);
+        Draw.Brackets(sb, box.Min, box.Max, 5f * S, Theme.Ink * 0.55f, Line);
+        for (int i = 0; i < lines.Length; i++)
+        {
+            string line = lines[i];
+            Draw.Text(sb, GUIStyle.SmallFont, line, new Vector2(box.X + pad.X, box.Y + pad.Y + i * lineHeight), Theme.Ink * 0.9f, Vector2.Zero, text.Measure(line));
+        }
+    }
+
+    /// <summary>Paints a window at full opacity whatever the HUD's own opacity is; a failure is logged under <paramref name="area"/>.</summary>
+    public static void Opaque(SpriteBatch sb, Action<SpriteBatch> paint, string area)
+    {
+        float opacity = Draw.Opacity;
+        Draw.Opacity = 1f;
+        try
+        {
+            paint(sb);
+        }
+        catch (Exception e)
+        {
+            Diagnostics.Log.Error(area, e);
+        }
+        finally
+        {
+            Draw.Opacity = opacity;
+        }
     }
 
     /// <summary>A thin scroll bar along <paramref name="track"/> for rows <paramref name="first"/>.. of <paramref name="total"/>.</summary>

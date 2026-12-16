@@ -48,9 +48,8 @@ public sealed class BarohakaSettings
             : Spawn.Favorites.Where(f => !string.IsNullOrWhiteSpace(f)).Distinct(StringComparer.Ordinal).ToList();
         Spawn.Quantity = (int)Clamp(Spawn.Quantity, 1, SpawnSettings.MaxQuantity, 1, "Spawn.Quantity", changed);
 
-        General.Language = string.IsNullOrWhiteSpace(General.Language) ? Changed("auto", "General.Language", changed) : General.Language.Trim();
-        Aim.LockBinding = string.IsNullOrWhiteSpace(Aim.LockBinding) ? Changed("Mouse4", "Aim.LockBinding", changed) : Aim.LockBinding.Trim();
-        Aim.WeaponZoom = Clamp(Aim.WeaponZoom, 1f, 8f, 1f, "Aim.WeaponZoom", changed);
+        Aim.WeaponZoom = Step(Aim.WeaponZoom, AimSettings.WeaponZoomSteps, 1f, "Aim.WeaponZoom", changed);
+        Aim.HandZoom = Step(Aim.HandZoom, AimSettings.HandZoomSteps, AimSettings.DefaultHandZoom, "Aim.HandZoom", changed);
         Aim.Targets = Enum.IsDefined(Aim.Targets) ? Aim.Targets : Changed(TargetFilter.Hostile, "Aim.Targets", changed);
         Camera.Sight = Enum.IsDefined(Camera.Sight) ? Camera.Sight : Changed(SightMode.Normal, "Camera.Sight", changed);
         Hud.Scale = Clamp(Hud.Scale, 0.6f, 2f, 1f, "Hud.Scale", changed);
@@ -58,11 +57,12 @@ public sealed class BarohakaSettings
         Sonar.RangeMeters = Clamp(Sonar.RangeMeters, 100f, 2000f, 1000f, "Sonar.RangeMeters", changed);
         Map.RangeIndex = (int)Clamp(Map.RangeIndex, 0, MapSettings.RangesMeters.Length - 1, 1, "Map.RangeIndex", changed);
         Map.Corner = Enum.IsDefined(Map.Corner) ? Map.Corner : Changed(ScreenCorner.TopRight, "Map.Corner", changed);
-        Map.ToggleBinding = string.IsNullOrWhiteSpace(Map.ToggleBinding) ? Changed("M", "Map.ToggleBinding", changed) : Map.ToggleBinding.Trim();
-        Map.RangeBinding = string.IsNullOrWhiteSpace(Map.RangeBinding) ? Changed("N", "Map.RangeBinding", changed) : Map.RangeBinding.Trim();
         Camera.Speed = Clamp(Camera.Speed, 0.25f, 4f, 1f, "Camera.Speed", changed);
-        Camera.ToggleBinding = string.IsNullOrWhiteSpace(Camera.ToggleBinding) ? Changed("F4", "Camera.ToggleBinding", changed) : Camera.ToggleBinding.Trim();
-        Camera.SightBinding = string.IsNullOrWhiteSpace(Camera.SightBinding) ? Changed("F", "Camera.SightBinding", changed) : Camera.SightBinding.Trim();
+        foreach (KeyBinding binding in KeyBindings.All)
+        {
+            // Written back in the chord's own order ("ctrl + l" reads as "Ctrl+l"); unreadable or missing: the default.
+            binding.Set(this, KeyChord.TryParse(binding.Get(this), out KeyChord chord) ? chord.ToString() : Changed(binding.Default, $"Keys.{binding.Id}", changed));
+        }
         Schema = CurrentSchema;
         return changed;
     }
@@ -71,6 +71,21 @@ public sealed class BarohakaSettings
     {
         changed.Add(field);
         return value;
+    }
+
+    /// <summary>The step of <paramref name="steps"/> nearest <paramref name="value"/> (a step that is gone reads as its neighbour).</summary>
+    private static float Step(float value, float[] steps, float fallback, string field, List<string> changed)
+    {
+        if (!float.IsFinite(value))
+        {
+            return Changed(fallback, field, changed);
+        }
+        float nearest = steps.MinBy(step => MathF.Abs(step - value));
+        if (nearest != value)
+        {
+            changed.Add(field);
+        }
+        return nearest;
     }
 
     private static float Clamp(float value, float min, float max, float fallback, string field, List<string> changed)
@@ -91,33 +106,33 @@ public sealed class BarohakaSettings
 /// <summary>Module switches and language.</summary>
 public sealed class GeneralSettings
 {
-    /// <summary>Vision module (F4): aim, sonar, maps, camera. On by default.</summary>
+    /// <summary>Vision module: aim, sonar, maps, smart vision; its key (F4) opens the quick options. On by default.</summary>
     public bool Vision { get; set; } = true;
 
-    /// <summary>Spawn menu module (F3). Off by default.</summary>
-    public bool Spawn { get; set; }
+    /// <summary>
+    /// The vision's key detaches the view (the free camera) instead of opening the quick options. Off by default: a
+    /// player who never wants the free camera available leaves it off.
+    /// </summary>
+    public bool FreeCamera { get; set; }
 
-    /// <summary>"auto" follows the game's language; otherwise a code such as "pt-BR" or "en".</summary>
-    public string Language { get; set; } = "auto";
+    /// <summary>Spawn menu module (its key, F3 by default). Off by default.</summary>
+    public bool Spawn { get; set; }
 }
 
-/// <summary>Prediction and lock.</summary>
+/// <summary>Prediction and the aimlock (it works only with smart vision on; the network delay and weak points always count).</summary>
 public sealed class AimSettings
 {
     /// <summary>Shows lead markers and the trajectory while operating a weapon.</summary>
     public bool Predict { get; set; } = true;
 
-    /// <summary>Allows the lock (the barrel steered onto the lead point).</summary>
-    public bool Lock { get; set; } = true;
+    /// <summary>
+    /// The lock is on by itself whenever it can work (smart vision on, a weapon it guides in hand); its key then does
+    /// nothing. Off by default: the key switches it on and off.
+    /// </summary>
+    public bool LockAlwaysOn { get; set; }
 
     /// <summary>Key or mouse button that toggles the lock (the game's <c>KeyOrMouse</c> text).</summary>
     public string LockBinding { get; set; } = "Mouse4";
-
-    /// <summary>Adds the measured network delay to every prediction.</summary>
-    public bool LatencyCompensation { get; set; } = true;
-
-    /// <summary>The lock aims at the creature's part that takes the most damage from the loaded round.</summary>
-    public bool WeakPoints { get; set; } = true;
 
     /// <summary>Draws the barrel's current trajectory.</summary>
     public bool ShowTrajectory { get; set; } = true;
@@ -129,10 +144,22 @@ public sealed class AimSettings
     public bool HandLine { get; set; }
 
     /// <summary>Zoom-out factors offered while operating a turret (1 = the game's own limit).</summary>
-    public static readonly float[] WeaponZoomSteps = [1f, 1.5f, 2f, 4f, 8f];
+    public static readonly float[] WeaponZoomSteps = [1f, 1.25f, 1.5f, 2f, 4f];
 
-    /// <summary>How much farther the camera may zoom out while operating a turret.</summary>
+    /// <summary>How much farther the camera may zoom out while operating a turret, over the game's own (upgrades included).</summary>
     public float WeaponZoom { get; set; } = 1f;
+
+    /// <summary>Factors offered for <see cref="HandZoom"/> (1 = the game's own).</summary>
+    public static readonly float[] HandZoomSteps = [1f, 1.25f, 1.5f, 2f, 2.5f];
+
+    /// <summary>The <see cref="HandZoom"/> a new profile starts with.</summary>
+    public const float DefaultHandZoom = 1.5f;
+
+    /// <summary>
+    /// How much farther the view reaches while aiming a hand weapon: the game's aim offset for it (the weapon's own,
+    /// scopes included, and whatever else raised it) times this.
+    /// </summary>
+    public float HandZoom { get; set; } = DefaultHandZoom;
 
     /// <summary>Who the aim marks, guides and follows.</summary>
     public TargetFilter Targets { get; set; } = TargetFilter.Hostile;
@@ -168,6 +195,12 @@ public sealed class HudSettings
 
     /// <summary>Warnings over armed grenades (time left, blast reach) and the predicted path of a throw being aimed.</summary>
     public bool Grenades { get; set; } = true;
+
+    /// <summary>
+    /// With smart vision on, marks the round's traitors, which only a server running Barohaka tells (its owner, or a
+    /// player granted f3intel). Off by default: the client then neither asks nor marks.
+    /// </summary>
+    public bool Traitors { get; set; }
 
     /// <summary>Shows the timing overlay (diagnostics).</summary>
     public bool Diagnostics { get; set; }
@@ -230,13 +263,16 @@ public sealed class CameraSettings
     /// <summary>Speeds the free camera's menu steps through (the settings tab has a slider).</summary>
     public static readonly float[] SpeedSteps = [0.5f, 1f, 1.5f, 2f, 3f, 4f];
 
-    /// <summary>How the world is seen, everywhere (Ctrl+L cycles it).</summary>
+    /// <summary>How the world is seen, everywhere (<see cref="CycleBinding"/> cycles it).</summary>
     public SightMode Sight { get; set; } = SightMode.Normal;
 
     /// <summary>Key that turns smart vision on and off (F: free in the game's own bindings; B, its first wish, opens the chat box).</summary>
     public string SightBinding { get; set; } = "F";
 
-    /// <summary>Key that turns the free camera on and off.</summary>
+    /// <summary>Key that cycles the sight modes.</summary>
+    public string CycleBinding { get; set; } = "Ctrl+L";
+
+    /// <summary>Key that opens the quick options, or turns the free camera on and off when <see cref="GeneralSettings.FreeCamera"/> is on.</summary>
     public string ToggleBinding { get; set; } = "F4";
 }
 
@@ -264,4 +300,7 @@ public sealed class SpawnSettings
 
     /// <summary>Last quantity used.</summary>
     public int Quantity { get; set; } = 1;
+
+    /// <summary>Key that opens and closes the menu (F3: the console's own key, which Shift+F3 still opens).</summary>
+    public string MenuBinding { get; set; } = "F3";
 }

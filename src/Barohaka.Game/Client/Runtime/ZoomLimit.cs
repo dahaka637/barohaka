@@ -12,6 +12,8 @@ internal sealed class ZoomLimit
     private readonly Dictionary<string, float> requests = new(StringComparer.Ordinal);
     private float? gameValue;
     private float offsetFloor;
+    private float offsetScale = 1f;
+    private bool offsetChanged;
 
     /// <summary>The camera offset the game set this tick, read before the camera moved (the operated item's offset).</summary>
     public float GameOffset { get; private set; }
@@ -23,13 +25,36 @@ internal sealed class ZoomLimit
     /// </summary>
     public void RequestOffset(float floor) => offsetFloor = floor;
 
+    /// <summary>
+    /// Multiplies the camera's cursor offset by <paramref name="scale"/> while the game has one (1 stops): the view reaches
+    /// that much farther toward the cursor, and the game's zoom-out, which follows the offset, with it.
+    /// </summary>
+    public void RequestOffsetScale(float scale) => offsetScale = scale;
+
     /// <summary>Camera.MoveCamera prefix for the game screen's camera.</summary>
     public void BeforeMove(Camera cam)
     {
         GameOffset = cam.OffsetAmount;
-        if (offsetFloor > 0f && cam.OffsetAmount > 0f)
+        float offset = cam.OffsetAmount;
+        if (offset > 0f)
         {
-            cam.OffsetAmount = MathF.Max(cam.OffsetAmount, offsetFloor);
+            offset = MathF.Max(offset, offsetFloor);
+            offset *= MathF.Max(offsetScale, 1f);
+        }
+        offsetChanged = offset != cam.OffsetAmount;
+        cam.OffsetAmount = offset;
+    }
+
+    /// <summary>
+    /// Camera.MoveCamera postfix: the game's own offset back. The game eases it from its last value every tick, so a
+    /// raised one left in place would be raised again on top of itself.
+    /// </summary>
+    public void AfterMove(Camera cam)
+    {
+        if (offsetChanged)
+        {
+            cam.OffsetAmount = GameOffset;
+            offsetChanged = false;
         }
     }
 
@@ -45,6 +70,12 @@ internal sealed class ZoomLimit
     {
         requests.Clear();
         offsetFloor = 0f;
+        offsetScale = 1f;
+        if (offsetChanged)
+        {
+            cam.OffsetAmount = GameOffset;
+            offsetChanged = false;
+        }
         if (gameValue is { } original)
         {
             cam.MinZoom = original;

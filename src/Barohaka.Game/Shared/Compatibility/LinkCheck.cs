@@ -68,7 +68,7 @@ internal static class LinkCheck
                 module.ResolveMember(MetadataTokens.GetToken(handle));
                 resolved++;
             }
-            catch (Exception e) when (e is MissingMemberException or TypeLoadException or FileNotFoundException or BadImageFormatException)
+            catch (Exception e) when (e is MissingMemberException or TypeLoadException or FileNotFoundException or FileLoadException or BadImageFormatException)
             {
                 TypeReference parent = metadata.GetTypeReference((TypeReferenceHandle)reference.Parent);
                 missing.Add($"{metadata.GetString(parent.Namespace)}.{metadata.GetString(parent.Name)}::{metadata.GetString(reference.Name)}: {e.GetType().Name}");

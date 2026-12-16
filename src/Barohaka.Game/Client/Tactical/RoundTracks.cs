@@ -195,7 +195,7 @@ internal sealed class RoundTracks
             {
                 track.Flying = false;
                 track.Item = null;
-                if (track.Heavy)
+                if (track.Heavy && track.Count > 0)
                 {
                     AddBurst(track.Point(track.Count - 1), 0f, track.Source, now); // where a heavy round stopped
                 }
@@ -242,10 +242,14 @@ internal sealed class RoundTracks
             {
                 return RoundSource.Own;
             }
-            if (sub.TeamID is CharacterTeamType.Team1 or CharacterTeamType.Team2
-                || sub.Info.Type == SubmarineType.AIControlled && sub.TeamID == CharacterTeamType.None)
+            // The submarine's own verdict, the one the map and the aim show (its team, its crew, its guns on the players);
+            // on a neutral one (or a place), whoever operates the turret.
+            switch (hostility.Of(me, sub, Timing.TotalTime))
             {
-                return RoundSource.Hostile;
+                case Relation.Hostile:
+                    return RoundSource.Hostile;
+                case Relation.Friendly:
+                    return RoundSource.Own;
             }
         }
         return SourceOf(user);

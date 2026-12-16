@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Enhanced vision, the Barohaka visor's buff (docs/adr/0016): on while its wearer's special vision is. Among what the
+     vision gives, the game's own spread stat: RangedWeapon.GetSpread divides a hand weapon's spread (the weapon's, from
+     its skilled toward its unskilled value by the user's skill) by 1 + RangedSpreadReduction, summed from every source
+     (talents, afflictions, worn and held items), so this stacks with whatever else steadies the aim. Given and taken by
+     the mod where the game decides (the server in multiplayer, the game itself alone): never decaying on its own, never
+     saved with a character between rounds (resetbetweenrounds, which CharacterHealth.Save skips). Shown to its player
+     alone, by the health bar: on no body part in the health window (indicatorlimb None, which the window leaves out),
+     and to no one else, no health scanner and no clinic (their thresholds above its strength). Its own type keeps it
+     out of effects that act on a type. Its icon is drawn by tools/art/vision_icon.py in the game's style for buffs. -->
+<Afflictions>
+  <Affliction
+    name="Enhanced vision"
+    identifier="barohaka_enhancedvision"
+    type="barohaka_enhancedvision"
+    isbuff="true"
+    limbspecific="false"
+    indicatorlimb="None"
+    resetbetweenrounds="true"
+    showicontoothersthreshold="1000"
+    showinhealthscannerthreshold="1000"
+    maxstrength="100">
+    <Effect minstrength="0" maxstrength="100">
+      <!-- 1 + 2.0: a third of the spread on its own. -->
+      <StatValue stattype="RangedSpreadReduction" value="2.0" />
+    </Effect>
+    <icon texture="%ModDir%/visor/enhancedvision.png" sourcerect="0,0,128,128" color="10,193,114,255" origin="0,0" />
+  </Affliction>
+</Afflictions>

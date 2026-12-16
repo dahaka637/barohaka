@@ -14,7 +14,7 @@ using Microsoft.Xna.Framework.Input;
 namespace Barohaka.Spawn;
 
 /// <summary>
-/// The item catalogue and the loadouts (F3 in a round; Shift+F3 keeps the console), in a window drawn in the mod's own look
+/// The item catalogue and the loadouts (its key in a round, F3 by default; Shift+F3 keeps the console), in a window drawn in the mod's own look
 /// (<see cref="SpawnWindow"/>): the catalogue (<see cref="CatalogPage"/>) and the loadouts (<see cref="LoadoutPage"/>),
 /// whose state survives closing and reopening. Singleplayer pauses while it is open and uses the game's spawn queue (items
 /// placed in a submarine land in it; radios get the player's team); in multiplayer the request is Barohaka's own
@@ -39,6 +39,7 @@ internal sealed class SpawnModule(ClientContext context) : Module, IUpdates, ICu
     }
 
     private SpawnWindow? window;
+    private Input.Binding? menuKey;
     private bool pausedByMenu, wasPaused;
 
     private ItemPrefab? placing;
@@ -72,32 +73,57 @@ internal sealed class SpawnModule(ClientContext context) : Module, IUpdates, ICu
         placing = null;
     }
 
-    /// <summary>F3 opens the catalogue in a round; anywhere else, with Shift, or in the free camera, the console keeps the key.</summary>
+    private Input.Binding MenuKey => menuKey = Input.Binding.Track(menuKey, context.Settings.Current.Spawn.MenuBinding);
+
+    /// <summary>
+    /// The console's own key (F3, which opens it unless Ctrl is held): a menu key on it is read in the console's toggle,
+    /// which it would otherwise open too; any other key is read every frame (<see cref="AddToGuiUpdateList"/>).
+    /// </summary>
+    private static bool OnConsoleKey(Core.Settings.KeyChord chord) =>
+        chord.Key == nameof(Keys.F3) && !chord.Modifiers.HasFlag(Core.Settings.KeyModifiers.Ctrl);
+
+    /// <summary>
+    /// The menu's key when it is the console's (F3): taken with exactly its modifiers held (Shift+F3 still opens the
+    /// console). Outside a round, without a character or in the free camera, the console keeps the key.
+    /// </summary>
     public bool ConsumeConsoleToggle()
     {
-        if (!PlayerInput.KeyHit(Keys.F3) || PlayerInput.IsShiftDown() || PlayerInput.IsCtrlDown() || Screen.Selected != GameMain.GameScreen
-            || Character.Controlled is null || context.FreeCameraActive)
+        Input.Binding key = MenuKey;
+        if (!OnConsoleKey(key.Chord) || !PlayerInput.KeyHit(Keys.F3) || Input.Binding.Held() != key.Chord.Modifiers || !InRound)
         {
             return false;
         }
+        Toggle();
+        return true;
+    }
+
+    private bool InRound => Screen.Selected == GameMain.GameScreen && Character.Controlled is not null && !context.FreeCameraActive;
+
+    private void Toggle()
+    {
         placing = null;
         if (IsOpen)
         {
             Close();
         }
-        else if (!ConsoleOpen && !GUI.PauseMenuOpen && !GUI.SettingsMenuOpen)
+        else if (!ConsoleOpen && !GUI.PauseMenuOpen && !GUI.SettingsMenuOpen && Input.InputGuard.Window is null)
         {
             Open();
         }
-        return true;
     }
 
     /// <summary>
     /// The open window's own logic runs here, every frame, before the game's GUI: in singleplayer the window pauses the
     /// game, and a paused game still builds its GUI each frame but no longer updates the screen (so <see cref="Update"/> stops).
+    /// A menu key other than the console's is read here too, for the same reason.
     /// </summary>
     public void AddToGuiUpdateList()
     {
+        Input.Binding key = MenuKey;
+        if (key.Pressed() && !OnConsoleKey(key.Chord) && InRound && !(Input.InputGuard.Typing && !key.IsMouse))
+        {
+            Toggle();
+        }
         if (!IsOpen)
         {
             return;
@@ -135,7 +161,11 @@ internal sealed class SpawnModule(ClientContext context) : Module, IUpdates, ICu
         }
         else
         {
-            SpawnReplies.Clear(); // answers to nothing waiting (older requests)
+            // Answers to nothing waiting (older requests). Clear replaces the queue's segment even when empty: asked first.
+            if (!SpawnReplies.IsEmpty)
+            {
+                SpawnReplies.Clear();
+            }
         }
         window?.Loadouts.Poll(); // a loadout's answer may come after the window closed
         if (placing is null)
@@ -217,6 +247,7 @@ internal sealed class SpawnModule(ClientContext context) : Module, IUpdates, ICu
     private void Open()
     {
         Window.Open(Texts.Get(GameMain.Client is null ? "spawn.status.sp" : "spawn.status.mp"));
+        Input.InputGuard.Window = this;
         // Pause in singleplayer, as the predecessor did: nothing happens to the crew while choosing. Only once the window
         // is up: a window that failed to open must not leave the game paused with nothing on screen.
         if (GameMain.Client is null && PausedField is not null && !pausedByMenu)
@@ -230,6 +261,10 @@ internal sealed class SpawnModule(ClientContext context) : Module, IUpdates, ICu
     private void Close()
     {
         window?.Close();
+        if (Input.InputGuard.Window == this)
+        {
+            Input.InputGuard.Window = null;
+        }
         if (pausedByMenu && PausedField is not null)
         {
             PausedField.SetValue(null, wasPaused);

@@ -8,6 +8,11 @@
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <!-- Game types are nullable-oblivious; their warnings carry no information. -->
     <NoWarn>$(NoWarn);CS8632</NoWarn>
+    <!-- Where the game adapter's sources are, for Edition.targets to leave some out by the same paths. -->
+    <GameSourceDir>$(MSBuildThisFileDirectory)</GameSourceDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Edition)' == 'Special'">
+    <DefineConstants>$(DefineConstants);SPECIAL</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)../Barohaka.Core/**/*.cs" Exclude="$(MSBuildThisFileDirectory)../Barohaka.Core/obj/**;$(MSBuildThisFileDirectory)../Barohaka.Core/bin/**" LinkBase="Core" />
@@ -28,12 +33,18 @@
   <!-- A clear word before a wall of missing-type errors: where the game is expected, and the pristine copy the mod compiles against. -->
   <Target Name="BarohakaPrerequisites" BeforeTargets="ResolveAssemblyReferences">
     <Error Condition="!Exists('$(GameDir)BarotraumaCore.dll')" Text="Barotrauma was not found at $(GameDir). Clone Barohaka into &lt;game&gt;/LocalMods/&lt;folder&gt;, or pass -p:GameDir=&lt;game folder&gt;/." />
+    <Error Condition="'$(Edition)' != 'Special' and '$(Edition)' != 'Public'" Text="Edition must be Special or Public, not '$(Edition)' (docs/adr/0015)." />
     <Error Condition="!Exists('$(BaselineDir)Barotrauma.dll')" Text="No pristine copy of the game's assemblies in $(BaselineDir). Run: ./barohaka baseline (with the game files verified in Steam)." />
   </Target>
   <ItemGroup>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>GameVersion</_Parameter1>
       <_Parameter2>$(GameVersion)</_Parameter2>
+    </AssemblyAttribute>
+    <!-- The installer reads it: only Special is installed into the game, only Public is packaged. -->
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>Edition</_Parameter1>
+      <_Parameter2>$(Edition)</_Parameter2>
     </AssemblyAttribute>
   </ItemGroup>
 </Project>

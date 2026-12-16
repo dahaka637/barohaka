@@ -9,11 +9,11 @@ using Microsoft.Xna.Framework.Graphics;
 namespace Barohaka.Threats;
 
 /// <summary>
-/// Threat arrows: while not at a weapon (the aim overlay has its own), hostile characters near the player but outside the
-/// view get a chevron at the screen edge, brighter the closer they are; those in view get a small mark above the body (a
-/// hollow triangle with a dot for creatures, a diamond with a dot for humans), so a threat is noticed in a dark or busy
-/// scene. Intruders inside the player's own submarine are always shown. Scanned a few times per second; drawing reuses the
-/// snapshot.
+/// Threat arrows: while the map is open and the player is not at a weapon (the aim overlay has its own), hostile characters
+/// near the player but outside the view get a chevron at the screen edge, brighter the closer they are; those in view get a
+/// small mark above the body (a hollow triangle with a dot for creatures, a diamond with a dot for humans), so a threat is
+/// noticed in a dark or busy scene; intruders inside the player's own submarine are drawn at full strength.
+/// Scanned a few times per second; drawing reuses the snapshot.
 /// </summary>
 internal sealed class ThreatModule(ClientContext context) : Module, IUpdates, IDrawsHudOverlay
 {
@@ -59,7 +59,8 @@ internal sealed class ThreatModule(ClientContext context) : Module, IUpdates, ID
     public void DrawHudOverlay(SpriteBatch spriteBatch, Camera cam)
     {
         Character? me = Character.Controlled;
-        if (threats.Count == 0 || me is null || me.ViewTarget is Item || context.FreeCameraActive)
+        // The arrows belong to the map: closed (M), they go with it.
+        if (threats.Count == 0 || me is null || me.ViewTarget is Item || context.FreeCameraActive || !context.Settings.Current.Map.Visible)
         {
             return;
         }

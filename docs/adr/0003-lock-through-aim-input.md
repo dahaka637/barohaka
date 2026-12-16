@@ -18,5 +18,8 @@
   player's own movement always wins, and the eased part is not counted as the player pulling away. The anti-goal stays:
   the lock never fights the player's hand.
 - **Amendment (0.4.24):** handheld firearms get the same lock, through the same aim input.
+- **Amendment (2026-12-16, recording 0.4.13):** the first amendment's waiting on the best reachable angle no longer
+  holds. With no shot at the followed target the barrel is the player's again, and the target is dropped after 0.25 s
+  (`AimAssist.LostGrace`, 03 §6).
 - **Consequences:** (+) works against a vanilla server: the server sees ordinary aim input; (+) precise by design;
   (−) the player's crosshair and the barrel diverge while locked — the HUD shows the barrel line and the lock state.

@@ -1,6 +1,7 @@
 using System.Text;
 using Barohaka.Aim;
 using Barohaka.Core.Diagnostics;
+using Barohaka.Core.Settings;
 using Barohaka.Diagnostics;
 using Barohaka.Interface;
 using Barohaka.Localization;
@@ -21,16 +22,20 @@ internal sealed class ClientRuntime
     public const string HarmonyId = "barohaka.client";
 
     private readonly Harmony harmony = new(HarmonyId);
-    private readonly SettingsStore settings = new();
+    // Each edition keeps its own file: the public one holds values the special one would lose (docs/adr/0015). The first
+    // time, the public one starts from the special one's file, so keys and options carry over.
+    private readonly SettingsStore settings = Edition.Special ? new SettingsStore("settings.json")
+        : new SettingsStore("public-settings.json", seedFrom: "settings.json", profile: PublicProfile.Apply);
     private readonly SectionProfiler profiler = new();
     private readonly ModuleHost host;
     private readonly ClientContext context;
+#if SPECIAL
     private readonly SettingsTab tab;
+#endif
     private readonly IUpdates[] updaters;
     private readonly ICursorHook[] cursorHooks;
     // Smart vision's passes inside the game's own drawing, run through the host like every other call into a module.
-    private readonly Module? vision;
-    private readonly Spawn.SpawnModule? spawn;
+    private readonly Module? vision, sonarOverlay;
     private readonly IDrawsHud[] hudDrawers;
     private readonly IDrawsHudOverlay[] overlayDrawers;
     private readonly IDrawsSonar[] sonarDrawers;
@@ -46,25 +51,39 @@ internal sealed class ClientRuntime
     {
         host = new ModuleHost(profiler);
         context = new ClientContext(settings, profiler, host.ReportFailure);
+#if SPECIAL
         tab = new SettingsTab(this);
+#endif
+        // The vision's modules are gated: with the headset required, on only while it is worn (docs/adr/0014).
         // First: its night vision is drawn under every other mark.
-        host.Add(new Rendering.VisionModule(context));
+        host.Add(new Rendering.VisionModule(context), gated: true);
         // Tracers under the aim's marks; grenade warnings among the threats over the HUD.
-        host.Add(new Combat.TracerModule(context));
-        host.Add(new AimModule(context));
-        host.Add(new Combat.GrenadeModule(context));
-        host.Add(new Tactical.MapModule(context));
-        host.Add(new Tactical.SonarOverlayModule(context));
-        host.Add(new FreeCamera.FreeCameraModule(context));
+        host.Add(new Combat.TracerModule(context), gated: true);
+        host.Add(new AimModule(context), gated: true);
+        host.Add(new Combat.GrenadeModule(context), gated: true);
+        host.Add(new Tactical.MapModule(context), gated: true);
+        host.Add(new Tactical.SonarOverlayModule(context), gated: true);
+#if SPECIAL
+        host.Add(new FreeCamera.FreeCameraModule(context), gated: true);
+#endif
+        host.Add(new QuickMenuModule(context), gated: true);
+#if SPECIAL
         host.Add(new Spawn.SpawnModule(context));
-        host.Add(new Threats.ThreatModule(context));
-        host.Add(new Intel.IntelModule(context));
+#else
+        host.Add(new Visor.VisorModule(context));
+        // Not gated: taking the visor off must take its enhanced vision's buff away too (docs/adr/0016).
+        host.Add(new Visor.EnhancedVisionModule(context, () => VisionLive));
+#endif
+        host.Add(new Threats.ThreatModule(context), gated: true);
+        host.Add(new Intel.IntelModule(context), gated: true);
+#if SPECIAL
         host.Add(new DiagnosticsModule(host));
+#endif
 
         updaterModules = host.Modules.Where(m => m is IUpdates).ToArray();
         cursorModules = host.Modules.Where(m => m is ICursorHook).ToArray();
         vision = host.Modules.FirstOrDefault(m => m is Rendering.VisionModule);
-        spawn = host.Modules.OfType<Spawn.SpawnModule>().FirstOrDefault();
+        sonarOverlay = host.Modules.FirstOrDefault(m => m is Tactical.SonarOverlayModule);
         hudModules = host.Modules.Where(m => m is IDrawsHud).ToArray();
         overlayModules = host.Modules.Where(m => m is IDrawsHudOverlay).ToArray();
         sonarModules = host.Modules.Where(m => m is IDrawsSonar).ToArray();
@@ -85,8 +104,10 @@ internal sealed class ClientRuntime
 
     public ModuleHost Host => host;
 
+#if SPECIAL
     /// <summary>The settings tab's edit state (one menu at a time).</summary>
     internal SettingsTab Tab => tab;
+#endif
 
     internal ClientContext Context => context;
 
@@ -96,7 +117,7 @@ internal sealed class ClientRuntime
         var runtime = new ClientRuntime();
         runtime.settings.Load();
         Texts.Load();
-        Texts.Select(runtime.settings.Current.General.Language);
+        Texts.Select("auto");
         // Hooks and the console command go in on the main thread, which owns the game's lists and UI.
         Exception? failure = null;
         CrossThread.RequestExecutionOnMainThread(() =>
@@ -104,22 +125,33 @@ internal sealed class ClientRuntime
             try
             {
                 ClientHooks.Install(runtime.harmony);
+#if SPECIAL
                 SettingsTab.Install(runtime.harmony);
+#endif
                 ConsoleCommands.Register(runtime.harmony, Texts.Get("console.status.help"), runtime.Command);
+#if !SPECIAL
+                // Last: the game offers no way to take a settings page back, so it goes in once nothing else can fail.
+                ModSettingsPanel.Register(runtime.settings);
+#endif
             }
             catch (Exception e)
             {
+                // Nothing of a runtime that never started may stay; undone here, on the thread that owns the game's lists.
                 failure = e;
+                runtime.harmony.UnpatchSelf();
+                ConsoleCommands.Unregister();
             }
         });
         if (failure is not null)
         {
-            runtime.harmony.UnpatchSelf();
+            runtime.context.Hostility.Close();
             throw new InvalidOperationException("installing the hooks failed", failure);
         }
         Instance = runtime;
         Log.Info("client", $"ready: {runtime.host.Modules.Count} modules, settings at {runtime.settings.Path}");
+#if SPECIAL
         TestHarness.LoadIfRequested(runtime);
+#endif
     }
 
     /// <summary>Removes every hook and command; the game continues as if Barohaka never ran.</summary>
@@ -138,6 +170,7 @@ internal sealed class ClientRuntime
         }
         ConsoleCommands.Unregister();
         runtime.harmony.UnpatchSelf();
+        runtime.context.Hostility.Close();
         Rendering.Draw.Reset();
     }
 
@@ -152,19 +185,26 @@ internal sealed class ClientRuntime
         UpdateCount++;
         host.EndTick(); // the previous tick's update, hooks and draws, as one sample per module
         double now = Timing.TotalTime;
-        if (settings.Version != syncedSettingsVersion)
+#if SPECIAL
+        const bool visionAllowed = true; // no headset in the special edition
+#else
+        bool visionAllowed = !Visor.VisorModule.Required || Visor.VisorModule.Worn(Character.Controlled);
+#endif
+        if (settings.Version != syncedSettingsVersion || visionAllowed != context.VisionAllowed)
         {
             syncedSettingsVersion = settings.Version;
+            context.VisionAllowed = visionAllowed;
             Rendering.Draw.Opacity = settings.Current.Hud.Opacity;
-            host.Sync(settings.Current);
+            Input.Binding.InUse = Input.Binding.Chords(settings.Current);
+            host.Sync(settings.Current, visionAllowed);
         }
         if (now >= nextLanguageCheck)
         {
             nextLanguageCheck = now + 1.0;
-            Texts.Select(settings.Current.General.Language);
+            Texts.Select("auto"); // the game's language, which may change while playing
         }
         Rendering.Draw.Scale = GUI.Scale * settings.Current.Hud.Scale;
-        int textVersion = Texts.Localizer.Version * 31 + (int)(GUI.Scale * 1000f);
+        int textVersion = Rendering.TextCache.LayoutVersion(GUI.Scale);
         if (textVersion != cachedTextVersion)
         {
             // Every module measures with this cache; it must know the font before the first draw.
@@ -198,6 +238,11 @@ internal sealed class ClientRuntime
         {
             host.Run(updaterModules[i], (updaters[i], deltaTime), static (_, state) => state.Item1.Update(state.deltaTime));
         }
+        // While its breaker pauses the vision, its update does not run to hold the light it set: the game's own comes back.
+        if (vision is Rendering.VisionModule { Enabled: true } paused && !VisionLive)
+        {
+            paused.Restore();
+        }
         context.ZoomLimit.Apply(GameMain.GameScreen.Cam);
     }
 
@@ -207,6 +252,15 @@ internal sealed class ClientRuntime
         if (cam == GameMain.GameScreen?.Cam)
         {
             context.ZoomLimit.BeforeMove(cam);
+        }
+    }
+
+    /// <summary>Camera.MoveCamera postfix: the game's own offset back (<see cref="ZoomLimit.AfterMove"/>).</summary>
+    internal void OnMovedCamera(Camera cam)
+    {
+        if (cam == GameMain.GameScreen?.Cam)
+        {
+            context.ZoomLimit.AfterMove(cam);
         }
     }
 
@@ -226,6 +280,7 @@ internal sealed class ClientRuntime
         {
             return;
         }
+        context.Labels.Clear();
         for (int i = 0; i < hudDrawers.Length; i++)
         {
             host.Run(hudModules[i], (hudDrawers[i], spriteBatch, cam), static (_, state) => state.Item1.DrawHud(state.spriteBatch, state.cam));
@@ -244,14 +299,15 @@ internal sealed class ClientRuntime
         }
     }
 
-    /// <summary>A projectile left its launcher (also on clients, from the server's event): the round tracks start it.</summary>
+    /// <summary>An explosion went off (also on clients, from the server's event): the round tracks show its burst.</summary>
     internal void OnExploded(Microsoft.Xna.Framework.Vector2 at, float radius, Character? attacker) =>
         context.Scene.Tracks.Exploded(at, radius, attacker, Timing.TotalTime);
 
     internal void OnRoundLaunched(Barotrauma.Items.Components.Projectile projectile, Character? user)
     {
-        context.Scene.Tracks.Launched(projectile, user, Timing.TotalTime);
+        // The hostility first: a submarine's first round at the players already gets the hostile trail.
         context.Hostility.NoteLaunch(projectile);
+        context.Scene.Tracks.Launched(projectile, user, Timing.TotalTime);
     }
 
     /// <summary>
@@ -279,10 +335,13 @@ internal sealed class ClientRuntime
     internal bool OnPaintCharacters(Microsoft.Xna.Framework.Graphics.SpriteBatch batch, Camera cam, bool deformed) =>
         vision is not null && host.Ask(vision, (batch, cam, deformed), static (_, state) => Rendering.VisionModule.PaintCharacters(state.batch, state.cam, state.deformed));
 
-    /// <summary>True while the vision runs (enabled and not paused by its breaker): its hooks act only then.</summary>
-    /// <summary>True while the F3 window is open: Escape is then its own (to close a pop-up, then the window), never the pause menu's.</summary>
-    internal bool WindowTakesEscape => spawn is { Enabled: true, IsOpen: true };
+    /// <summary>True while one of the mod's windows is open: Escape is then its own (to close a pop-up, then the window), never the pause menu's.</summary>
+    internal bool WindowTakesEscape => Input.InputGuard.Window is not null;
 
+    /// <summary>True while the sonar overlay runs (enabled and not paused by its breaker): it shows submarines as they are.</summary>
+    internal bool SonarOverlayLive => sonarOverlay is { Enabled: true } && sonarOverlay.Breaker.Allows(Timing.TotalTime);
+
+    /// <summary>True while the vision runs (enabled and not paused by its breaker): its hooks act only then.</summary>
     internal bool VisionLive => vision is { Enabled: true } && vision.Breaker.Allows(Timing.TotalTime);
 
     internal void OnLevelBack()

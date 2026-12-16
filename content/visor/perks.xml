@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Outside the campaign there are no stores (docs/adr/0017): in mission and PvP rounds the host can spend disembark points on
+     a visor for each player, aboard the submarine, priced as the game's own Long Range armory. -->
+<DisembarkPerks>
+  <DisembarkPerk identifier="barohakavisors" cost="3" sortcategory="Armory">
+    <SpawnItemPerk identifier="barohaka" MinAmount="1" perplayer="1" />
+  </DisembarkPerk>
+</DisembarkPerks>

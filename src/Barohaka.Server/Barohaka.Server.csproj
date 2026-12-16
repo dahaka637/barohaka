@@ -10,4 +10,5 @@
     <Compile Include="../Barohaka.Game/Server/**/*.cs" LinkBase="Game/Server" />
     <Reference Include="DedicatedServer"><HintPath>$(BaselineDir)DedicatedServer.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
+  <Import Project="../Barohaka.Game/Edition.targets" />
 </Project>

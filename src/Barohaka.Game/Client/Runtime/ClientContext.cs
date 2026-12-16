@@ -17,8 +17,17 @@ internal sealed class ClientContext(SettingsStore settings, SectionProfiler prof
 
     public TextCache TextCache { get; } = new();
 
+    /// <summary>The visor's labels on the world laid out this frame, so none covers another (<see cref="Callouts"/>); cleared before the HUD is drawn.</summary>
+    public Barohaka.Core.Geometry.LabelBoard Labels { get; } = new();
+
     /// <summary>Who is hostile, shared so the aim, map and sonar never disagree.</summary>
-    public Hostility Hostility { get; } = new();
+    public Hostility Hostility { get; } = new(new AimLog(System.IO.Path.GetDirectoryName(settings.Path)!, "hostility"));
+
+    /// <summary>
+    /// True while the vision may run: the Barohaka headset is worn, or not required (docs/adr/0014). Set by the runtime
+    /// every tick.
+    /// </summary>
+    public bool VisionAllowed { get; set; } = true;
 
     /// <summary>True while the free camera is on: aim input is suspended and the map follows the camera.</summary>
     public bool FreeCameraActive { get; set; }

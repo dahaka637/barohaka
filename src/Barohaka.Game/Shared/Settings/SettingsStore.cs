@@ -4,14 +4,15 @@ using Barohaka.Diagnostics;
 namespace Barohaka.Settings;
 
 /// <summary>
-/// Persists <see cref="BarohakaSettings"/> in &lt;save folder&gt;/ModData/Barohaka/settings.json. Writes go through a temporary
-/// file and a rename. An unreadable file is moved aside (never overwritten) and the defaults are used.
+/// Persists <see cref="BarohakaSettings"/> in &lt;save folder&gt;/ModData/Barohaka/&lt;file&gt; (one per edition, docs/adr/0015).
+/// Writes go through a temporary file and a rename. An unreadable file is moved aside (never overwritten) and the defaults
+/// are used. A missing file starts from <c>seedFrom</c> when that one reads (never changing it); a <c>profile</c> holds
+/// the values the edition fixes, on load and on every change.
 /// </summary>
-internal sealed class SettingsStore
+internal sealed class SettingsStore(string fileName, string? seedFrom = null, Func<BarohakaSettings, bool>? profile = null)
 {
-    public SettingsStore() => Path = ModFolder.File("settings.json");
 
-    public string Path { get; }
+    public string Path { get; } = ModFolder.File(fileName);
 
     public BarohakaSettings Current { get; private set; } = new();
 
@@ -26,7 +27,8 @@ internal sealed class SettingsStore
     {
         if (!File.Exists(Path))
         {
-            Current = new BarohakaSettings();
+            Current = Seed() ?? new BarohakaSettings();
+            profile?.Invoke(Current);
             Save();
             return;
         }
@@ -64,17 +66,42 @@ internal sealed class SettingsStore
         }
         Current = settings;
         Version++;
+        bool held = profile?.Invoke(Current) ?? false;
         if (normalized.Count > 0)
         {
             Log.Warn("settings", $"reset invalid values: {string.Join(", ", normalized)}");
+        }
+        if (normalized.Count > 0 || held)
+        {
             Save();
         }
+    }
+
+    /// <summary>The settings of <c>seedFrom</c>, or null when it is missing or does not read.</summary>
+    private BarohakaSettings? Seed()
+    {
+        string? seed = seedFrom is null ? null : ModFolder.File(seedFrom);
+        try
+        {
+            if (seed is not null && File.Exists(seed)
+                && SettingsCodec.Read(File.ReadAllText(seed), out BarohakaSettings settings, out _, out _) == SettingsCodec.ReadResult.Ok)
+            {
+                Log.Info("settings", $"{Path} starts from {seed}");
+                return settings;
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Warn("settings", $"could not read {seed}: {e.Message}; starting from the defaults");
+        }
+        return null;
     }
 
     /// <summary>Applies <paramref name="change"/> and saves.</summary>
     public void Update(Action<BarohakaSettings> change)
     {
         change(Current);
+        profile?.Invoke(Current);
         Current.Normalize();
         Save();
     }

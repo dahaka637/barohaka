@@ -11,11 +11,11 @@ namespace Barohaka.Aim;
 /// <summary>Why a weapon cannot fire right now (shown next to the lead mark).</summary>
 internal enum WeaponReadiness : byte { Ready, Reloading, NoAmmo, NoPower }
 
-/// <summary>What fires: a submarine turret (lockable) or a weapon held by the character (prediction only).</summary>
+/// <summary>What fires: a submarine turret or a weapon held by the character; both are predicted and lockable.</summary>
 internal enum WeaponKind : byte { Turret, Handheld }
 
 /// <summary>
-/// The operated turret, read once per tick: geometry in world sim units (Y up), the round it will fire, its spring and its
+/// The operated turret or the aimed hand weapon, read once per tick: geometry in world sim units (Y up), the round it will fire, its spring and its
 /// readiness. Angles exist in two conventions: world φ (Y up, counter-clockwise) for ballistics and the turret's native
 /// <c>BarrelRotation</c> (= −φ) for the spring (docs/03-aim-model.md §2).
 /// </summary>
@@ -65,6 +65,13 @@ internal sealed class WeaponSnapshot
     /// <summary>Barrel pivot in world display units (where the game measures the cursor angle from).</summary>
     public Vector2 PivotDisplay;
 
+    /// <summary>
+    /// A held weapon: where the game measures the aim's direction from (the character's aim source, not the muzzle),
+    /// world display units, and how far the weapon turns past that direction (<see cref="WeaponProbe.AimTurnOf"/>), radians.
+    /// </summary>
+    public Vector2 AimSourceDisplay;
+    public float AimTurn;
+
     /// <summary>Current world launch angle φ of the barrel.</summary>
     public float BarrelAngle => -Barrel.Rotation;
 }
@@ -79,12 +86,81 @@ internal static class WeaponProbe
     private static readonly AccessTools.FieldRef<Turret, float> ChargeTime = AccessTools.FieldRefAccess<Turret, float>("currentChargeTime");
     private static readonly AccessTools.FieldRef<Turret, bool> FlipFiringOffset = AccessTools.FieldRefAccess<Turret, bool>("flipFiringOffset");
 
+    // Optional: without them a held weapon's own turn counts as its aim angle alone (a renamed member must not stop the aim).
+    private static readonly Func<AnimController, Limb, Limb, Item, float>? AimWobble =
+        Bind<Func<AnimController, Limb, Limb, Item, float>>(typeof(AnimController), "GetAimWobble");
+    private static readonly Func<object, float>? EquipTimer = BindEquipTimer();
+
     /// <summary>Verifies the private members this probe binds; called at load so a game change disables the module cleanly.</summary>
     public static void Verify()
     {
         _ = AngularVelocity;
         _ = FlipFiringOffset;
         _ = ChargeTime;
+    }
+
+    /// <summary>Whether the held weapon's turn bound (the game tests require it).</summary>
+    public static bool VerifyHeldTurn() => AimWobble is not null && EquipTimer is not null;
+
+    /// <summary>
+    /// How far a held weapon turns past the direction from its user's aim source to the cursor, radians, as
+    /// <c>AnimController.DoHoldItem</c> sets it: the weapon's aim angle and the turn it eases out of when equipped
+    /// (<see cref="EquipTurnOf"/>), and the wobble of injured or encumbered hands (<c>GetAimWobble</c>, a
+    /// Perlin noise of the time the server shares); times the facing.
+    /// </summary>
+    public static float AimTurnOf(Character holder, Item item)
+    {
+        float turn = 0f;
+        if (item.GetComponent<Holdable>() is { } holdable)
+        {
+            turn += MathHelper.ToRadians(holdable.AimAngle) + EquipTurnOf(holdable);
+        }
+        AnimController anim = holder.AnimController;
+        if (AimWobble is not null)
+        {
+            turn += AimWobble(anim, anim.GetLimb(LimbType.RightHand), anim.GetLimb(LimbType.LeftHand), item);
+        }
+        return float.IsFinite(turn) ? anim.Dir * turn : 0f;
+    }
+
+    /// <summary>
+    /// The turn a held item eases out of after being equipped, radians, as <c>Holdable.GetEquipRotationOffset</c> will
+    /// work it out when the game next turns it: <c>Holdable.Update</c> adds the tick to the timer first, and runs after
+    /// the cursor hook and before the next one alike.
+    /// </summary>
+    private static float EquipTurnOf(Holdable holdable)
+    {
+        float full = MathHelper.ToRadians(holdable.EquipRotationDegrees);
+        if (EquipTimer is null || MathF.Abs(full) < 1e-4f)
+        {
+            return 0f;
+        }
+        float turn = MathHelper.Lerp(full, 0f, Math.Clamp((EquipTimer(holdable) + (float)Timing.Step) / holdable.EquipRotationDuration, 0f, 1f));
+        return float.IsFinite(turn) ? turn : 0f;
+    }
+
+    private static Func<object, float>? BindEquipTimer()
+    {
+        try
+        {
+            return AccessTools.Field(typeof(Holdable), "equipRotationTimer") is { } field ? Compatibility.Accessors.Field<float>(field) : null;
+        }
+        catch (MissingFieldException)
+        {
+            return null;
+        }
+    }
+
+    private static T? Bind<T>(Type type, string name) where T : Delegate
+    {
+        try
+        {
+            return AccessTools.Method(type, name) is { } method ? method.CreateDelegate<T>() : null;
+        }
+        catch (ArgumentException)
+        {
+            return null; // the signature changed
+        }
     }
 
     /// <summary>The barrel's current angular velocity, rad/s (a private field of the turret).</summary>
@@ -111,8 +187,11 @@ internal static class WeaponProbe
         return null;
     }
 
-    /// <summary>Reads a handheld weapon. The round leaves from the barrel along the item's body, as RangedWeapon.Use fires.</summary>
-    public static bool TryReadHandheld(Character holder, RangedWeapon weapon, WeaponSnapshot snapshot)
+    /// <summary>
+    /// Reads a handheld weapon. The round leaves from the barrel along the item's body, as RangedWeapon.Use fires; the
+    /// medium at the muzzle is where it starts its flight (<paramref name="medium"/>).
+    /// </summary>
+    public static bool TryReadHandheld(Character holder, RangedWeapon weapon, WeaponSnapshot snapshot, RoundMedium medium)
     {
         Item item = weapon.Item;
         PhysicsBody body = item.body;
@@ -121,13 +200,22 @@ internal static class WeaponProbe
         snapshot.Frame = holder.Submarine;
         Vector2 frameVelocity = holder.Submarine?.PhysicsBody?.LinearVelocity ?? Vector2.Zero;
         snapshot.FrameVelocity = new NumVector2(frameVelocity.X, frameVelocity.Y);
-        snapshot.SubmergedFraction = holder.AnimController.InWater ? 1f : 0f;
 
         // Sim position of the barrel in world space: body (frame-local inside a submarine) + transformed barrel + frame origin.
         Vector2 muzzleSim = body.SimPosition + weapon.TransformedBarrelPos + (holder.Submarine?.SimPosition ?? Vector2.Zero);
+        snapshot.SubmergedFraction = medium.At(new NumVector2(muzzleSim.X, muzzleSim.Y));
+        snapshot.AimSourceDisplay = holder.AnimController.AimSourceWorldPos;
+        snapshot.AimTurn = AimTurnOf(holder, item);
         float angle = body.Dir == 1f ? body.Rotation : body.Rotation - MathF.PI;
         snapshot.PivotDisplay = muzzleSim * GamePhysics.DisplayPerSim;
-        snapshot.Launcher = new Launcher(new NumVector2(muzzleSim.X, muzzleSim.Y), NumVector2.Zero, NumVector2.Zero, AngleArc.Full);
+        // The weapon turns with the arm, about the shoulder, its muzzle with it: the solution turns the muzzle about the
+        // aim source (where the game measures the aim from, beside the shoulder), from where it is now. Solved from the
+        // muzzle as a fixed point, every new angle would move it and so the next solution, and close up the corrections
+        // overshoot (docs/03-aim-model.md §8). Its round meets whatever lies between the aim source and the muzzle.
+        Vector2 sourceSim = snapshot.AimSourceDisplay / GamePhysics.DisplayPerSim;
+        var source = new NumVector2(sourceSim.X, sourceSim.Y);
+        NumVector2 offset = Barohaka.Core.Mathematics.Angle.Rotate(new NumVector2(muzzleSim.X, muzzleSim.Y) - source, -angle);
+        snapshot.Launcher = new Launcher(source, offset, NumVector2.Zero, AngleArc.Full, StrikesWithinReach: true);
         snapshot.Barrel = new BarrelState(-angle, 0f);
         snapshot.Dynamics = default;
 
@@ -240,7 +328,7 @@ internal static class WeaponProbe
             : turret.IsReloading ? WeaponReadiness.Reloading
             : WeaponReadiness.Ready;
         // A projectile subclass (Home & Harbor's propelled, guided torpedoes; modded rounds) flies by its own rules, not
-        // ballistics: no prediction (the lock then turns the barrel straight at the target, its laser on it).
+        // ballistics: no prediction, and so no lock (SolveTargets leaves every target without a solution).
         bool unmodelled = round is not null && round.GetType() != typeof(Projectile);
         snapshot.RoundSpread = MathHelper.ToRadians(template?.SpreadDegrees ?? 0f);
         snapshot.ShotKnown = !unmodelled && template is { } known && TryModel(known, turret.LaunchImpulse, turret.Spread, inheritsCarrier: true, out snapshot.Shot);
