@@ -36,43 +36,68 @@ public static class SteeringTests
         Check.AtMost(1f, fast.Rate, "never faster than the turret can turn");
     }
 
-    [Test]
-    public static void LeadTracker_ResetsWithoutASolution()
+    /// <summary>A lead turning at 0.5 rad/s, solved at 60 Hz for a second.</summary>
+    private static LeadTracker Learnt()
     {
         var tracker = new LeadTracker();
-        tracker.Observe(Hit(0f), 0, 5f);
-        tracker.Observe(Hit(0.02f), 0.1, 5f);
-        tracker.Observe(AimSolution.Fail(AimStatus.OutOfRange), 0.2, 5f);
+        for (int i = 0; i <= 60; i++)
+        {
+            tracker.Observe(Hit(0.5f * i / 60f), i / 60.0, 5f);
+        }
+        return tracker;
+    }
+
+    [Test]
+    public static void LeadTracker_KeepsItsRateThroughABlink()
+    {
+        LeadTracker tracker = Learnt();
+        for (int i = 1; i <= 6; i++) // a tenth of a second without a solution
+        {
+            tracker.Observe(AimSolution.Fail(AimStatus.NoConvergence), 1.0 + i / 60.0, 5f);
+        }
+        Check.True(tracker.Rate > 0.25f, $"fading, not gone: {tracker.Rate}");
+        Check.Near(0.5f, tracker.LastAngle, 1e-5f, "the last lead kept");
+        Check.Near(1.0f, (float)tracker.LastHitAt, 1e-6f);
+        for (int i = 7; i <= 12; i++)
+        {
+            tracker.Observe(Hit(0.5f * (60 + i) / 60f), 1.0 + i / 60.0, 5f);
+        }
+        Check.Near(0.5f, tracker.Rate, 0.05f, "and back at once");
+    }
+
+    [Test]
+    public static void LeadTracker_ResetsOnceTheBlinkOutlastsTheGrace()
+    {
+        LeadTracker tracker = Learnt();
+        tracker.Observe(AimSolution.Fail(AimStatus.OutOfRange), 1.0 + LeadTracker.Grace + 0.01, 5f);
         Check.Equal(0f, tracker.Rate);
+        Check.True(double.IsNaN(tracker.LastHitAt), "nothing left to steer by");
+    }
+
+    [Test]
+    public static void Steering_HoldsTheLeadThroughABlink_AndWaitsAtTheArcsEdge()
+    {
+        LeadTracker tracker = Learnt();
+        Steering? hit = SteeringReference.Hold(Hit(0.6f), blocked: false, solvedAt: 1.0, tracker, now: 1.0, delay: 0.1f);
+        Check.Near(0.6f + 0.5f * 0.1f, hit!.Value.Angle, 0.02f, "a hit: on the lead, ahead by its age");
+        Check.True(SteeringReference.Hold(Hit(0.6f), blocked: true, 1.0, tracker, 1.0, 0.1f) is null,
+            "a shot blocked by a hull or rock: the barrel goes back to the player, not into the obstacle");
+        Steering? outside = SteeringReference.Hold(new AimSolution(AimStatus.OutsideArc, 2.5f, 1f, default, default, 1), false, 1.0, tracker, 1.0, 0.1f);
+        Check.Near(2.5f, outside!.Value.Angle, 0.06f, "outside the arc: toward it, the controller stops at the edge");
+        tracker.Observe(AimSolution.Fail(AimStatus.NoConvergence), 1.1, 5f);
+        Steering? blink = SteeringReference.Hold(AimSolution.Fail(AimStatus.NoConvergence), false, 1.1, tracker, 1.1, 0.1f);
+        Check.True(blink is not null && blink.Value.Angle > 0.5f && blink.Value.Angle < 0.62f, $"no solution: the last lead carried on ({blink?.Angle})");
+        tracker.Observe(AimSolution.Fail(AimStatus.NoConvergence), 1.0 + LeadTracker.Grace + 0.01, 5f);
+        Check.True(SteeringReference.Hold(AimSolution.Fail(AimStatus.NoConvergence), false, 1.3, tracker, 1.0 + LeadTracker.Grace + 0.01, 0.1f) is null,
+            "past the grace: the barrel is left alone");
     }
 
     [Test]
     public static void Steering_FollowsTheLeadAheadByItsAge()
     {
-        Steering steering = SteeringReference.Choose(Hit(0.5f), rate: 0.2f, ageSeconds: 0.5f, Vector2.Zero, new Vector2(10f, 0f), AngleArc.Full, barrel: 0f);
+        Steering steering = SteeringReference.Choose(Hit(0.5f), rate: 0.2f, ageSeconds: 0.5f);
         Check.Near(0.6f, steering.Angle, 1e-5f);
         Check.Near(0.2f, steering.Rate, 1e-5f);
     }
 
-    [Test]
-    public static void Steering_WaitsAtTheArcLimitOrOnTheBearing()
-    {
-        var arc = new AngleArc(0f, 0.5f);
-        var outside = new AimSolution(AimStatus.OutsideArc, 1.2f, 1f, default, default, 1);
-        Check.Near(0.5f, SteeringReference.Choose(outside, 0f, 0f, Vector2.Zero, new Vector2(1f, 1f), arc, barrel: 0f).Angle, 1e-5f);
-        Steering bearing = SteeringReference.Choose(AimSolution.Fail(AimStatus.OutOfRange), 0f, 0f, Vector2.Zero, new Vector2(10f, 2f), arc, barrel: 0f);
-        Check.Near(MathF.Atan2(2f, 10f), bearing.Angle, 1e-5f);
-        Check.Equal(0f, bearing.Rate);
-    }
-
-    [Test]
-    public static void Steering_HoldsTheBarrelWhenTheTargetIsAtThePivot()
-    {
-        // Right at the pivot the bearing spins with every small move; the barrel must not whip after it.
-        var arc = new AngleArc(0f, 1f);
-        Steering held = SteeringReference.Choose(AimSolution.Fail(AimStatus.TooClose), 0f, 0f, Vector2.Zero, new Vector2(-0.3f, -0.2f), arc, barrel: 0.4f);
-        Check.Near(0.4f, held.Angle, 1e-6f);
-        Check.Equal(0f, held.Rate);
-        Check.Near(1f, SteeringReference.Choose(AimSolution.Fail(AimStatus.TooClose), 0f, 0f, Vector2.Zero, Vector2.Zero, arc, barrel: 1.3f).Angle, 1e-6f, "still within the arc");
-    }
 }

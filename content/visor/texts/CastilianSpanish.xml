@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<infotexts language="Castilian Spanish" nowhitespace="false" translatedname="Castellano">
-  <entityname.barohaka>Visor táctico Barohaka</entityname.barohaka>
-  <entitydescription.barohaka>Visor de combate inteligente con visión nocturna, rastreo de amenazas, mapa táctico y asistencia de puntería.</entitydescription.barohaka>
-  <afflictionname.barohaka_enhancedvision>Visión mejorada</afflictionname.barohaka_enhancedvision>
-  <afflictiondescription.barohaka_enhancedvision>Visión y puntería mejoradas por el visor táctico.</afflictiondescription.barohaka_enhancedvision>
-  <disembarkperk.barohakavisors>Visores Barohaka</disembarkperk.barohakavisors>
-  <disembarkperkdescription.barohakavisors>El submarino lleva un visor táctico Barohaka para cada tripulante.</disembarkperkdescription.barohakavisors>
-</infotexts>

@@ -4,7 +4,7 @@
   the headset is the public edition's and always required (the setting is gone); the special edition has none. Amended
   by ADR-0017: who sells the headset and how (decision 3's stores and price).
 - **Context:** The owner wants the vision (everything behind F4: smart vision, maps, aim assist, marks, free camera) to
-  come from gear the character wears, a special-ops headset named Barohaka, bought at the stores. His personal build,
+  come from gear the character wears, a special-ops headset named Barohaka, bought at the stores. The owner's personal build,
   installed into the game (ADR-0001), must stay as it is: no headset, any server, nothing synced. An item is synced
   content: one item file makes the whole package synced (`ContentPackage.HasMultiplayerSyncedContent`), so a client
   joining a server without the package has it set aside for that session (`ModDownloadScreen`, the client's own list is
@@ -46,7 +46,7 @@
      mod list's copy.
 - **Alternatives:** the item in a second package (the vision then works free on servers without it; the owner chose one
   package); the item in the installed copy too (the owner wants the personal build untouched); a vanilla item as the
-  headset (no art, works everywhere, not the gear he wants); the installed copy taking over whenever the package drops
+  headset (no art, works everywhere, not the gear the owner wants); the installed copy taking over whenever the package drops
   (what runs would depend on the server joined).
 - **Consequences:** (+) the personal build is unchanged; (+) on a server with the mod every player can buy the headset;
   (−) the Workshop copy now needs the mod on the server, and every player subscribes to it on the Workshop (the game

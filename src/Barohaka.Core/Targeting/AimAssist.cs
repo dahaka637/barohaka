@@ -19,7 +19,7 @@ public enum AssistPhase : byte
     /// <summary>On and following a target: the barrel steers onto its lead.</summary>
     Following,
 
-    /// <summary>On, the followed target has no solution this moment: the barrel is not steered, the identity is kept briefly.</summary>
+    /// <summary>On, the followed target has no solution this moment: the identity is kept briefly, a turret keeping to the last lead or the arc's edge (SteeringReference.Hold).</summary>
     Waiting,
 }
 
@@ -52,9 +52,9 @@ public enum AssistEvent : byte
 /// The aimlock's rules, independent of the game (the predecessor's magnet, without moving the player's mouse). The button
 /// switches the mode on and off. While on, it follows the target nearest the cursor — within <see cref="CaptureRadius"/>
 /// on screen and <see cref="CaptureAngle"/> of the cursor's direction, with a shot that reaches it — and moves to another
-/// target when the cursor gets clearly nearer to it. Pulling the mouse <see cref="ReleasePull"/> away from the followed
-/// target lets it go, and it is not taken again until the cursor has left its capture zone (and at least
-/// <see cref="RecaptureDelay"/> has passed), so the player can leave it. Without a
+/// target when the cursor gets clearly nearer to it. The cursor kept <see cref="ReleaseDistance"/> away from the followed
+/// target for <see cref="ReleaseHold"/> lets it go (never while the player fires), and it is not taken again until the
+/// cursor has left its capture zone (and at least <see cref="RecaptureDelay"/> has passed), so the player can leave it. Without a
 /// solution the barrel is left to the cursor; after <see cref="LostGrace"/> the target is dropped.
 /// </summary>
 public sealed class AimAssist
@@ -65,8 +65,16 @@ public sealed class AimAssist
     /// <summary>Angle between the cursor's and the target's direction within which a target is taken, radians (14°).</summary>
     public const float CaptureAngle = 0.2443f;
 
-    /// <summary>Mouse travel away from the followed target that lets it go, reference pixels.</summary>
-    public const float ReleasePull = 80f;
+    /// <summary>
+    /// How far the cursor must be from the followed target (from its body, on screen) to let it go, reference pixels. Where
+    /// the cursor is, not how far the mouse travelled: the travel was summed tick by tick from the mouse position, less the
+    /// ease the aimlock gave it, and what the ease left over (the game reading the mouse a tick or a scale away from where it
+    /// was set) added up into releases with the target standing still and the player not touching the mouse.
+    /// </summary>
+    public const float ReleaseDistance = 160f;
+
+    /// <summary>How long the cursor must stay that far before the target is let go, seconds: a flick past it is no release.</summary>
+    public const double ReleaseHold = 0.15;
 
     /// <summary>A target the player let go is not taken again for this long, seconds.</summary>
     public const double RecaptureDelay = 0.3;
@@ -74,13 +82,16 @@ public sealed class AimAssist
     /// <summary>How long a followed target keeps its place without a solution, seconds.</summary>
     public const double LostGrace = 0.25;
 
+    /// <summary>How long a target without a solution is kept while the player is firing at it, seconds.</summary>
+    public const double FiringGrace = 1.0;
+
     /// <summary>Another target takes over only under this score…</summary>
     public const float SwitchScore = 0.45f;
 
     /// <summary>…and under this fraction of the followed target's score.</summary>
     public const float SwitchAdvantage = 0.6f;
 
-    private float pull;
+    private double awaySince = double.NaN;
     private double lastSolutionAt;
     private int releasedId = -1;
     private double releasedAt = double.NegativeInfinity;
@@ -96,9 +107,6 @@ public sealed class AimAssist
 
     /// <summary>True when the barrel should be steered onto the target's lead this tick.</summary>
     public bool Steering => Phase == AssistPhase.Following;
-
-    /// <summary>How far the player has pulled away from the followed target, 0–1 of the release distance (HUD feedback).</summary>
-    public float PullFraction => TargetId < 0 ? 0f : Math.Clamp(pull / ReleasePull, 0f, 1f);
 
     /// <summary>
     /// 0 on the cursor, 1 at the edge of the capture zone (the larger of the screen and angle ratios); infinity outside it or
@@ -117,9 +125,11 @@ public sealed class AimAssist
     /// <summary>Advances one tick.</summary>
     /// <param name="toggle">The aimlock button was pressed this tick.</param>
     /// <param name="candidates">Hostile, living targets this tick.</param>
-    /// <param name="pullAway">The player's own mouse movement this tick away from the followed target (negative toward it), reference pixels.</param>
     /// <param name="now">Game time, seconds.</param>
-    public AssistEvent Update(bool toggle, ReadOnlySpan<LockCandidate> candidates, float pullAway, double now)
+    /// <param name="firing">The player is firing: a target that loses its solution for a moment (a recoil, a round in the
+    /// way) is kept for <see cref="FiringGrace"/>; one that dies or vanishes still goes at once.</param>
+    /// <param name="shown">The target the guide shows (its marker), taken first on a capture so a press takes what the player sees; -1 for none.</param>
+    public AssistEvent Update(bool toggle, ReadOnlySpan<LockCandidate> candidates, double now, bool firing = false, int shown = -1)
     {
         if (releasedId >= 0 && now - releasedAt >= RecaptureDelay)
         {
@@ -137,7 +147,7 @@ public sealed class AimAssist
                 return AssistEvent.TurnedOff;
             }
             Phase = AssistPhase.Searching;
-            Capture(candidates, now);
+            Capture(candidates, now, shown);
             return AssistEvent.TurnedOn;
         }
         if (!Active)
@@ -146,7 +156,7 @@ public sealed class AimAssist
         }
         if (TargetId < 0)
         {
-            return Capture(candidates, now) ? AssistEvent.Captured : AssistEvent.None;
+            return Capture(candidates, now, shown) ? AssistEvent.Captured : AssistEvent.None;
         }
 
         int index = IndexOf(candidates, TargetId);
@@ -155,21 +165,30 @@ public sealed class AimAssist
             Drop();
             return AssistEvent.Lost;
         }
-        pull = MathF.Max(0f, pull + pullAway);
-        if (pull >= ReleasePull)
+        LockCandidate current = candidates[index];
+        // The player takes the cursor away and keeps it there: let go. Firing at it, never.
+        float away = current.CursorDistance;
+        if (firing || away < ReleaseDistance)
+        {
+            awaySince = double.NaN;
+        }
+        else if (double.IsNaN(awaySince))
+        {
+            awaySince = now;
+        }
+        else if (now - awaySince >= ReleaseHold)
         {
             releasedId = TargetId;
             releasedAt = now;
             Drop();
             return AssistEvent.Released;
         }
-        LockCandidate current = candidates[index];
         if (current.HasSolution)
         {
             lastSolutionAt = now;
             Phase = AssistPhase.Following;
         }
-        else if (now - lastSolutionAt > LostGrace)
+        else if (now - lastSolutionAt > (firing ? FiringGrace : LostGrace))
         {
             Drop();
             return AssistEvent.Lost;
@@ -195,9 +214,14 @@ public sealed class AimAssist
         Phase = AssistPhase.Off;
     }
 
-    private bool Capture(ReadOnlySpan<LockCandidate> candidates, double now)
+    /// <summary>
+    /// Takes the target the guide shows (<paramref name="shown"/>) when a shot reaches it within the capture zone, so a
+    /// press takes what the player sees; else the best (<see cref="Best"/>).
+    /// </summary>
+    private bool Capture(ReadOnlySpan<LockCandidate> candidates, double now, int shown)
     {
-        int best = Best(candidates, -1, out _);
+        int seen = shown >= 0 ? IndexOf(candidates, shown) : -1;
+        int best = seen >= 0 && float.IsFinite(Score(candidates[seen])) && candidates[seen].Id != releasedId ? seen : Best(candidates, -1, out _);
         if (best < 0)
         {
             return false;
@@ -210,14 +234,14 @@ public sealed class AimAssist
     {
         TargetId = candidate.Id;
         lastSolutionAt = now;
-        pull = 0f;
+        awaySince = double.NaN;
         Phase = AssistPhase.Following;
     }
 
     private void Drop()
     {
         TargetId = -1;
-        pull = 0f;
+        awaySince = double.NaN;
         if (Phase != AssistPhase.Off)
         {
             Phase = AssistPhase.Searching;

@@ -1,5 +1,5 @@
 using System.Numerics;
-using Barohaka.Core.Geometry;
+using Barohaka.Core.Layout;
 using Barohaka.Tests.Runner;
 
 namespace Barohaka.Tests.Core;
@@ -125,5 +125,14 @@ public static class LabelTests
         Check.Equal(-49f, board.Place(new Vector2(20f, 105f), new Vector2(120f, 125f), below: false, gap: 2f), "over both: 56..76");
         // A label under its mark moves down instead.
         Check.Equal(7f, board.Place(new Vector2(0f, 115f), new Vector2(100f, 135f), below: true, gap: 2f), "under the first: 122..142");
+    }
+
+    [Test]
+    public static void Board_KeepsAHeldBoxWhereItIs_AndLaterLabelsClearIt()
+    {
+        var board = new LabelBoard();
+        board.Hold(new Vector2(0f, 100f), new Vector2(100f, 120f));
+        Check.Equal(1, board.Count);
+        Check.Equal(-32f, board.Place(new Vector2(50f, 110f), new Vector2(150f, 130f), below: false, gap: 2f), "over the held box: 78..98");
     }
 }

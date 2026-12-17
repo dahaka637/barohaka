@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The Barohaka headset (docs/adr/0014): a radio headset with the vision of Barohaka's public edition. Its art is
      barohaka.png, built by tools/art/visor_atlas.py from art/visor: worn (0,0,256,256: the head cell at twice its
-     resolution, so scale 0.5 over the head's own), icon (256,0,128,128), on the floor (256,128,64,64). -->
+     resolution, so scale 0.5 over the head's own), icon (256,0,128,128), on the floor (256,128,64,64: the worn art, as the game's headset). -->
 <Items>
   <Item name="" identifier="barohaka" scale="0.5" category="Equipment" tags="smallitem,mobileradio" description="" cargocontaineridentifier="metalcrate" impactsoundtag="impact_metal_light">
     <PreferredContainer primary="crewcab" secondary="divingcab,outpostdivingcab"/>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Copies the game's assemblies the mod compiles against, writes the mod-list package and installs it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Barohaka.Packager</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The game ships Mono.Cecil; using its copy adds no NuGet dependency. -->
+    <Reference Include="Mono.Cecil" Condition="Exists('$(GameDir)Mono.Cecil.dll')"><HintPath>$(GameDir)Mono.Cecil.dll</HintPath></Reference>
+    <!-- Outside a game folder (continuous integration), the same version from NuGet. -->
+    <PackageReference Include="Mono.Cecil" Version="0.11.6" Condition="!Exists('$(GameDir)Mono.Cecil.dll')" />
+  </ItemGroup>
+</Project>

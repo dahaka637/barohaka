@@ -62,7 +62,9 @@ public sealed class SectionStats
         {
             sum += scratch[i];
         }
-        return (sum / count, scratch[Math.Min(count - 1, (int)(count * 0.95f))], scratch[count - 1]);
+        // Nearest rank: the smallest sample with at least 95% of them at or below it.
+        int rank = (int)MathF.Ceiling(count * 0.95f);
+        return (sum / count, scratch[Math.Max(rank, 1) - 1], scratch[count - 1]);
     }
 }
 

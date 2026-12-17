@@ -62,15 +62,4 @@ public static class AreaGroup
             members[farthest] = members[--count];
         }
     }
-
-    /// <summary>How many of <paramref name="at"/> lie within <paramref name="radius"/> of <paramref name="center"/>.</summary>
-    public static int Count(ReadOnlySpan<Vector2> at, Vector2 center, float radius)
-    {
-        int count = 0;
-        foreach (Vector2 point in at)
-        {
-            count += Vector2.Distance(point, center) <= radius ? 1 : 0;
-        }
-        return count;
-    }
 }

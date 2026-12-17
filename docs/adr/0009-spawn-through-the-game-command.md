@@ -1,6 +1,6 @@
 # ADR-0009 — Spawn through the game's own command and permissions
 
-- **Status:** Superseded by [ADR-0011](0011-own-console-commands.md) (0.4.46).
+- **Status:** Moved to Dahaka Utilities with the special edition (ADR-0019, 2026-12-17).
 - **Context:** The spawn menu must work for the host and must never become a backdoor on servers with friends. A custom
   network protocol needs Barohaka on the server, a handshake (a vanilla peer logs unknown plugin packets as errors) and its
   own permission model.

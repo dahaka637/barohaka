@@ -5,43 +5,46 @@ using Barohaka.Tests.Fixtures;
 namespace Barohaka.GameTests;
 
 /// <summary>
-/// Loads game assemblies into their own context: Barotrauma.dll (and DedicatedServer.dll) from a chosen folder (baseline
-/// or stage), everything else from the game folder, and the built mod from build/.
+/// Loads the game's assemblies from .gameref (the copy the mod compiles against) and the built mod from build/, in their
+/// own context, as the game's plugin loader would (what those load in turn comes from the game folder); the framework comes from the test runtime, as it does in the game.
 /// </summary>
 public sealed class GameContext : AssemblyLoadContext
 {
-    private readonly string primary;
-    private readonly string game;
+    private readonly string? primary;
 
-    public GameContext(string name, string primaryFolder) : base(name, isCollectible: false)
+    /// <summary>A context of its own; <paramref name="primary"/>, when given, is searched first (a game of another shape).</summary>
+    public GameContext(string name, string? primary = null) : base(name, isCollectible: false) => this.primary = primary;
+
+    /// <summary>The client's world: Barotrauma.dll and the client build.</summary>
+    public static GameContext Instance { get; } = new("client");
+
+    /// <summary>The server's world, apart, as on a dedicated server: DedicatedServer.dll and the server build.</summary>
+    public static GameContext ServerSide { get; } = new("server");
+
+    public static Assembly Client => Instance.Load("Barohaka.Client.dll");
+
+    public static Assembly Server => ServerSide.Load("Barohaka.Server.dll");
+
+    public Assembly Load(string fileName)
     {
-        primary = primaryFolder;
-        game = Path.GetFullPath(Path.Combine(Repo.Root, "..", ".."));
+        string path = Locate(fileName) ?? throw new FileNotFoundException(fileName);
+        return Assemblies.FirstOrDefault(a => a.Location == path) ?? LoadFromAssemblyPath(path);
     }
-
-    public static GameContext Baseline { get; } = new("baseline", Repo.Path(".baseline"));
-
-    public Assembly Load(string fileName) => LoadFromAssemblyPath(Locate(fileName) ?? throw new FileNotFoundException(fileName));
 
     protected override Assembly? Load(AssemblyName name)
     {
         string? path = Locate(name.Name + ".dll");
-        // Framework assemblies come from the test runtime, like the game's own .NET does at run time.
-        return path is null || IsFramework(name.Name!) ? null : LoadFromAssemblyPath(path);
+        return path is null || IsFramework(name.Name!) ? null : Assemblies.FirstOrDefault(a => a.Location == path) ?? LoadFromAssemblyPath(path);
     }
 
-    private string? Locate(string fileName)
-    {
-        foreach (string folder in new[] { primary, Repo.Path("build", "Client"), Repo.Path("build", "Server"), game })
-        {
-            string candidate = Path.Combine(folder, fileName);
-            if (File.Exists(candidate))
-            {
-                return candidate;
-            }
-        }
-        return null;
-    }
+    /// <summary>The game folder, for what the referenced assemblies themselves load (Harmony's MonoMod).</summary>
+    private static string Game => Path.GetFullPath(Path.Combine(Repo.Root, "..", ".."));
+
+    private string? Locate(string fileName) =>
+        new[] { primary, Repo.Path("build", "Client"), Repo.Path("build", "Server"), Repo.Path(".gameref"), Game }
+            .OfType<string>()
+            .Select(folder => Path.Combine(folder, fileName))
+            .FirstOrDefault(File.Exists);
 
     private static bool IsFramework(string name) =>
         name.StartsWith("System.", StringComparison.Ordinal) && name != "System.Collections.Immutable"

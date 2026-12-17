@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Tests against the real game assemblies (baseline and staged), in process, without starting the game. -->
+  <!-- Tests against the real game assemblies (.gameref) and the built mod (build/), in process, without starting the game. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
@@ -8,8 +8,16 @@
   <ItemGroup>
     <Compile Include="../Barohaka.Tests/Runner/*.cs" LinkBase="Runner" />
     <Compile Include="../Barohaka.Tests/Fixtures/Repo.cs" LinkBase="Fixtures" />
-    <!-- The mod-list package's retargeting, tested against a Windows-shaped game (WindowsClientTests). -->
-    <Compile Include="../../tools/Barohaka.Installer/ModPackage.cs" LinkBase="Installer" />
-    <Reference Include="Mono.Cecil"><HintPath>$(GameDir)Mono.Cecil.dll</HintPath></Reference>
+    <!-- The package's writing and Windows retargeting, tested against the game's assemblies. -->
+    <Compile Include="../../tools/Barohaka.Packager/ModPackage.cs" LinkBase="Packager" />
+    <Compile Include="../../tools/Barohaka.Packager/Files.cs" LinkBase="Packager" />
+    <Compile Include="../../tools/Barohaka.Packager/Commands.cs" LinkBase="Packager" />
+    <Reference Include="Mono.Cecil"><HintPath>$(GameRefDir)Mono.Cecil.dll</HintPath></Reference>
+    <!-- The throw simulator, flown here against the game's own physics engine (its test is not in the product). -->
+    <Compile Include="../../src/Barohaka.Game/Client/World/Throws/ThrowTypes.cs;../../src/Barohaka.Game/Client/World/Throws/ThrowSimulator.cs" LinkBase="Throws" />
+    <Compile Include="../../src/Barohaka.Game/Shared/World/RayPick.cs" LinkBase="World" />
+    <ProjectReference Include="../../src/Barohaka.Core/Barohaka.Core.csproj" />
+    <Reference Include="Farseer.NetStandard"><HintPath>$(GameRefDir)Farseer.NetStandard.dll</HintPath></Reference>
+    <Reference Include="XNATypes"><HintPath>$(GameRefDir)XNATypes.dll</HintPath></Reference>
   </ItemGroup>
 </Project>

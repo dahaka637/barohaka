@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Pure domain: references only the BCL (verified by ArchitectureTests). Never the game, Harmony or MonoGame. -->
+  <!-- The pure core: the base class library only. Compiled into both mod assemblies; this project exists for the tests. -->
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <RootNamespace>Barohaka.Core</RootNamespace>

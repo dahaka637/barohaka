@@ -15,7 +15,7 @@
 - **Amendment (0.4.16, at the player's request):** while the aimlock follows a target, the player's cursor also eases
   gently toward the target's marker (at most a few pixels a tick, and never while a menu is open), so the hand keeps up
   with a moving target instead of drifting off it. The barrel is still steered only through the aim input above; the
-  player's own movement always wins, and the eased part is not counted as the player pulling away. The anti-goal stays:
+  player's own movement always wins; the target is let go when the cursor stays well off it (03 §6), never by summing the mouse's travel, which the ease made unreliable. The anti-goal stays:
   the lock never fights the player's hand.
 - **Amendment (0.4.24):** handheld firearms get the same lock, through the same aim input.
 - **Amendment (2026-12-16, recording 0.4.13):** the first amendment's waiting on the best reachable angle no longer

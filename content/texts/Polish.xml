@@ -1,0 +1,130 @@
+<?xml version='1.0' encoding='utf-8'?>
+<infotexts language="Polish" nowhitespace="false" translatedname="Polski">
+  <entityname.barohaka>Wizjer taktyczny Barohaka</entityname.barohaka>
+  <entitydescription.barohaka>Inteligentny wizjer bojowy z noktowizją, śledzeniem zagrożeń, mapą taktyczną i wspomaganiem celowania.</entitydescription.barohaka>
+  <afflictionname.barohaka_enhancedvision>Ulepszone widzenie</afflictionname.barohaka_enhancedvision>
+  <afflictiondescription.barohaka_enhancedvision>Widzenie i celowanie ulepszone przez wizjer taktyczny.</afflictiondescription.barohaka_enhancedvision>
+  <disembarkperk.barohakavisors>Wizjery Barohaka</disembarkperk.barohakavisors>
+  <disembarkperkdescription.barohakavisors>Okręt wiezie wizjer taktyczny Barohaka dla każdego członka załogi.</disembarkperkdescription.barohakavisors>
+  <barohaka.aim.lock.tracking>NAMIERZONO</barohaka.aim.lock.tracking>
+  <barohaka.aim.lock.holding>CZEKA</barohaka.aim.lock.holding>
+  <barohaka.aim.lock.nothing>Brak celu</barohaka.aim.lock.nothing>
+  <barohaka.aim.lock.lost>Utracono cel</barohaka.aim.lock.lost>
+  <barohaka.aim.lockstate.on>NAMIERZANIE WŁ.</barohaka.aim.lockstate.on>
+  <barohaka.aim.lockstate.off>NAMIERZANIE WYŁ.</barohaka.aim.lockstate.off>
+  <barohaka.aim.status.outofrange>Poza zasięgiem</barohaka.aim.status.outofrange>
+  <barohaka.aim.status.outsidearc>Poza zakresem obrotu</barohaka.aim.status.outsidearc>
+  <barohaka.aim.status.blocked>Zasłonięty</barohaka.aim.status.blocked>
+  <barohaka.aim.status.outrun>Szybszy niż pocisk</barohaka.aim.status.outrun>
+  <barohaka.aim.status.unsupported>Nie do przewidzenia</barohaka.aim.status.unsupported>
+  <barohaka.aim.reloading>PRZEŁADOWYWANIE</barohaka.aim.reloading>
+  <barohaka.aim.noammo>BRAK AMUNICJI</barohaka.aim.noammo>
+  <barohaka.aim.nopower>BRAK ZASILANIA</barohaka.aim.nopower>
+  <barohaka.hazard.current>Prąd</barohaka.hazard.current>
+  <barohaka.hazard.web>Sieć (trzyma kadłub)</barohaka.hazard.web>
+  <barohaka.hazard.vent>Źródło hydrotermalne</barohaka.hazard.vent>
+  <barohaka.hazard.spores>Zarodniki</barohaka.hazard.spores>
+  <barohaka.hazard.damage>Strefa obrażeń</barohaka.hazard.damage>
+  <barohaka.unit.meters>{0} m</barohaka.unit.meters>
+  <barohaka.unit.seconds>{0} s</barohaka.unit.seconds>
+  <barohaka.console.status.help>barohaka: pokazuje stan każdego modułu Barohaka; 'barohaka reset' ponownie włącza moduły zatrzymane po błędach.</barohaka.console.status.help>
+  <barohaka.aim.status.tooclose>Za blisko</barohaka.aim.status.tooclose>
+  <barohaka.settings.section.aim>Broń</barohaka.settings.section.aim>
+  <barohaka.settings.section.hud>Nakładka</barohaka.settings.section.hud>
+  <barohaka.settings.section.map>Mapa i sonar</barohaka.settings.section.map>
+  <barohaka.settings.aim.predict>Znaczniki przewidywania</barohaka.settings.aim.predict>
+  <barohaka.settings.aim.predict.tooltip>Narożniki na wrogich kontaktach i pierścień, gdzie celować, podczas obsługi działka.</barohaka.settings.aim.predict.tooltip>
+  <barohaka.settings.aim.trajectory>Linia lufy</barohaka.settings.aim.trajectory>
+  <barohaka.settings.aim.trajectory.tooltip>Delikatna przerywana linia wzdłuż obecnej linii strzału lufy.</barohaka.settings.aim.trajectory.tooltip>
+  <barohaka.settings.hud.scale>Rozmiar nakładki</barohaka.settings.hud.scale>
+  <barohaka.settings.hud.opacity>Przezroczystość nakładki</barohaka.settings.hud.opacity>
+  <barohaka.settings.hud.arrows>Strzałki zagrożeń</barohaka.settings.hud.arrows>
+  <barohaka.settings.hud.arrows.tooltip>Szewrony na krawędzi ekranu w stronę wrogich kontaktów poza widokiem. Widoczne przy otwartej mapie.</barohaka.settings.hud.arrows.tooltip>
+  <barohaka.settings.hud.tracers>Smugi pocisków</barohaka.settings.hud.tracers>
+  <barohaka.settings.hud.tracers.tooltip>Krótkie, zanikające smugi lecących pocisków na ekranie, w kolorze strzelającego: zielony dla twojej strony, czerwony dla wrogów, szary dla pozostałych. Tylko przy włączonym inteligentnym widzeniu.</barohaka.settings.hud.tracers.tooltip>
+  <barohaka.settings.hud.grenades>Ostrzeżenia o granatach</barohaka.settings.hud.grenades>
+  <barohaka.settings.hud.grenades.tooltip>Każdy uzbrojony granat w pobliżu pokazuje pozostały czas i zasięg wybuchu (na czerwono, gdy jesteś w nim); podczas celowania przedmiotem do rzucania rysowany jest przewidywany tor lotu wraz z odbiciami. Tylko przy włączonym inteligentnym widzeniu.</barohaka.settings.hud.grenades.tooltip>
+  <barohaka.settings.hud.doors>Zamknięte drzwi</barohaka.settings.hud.doors>
+  <barohaka.settings.hud.doors.tooltip>Przy włączonym inteligentnym widzeniu dyskretne oznaczenie zamkniętej części każdych widocznych drzwi i włazu, malejące w miarę otwierania.</barohaka.settings.hud.doors.tooltip>
+  <barohaka.settings.sonar.enhanced>Ulepszony sonar</barohaka.settings.sonar.enhanced>
+  <barohaka.settings.sonar.enhanced.tooltip>Teren, kadłuby, kontakty i cele rysowane na ekranie sonaru.</barohaka.settings.sonar.enhanced.tooltip>
+  <barohaka.settings.map.corner>Położenie mapy</barohaka.settings.map.corner>
+  <barohaka.settings.corner.TopLeft>U góry po lewej</barohaka.settings.corner.TopLeft>
+  <barohaka.settings.corner.TopRight>U góry po prawej</barohaka.settings.corner.TopRight>
+  <barohaka.settings.corner.BottomLeft>Na dole po lewej</barohaka.settings.corner.BottomLeft>
+  <barohaka.settings.corner.BottomRight>Na dole po prawej</barohaka.settings.corner.BottomRight>
+  <barohaka.settings.aim.zoom>Oddalenie przy działkach</barohaka.settings.aim.zoom>
+  <barohaka.settings.aim.handZoom>Oddalenie przy broni ręcznej</barohaka.settings.aim.handZoom>
+  <barohaka.settings.aim.zoom.default>Domyślne gry</barohaka.settings.aim.zoom.default>
+  <barohaka.aim.lock.released>Puszczony</barohaka.aim.lock.released>
+  <barohaka.settings.aim.targets>Cele celowania</barohaka.settings.aim.targets>
+  <barohaka.settings.aim.targets.Hostile>Tylko wrogowie</barohaka.settings.aim.targets.Hostile>
+  <barohaka.settings.aim.targets.HostileAndNeutral>Wrogowie i neutralni</barohaka.settings.aim.targets.HostileAndNeutral>
+  <barohaka.settings.aim.targets.All>Wszyscy (także sojusznicy)</barohaka.settings.aim.targets.All>
+  <barohaka.aim.danger>NIEBEZPIECZEŃSTWO: wybuch może uszkodzić konstrukcję, w której jesteś</barohaka.aim.danger>
+  <barohaka.settings.camera.sight>Widzenie</barohaka.settings.camera.sight>
+  <barohaka.hazard.gas>Gaz (wysysa tlen)</barohaka.hazard.gas>
+  <barohaka.vision.title>INTELIGENTNE WIDZENIE</barohaka.vision.title>
+  <barohaka.vision.hostiles>wrogów w zasięgu: {0}</barohaka.vision.hostiles>
+  <barohaka.vision.light>ŚWIATŁO</barohaka.vision.light>
+  <barohaka.vision.light.shadow>CIEŃ</barohaka.vision.light.shadow>
+  <barohaka.vision.light.dim>PÓŁMROK</barohaka.vision.light.dim>
+  <barohaka.vision.light.lit>WIDOCZNY</barohaka.vision.light.lit>
+  <barohaka.vision.inside>W STREFIE: {0}</barohaka.vision.inside>
+  <barohaka.grenade.alert>GRANAT {0}</barohaka.grenade.alert>
+  <barohaka.intel.bomb>UZBROJONY</barohaka.intel.bomb>
+  <barohaka.intel.bomb.seconds>{0} s</barohaka.intel.bomb.seconds>
+  <barohaka.intel.bomb.empty>pusty</barohaka.intel.bomb.empty>
+  <barohaka.intel.where.floor>na podłodze</barohaka.intel.where.floor>
+  <barohaka.intel.where.in>w: {0}</barohaka.intel.where.in>
+  <barohaka.intel.where.with>ma go {0}</barohaka.intel.where.with>
+  <barohaka.intel.where.body>przy ciele: {0}</barohaka.intel.where.body>
+  <barohaka.intel.rebel>BUNTOWNIK</barohaka.intel.rebel>
+  <barohaka.intel.traitor>ZDRAJCA</barohaka.intel.traitor>
+  <barohaka.intel.kind.fetch>ODZYSKAJ</barohaka.intel.kind.fetch>
+  <barohaka.intel.kind.collect>ZBIERZ</barohaka.intel.kind.collect>
+  <barohaka.intel.kind.destroy>ZNISZCZ</barohaka.intel.kind.destroy>
+  <barohaka.intel.kind.kill>ZABIJ</barohaka.intel.kind.kill>
+  <barohaka.intel.kind.rescue>URATUJ</barohaka.intel.kind.rescue>
+  <barohaka.intel.kind.scan>ZESKANUJ</barohaka.intel.kind.scan>
+  <barohaka.intel.kind.fix>URUCHOM</barohaka.intel.kind.fix>
+  <barohaka.aim.status.ownHull>WŁASNY KADŁUB</barohaka.aim.status.ownHull>
+  <barohaka.settings.aim.handLine>Linia broni ręcznej</barohaka.settings.aim.handLine>
+  <barohaka.settings.aim.handLine.tooltip>Dyskretna przerywana linia wzdłuż lufy broni ręcznej bez specjalnego widzenia (z nim linię strzału pokazuje laser IR). Wieżyczki i broń z przewidywaniem zachowują swój tor.</barohaka.settings.aim.handLine.tooltip>
+  <barohaka.hostility.reset>Wyzeruj celową wrogość</barohaka.hostility.reset>
+  <barohaka.hostility.reset.button>Przebacz ({0})</barohaka.hostility.reset.button>
+  <barohaka.hostility.lasting>{0} jest wrogi: wciąż cię atakuje</barohaka.hostility.lasting>
+  <barohaka.hostility.lasting.mine>{0} jest wrogi: wciąż go atakowałeś</barohaka.hostility.lasting.mine>
+  <barohaka.hostility.cleared>Celowa wrogość wyzerowana: sojusznicy znów są przyjaźni</barohaka.hostility.cleared>
+  <barohaka.settings.section.keys>Klawisze</barohaka.settings.section.keys>
+  <barohaka.settings.key.menu>Szybkie opcje / wolna kamera</barohaka.settings.key.menu>
+  <barohaka.settings.key.menu.public>Szybkie opcje</barohaka.settings.key.menu.public>
+  <barohaka.settings.key.lock>Namierzanie</barohaka.settings.key.lock>
+  <barohaka.settings.key.map>Mapa taktyczna</barohaka.settings.key.map>
+  <barohaka.settings.key.range>Zasięg mapy</barohaka.settings.key.range>
+  <barohaka.settings.key.sight>Inteligentne widzenie</barohaka.settings.key.sight>
+  <barohaka.settings.keys.tooltip>Kliknij, a potem naciśnij klawisz (jeśli chcesz, z Ctrl, Shift lub Alt) albo środkowy, 4. lub 5. przycisk myszy. Esc anuluje.</barohaka.settings.keys.tooltip>
+  <barohaka.settings.keys.press>Naciśnij klawisz…</barohaka.settings.keys.press>
+  <barohaka.quick.title>Szybkie opcje</barohaka.quick.title>
+  <barohaka.quick.keys>{0} lub Esc zamyka  ·  prawy przycisk cofa</barohaka.quick.keys>
+  <barohaka.quick.more>Klawisze i reszta: Ustawienia › Barohaka</barohaka.quick.more>
+  <barohaka.quick.more.mod>Klawisze i rozmiar znaczników: Ustawienia › Ustawienia modyfikacji › Barohaka</barohaka.quick.more.mod>
+  <barohaka.quick.section.sight>Widzenie</barohaka.quick.section.sight>
+  <barohaka.quick.section.hostility>Wrogość</barohaka.quick.section.hostility>
+  <barohaka.settings.aim.lockAlways>Namierzanie zawsze włączone</barohaka.settings.aim.lockAlways>
+  <barohaka.settings.aim.lockAlways.tooltip>Namierzanie włącza się samo, gdy może działać (inteligentne widzenie włączone, w ręku broń, którą prowadzi); jego klawisz nic wtedy nie robi. Wyłączone: klawisz je włącza i wyłącza.</barohaka.settings.aim.lockAlways.tooltip>
+  <barohaka.aim.lockstate.vision>NAMIERZANIE TYLKO Z INTELIGENTNYM WIDZENIEM</barohaka.aim.lockstate.vision>
+  <barohaka.visor.needed>Załóż wizjer taktyczny Barohaka, aby używać wizji.</barohaka.visor.needed>
+  <barohaka.aim.reloading.seconds>PRZEŁADOWYWANIE {0} s</barohaka.aim.reloading.seconds>
+  <barohaka.aim.status.blockedby>Zasłonięty: {0}</barohaka.aim.status.blockedby>
+  <barohaka.structure.own>własny kadłub</barohaka.structure.own>
+  <barohaka.structure.ownteam>sojuszniczy kadłub</barohaka.structure.ownteam>
+  <barohaka.structure.outpost>placówka</barohaka.structure.outpost>
+  <barohaka.structure.wreck>wrak</barohaka.structure.wreck>
+  <barohaka.structure.ruin>ruiny</barohaka.structure.ruin>
+  <barohaka.structure.beacon>stacja nawigacyjna</barohaka.structure.beacon>
+  <barohaka.structure.other>okręt podwodny</barohaka.structure.other>
+  <barohaka.quick.section.mod>Barohaka</barohaka.quick.section.mod>
+  <barohaka.quick.retry>Moduły zatrzymane po błędach</barohaka.quick.retry>
+  <barohaka.quick.retry.button>Spróbuj ponownie ({0})</barohaka.quick.retry.button>
+</infotexts>

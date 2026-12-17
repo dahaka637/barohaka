@@ -1,0 +1,130 @@
+<?xml version='1.0' encoding='utf-8'?>
+<infotexts language="Russian" nowhitespace="false" translatedname="Русский">
+  <entityname.barohaka>Тактический визор Barohaka</entityname.barohaka>
+  <entitydescription.barohaka>Умный боевой визор с ночным зрением, отслеживанием угроз, тактической картой и помощью в прицеливании.</entitydescription.barohaka>
+  <afflictionname.barohaka_enhancedvision>Улучшенное зрение</afflictionname.barohaka_enhancedvision>
+  <afflictiondescription.barohaka_enhancedvision>Зрение и прицеливание улучшены тактическим визором.</afflictiondescription.barohaka_enhancedvision>
+  <disembarkperk.barohakavisors>Визоры Barohaka</disembarkperk.barohakavisors>
+  <disembarkperkdescription.barohakavisors>На подлодке есть тактический визор Barohaka для каждого члена экипажа.</disembarkperkdescription.barohakavisors>
+  <barohaka.aim.lock.tracking>ЗАХВАТ</barohaka.aim.lock.tracking>
+  <barohaka.aim.lock.holding>ОЖИДАНИЕ</barohaka.aim.lock.holding>
+  <barohaka.aim.lock.nothing>Нет цели</barohaka.aim.lock.nothing>
+  <barohaka.aim.lock.lost>Захват потерян</barohaka.aim.lock.lost>
+  <barohaka.aim.lockstate.on>ЗАХВАТ ВКЛ</barohaka.aim.lockstate.on>
+  <barohaka.aim.lockstate.off>ЗАХВАТ ВЫКЛ</barohaka.aim.lockstate.off>
+  <barohaka.aim.status.outofrange>Вне досягаемости</barohaka.aim.status.outofrange>
+  <barohaka.aim.status.outsidearc>Вне сектора</barohaka.aim.status.outsidearc>
+  <barohaka.aim.status.blocked>Препятствие</barohaka.aim.status.blocked>
+  <barohaka.aim.status.outrun>Быстрее снаряда</barohaka.aim.status.outrun>
+  <barohaka.aim.status.unsupported>Не предсказать</barohaka.aim.status.unsupported>
+  <barohaka.aim.reloading>ПЕРЕЗАРЯДКА</barohaka.aim.reloading>
+  <barohaka.aim.noammo>НЕТ БОЕПРИПАСОВ</barohaka.aim.noammo>
+  <barohaka.aim.nopower>НЕТ ПИТАНИЯ</barohaka.aim.nopower>
+  <barohaka.hazard.current>Течение</barohaka.hazard.current>
+  <barohaka.hazard.web>Паутина (держит корпус)</barohaka.hazard.web>
+  <barohaka.hazard.vent>Гидротермальный источник</barohaka.hazard.vent>
+  <barohaka.hazard.spores>Споры</barohaka.hazard.spores>
+  <barohaka.hazard.damage>Опасная зона</barohaka.hazard.damage>
+  <barohaka.unit.meters>{0} м</barohaka.unit.meters>
+  <barohaka.unit.seconds>{0} с</barohaka.unit.seconds>
+  <barohaka.console.status.help>barohaka: показывает состояние каждого модуля Barohaka; 'barohaka reset' снова включает модули, остановленные из-за ошибок.</barohaka.console.status.help>
+  <barohaka.aim.status.tooclose>Слишком близко</barohaka.aim.status.tooclose>
+  <barohaka.settings.section.aim>Оружие</barohaka.settings.section.aim>
+  <barohaka.settings.section.hud>Наложение</barohaka.settings.section.hud>
+  <barohaka.settings.section.map>Карта и сонар</barohaka.settings.section.map>
+  <barohaka.settings.aim.predict>Метки упреждения</barohaka.settings.aim.predict>
+  <barohaka.settings.aim.predict.tooltip>Уголки на враждебных контактах и кольцо, куда целиться, когда вы управляете турелью.</barohaka.settings.aim.predict.tooltip>
+  <barohaka.settings.aim.trajectory>Линия ствола</barohaka.settings.aim.trajectory>
+  <barohaka.settings.aim.trajectory.tooltip>Тонкая пунктирная линия вдоль текущей линии огня ствола.</barohaka.settings.aim.trajectory.tooltip>
+  <barohaka.settings.hud.scale>Размер наложения</barohaka.settings.hud.scale>
+  <barohaka.settings.hud.opacity>Прозрачность наложения</barohaka.settings.hud.opacity>
+  <barohaka.settings.hud.arrows>Стрелки угроз</barohaka.settings.hud.arrows>
+  <barohaka.settings.hud.arrows.tooltip>Шевроны у края экрана в сторону враждебных контактов вне поля зрения. Видны, пока открыта карта.</barohaka.settings.hud.arrows.tooltip>
+  <barohaka.settings.hud.tracers>Трассеры</barohaka.settings.hud.tracers>
+  <barohaka.settings.hud.tracers.tooltip>Короткие затухающие следы летящих снарядов на экране, цвета стрелявшего: зелёный — ваши, красный — враги, серый — остальные. Только при включённом умном зрении.</barohaka.settings.hud.tracers.tooltip>
+  <barohaka.settings.hud.grenades>Предупреждения о гранатах</barohaka.settings.hud.grenades>
+  <barohaka.settings.hud.grenades.tooltip>Над каждой взведённой гранатой рядом — оставшееся время и радиус взрыва (красным, если вы внутри); при прицеливании метательным предметом рисуется предсказанная траектория с отскоками. Только при включённом умном зрении.</barohaka.settings.hud.grenades.tooltip>
+  <barohaka.settings.hud.doors>Закрытые двери</barohaka.settings.hud.doors>
+  <barohaka.settings.hud.doors.tooltip>При включённом умном зрении — неяркая метка на закрытой части каждой видимой двери и люка, уменьшающаяся по мере открытия.</barohaka.settings.hud.doors.tooltip>
+  <barohaka.settings.sonar.enhanced>Улучшенный сонар</barohaka.settings.sonar.enhanced>
+  <barohaka.settings.sonar.enhanced.tooltip>Рельеф, корпуса, контакты и цели поверх экрана сонара.</barohaka.settings.sonar.enhanced.tooltip>
+  <barohaka.settings.map.corner>Положение карты</barohaka.settings.map.corner>
+  <barohaka.settings.corner.TopLeft>Вверху слева</barohaka.settings.corner.TopLeft>
+  <barohaka.settings.corner.TopRight>Вверху справа</barohaka.settings.corner.TopRight>
+  <barohaka.settings.corner.BottomLeft>Внизу слева</barohaka.settings.corner.BottomLeft>
+  <barohaka.settings.corner.BottomRight>Внизу справа</barohaka.settings.corner.BottomRight>
+  <barohaka.settings.aim.zoom>Отдаление у турелей</barohaka.settings.aim.zoom>
+  <barohaka.settings.aim.handZoom>Отдаление у ручного оружия</barohaka.settings.aim.handZoom>
+  <barohaka.settings.aim.zoom.default>Как в игре</barohaka.settings.aim.zoom.default>
+  <barohaka.aim.lock.released>Отпущено</barohaka.aim.lock.released>
+  <barohaka.settings.aim.targets>Цели прицела</barohaka.settings.aim.targets>
+  <barohaka.settings.aim.targets.Hostile>Только враги</barohaka.settings.aim.targets.Hostile>
+  <barohaka.settings.aim.targets.HostileAndNeutral>Враги и нейтральные</barohaka.settings.aim.targets.HostileAndNeutral>
+  <barohaka.settings.aim.targets.All>Все (и союзники)</barohaka.settings.aim.targets.All>
+  <barohaka.aim.danger>ОПАСНО: взрыв может повредить сооружение, в котором вы находитесь</barohaka.aim.danger>
+  <barohaka.settings.camera.sight>Зрение</barohaka.settings.camera.sight>
+  <barohaka.hazard.gas>Газ (выкачивает кислород)</barohaka.hazard.gas>
+  <barohaka.vision.title>УМНОЕ ЗРЕНИЕ</barohaka.vision.title>
+  <barohaka.vision.hostiles>врагов в поле зрения: {0}</barohaka.vision.hostiles>
+  <barohaka.vision.light>СВЕТ</barohaka.vision.light>
+  <barohaka.vision.light.shadow>ТЕНЬ</barohaka.vision.light.shadow>
+  <barohaka.vision.light.dim>ПОЛУМРАК</barohaka.vision.light.dim>
+  <barohaka.vision.light.lit>НА СВЕТУ</barohaka.vision.light.lit>
+  <barohaka.vision.inside>В ЗОНЕ: {0}</barohaka.vision.inside>
+  <barohaka.grenade.alert>ГРАНАТА {0}</barohaka.grenade.alert>
+  <barohaka.intel.bomb>ВЗВЕДЁН</barohaka.intel.bomb>
+  <barohaka.intel.bomb.seconds>{0} с</barohaka.intel.bomb.seconds>
+  <barohaka.intel.bomb.empty>пусто</barohaka.intel.bomb.empty>
+  <barohaka.intel.where.floor>на полу</barohaka.intel.where.floor>
+  <barohaka.intel.where.in>в: {0}</barohaka.intel.where.in>
+  <barohaka.intel.where.with>у {0}</barohaka.intel.where.with>
+  <barohaka.intel.where.body>на теле: {0}</barohaka.intel.where.body>
+  <barohaka.intel.rebel>БУНТОВЩИК</barohaka.intel.rebel>
+  <barohaka.intel.traitor>ПРЕДАТЕЛЬ</barohaka.intel.traitor>
+  <barohaka.intel.kind.fetch>ДОСТАТЬ</barohaka.intel.kind.fetch>
+  <barohaka.intel.kind.collect>СОБРАТЬ</barohaka.intel.kind.collect>
+  <barohaka.intel.kind.destroy>УНИЧТОЖИТЬ</barohaka.intel.kind.destroy>
+  <barohaka.intel.kind.kill>УБИТЬ</barohaka.intel.kind.kill>
+  <barohaka.intel.kind.rescue>СПАСТИ</barohaka.intel.kind.rescue>
+  <barohaka.intel.kind.scan>СКАНИРОВАТЬ</barohaka.intel.kind.scan>
+  <barohaka.intel.kind.fix>ВКЛЮЧИТЬ</barohaka.intel.kind.fix>
+  <barohaka.aim.status.ownHull>СВОЙ КОРПУС</barohaka.aim.status.ownHull>
+  <barohaka.settings.aim.handLine>Линия ручного оружия</barohaka.settings.aim.handLine>
+  <barohaka.settings.aim.handLine.tooltip>Тонкая пунктирная линия вдоль ствола ручного оружия без особого зрения (с ним линию огня показывает ИК-лазер). Турели и оружие с прогнозом сохраняют свою траекторию.</barohaka.settings.aim.handLine.tooltip>
+  <barohaka.hostility.reset>Сбросить намеренную враждебность</barohaka.hostility.reset>
+  <barohaka.hostility.reset.button>Простить ({0})</barohaka.hostility.reset.button>
+  <barohaka.hostility.lasting>{0} враждебен: продолжает нападать на вас</barohaka.hostility.lasting>
+  <barohaka.hostility.lasting.mine>{0} враждебен: вы продолжали нападать</barohaka.hostility.lasting.mine>
+  <barohaka.hostility.cleared>Намеренная враждебность сброшена: союзники снова дружественны</barohaka.hostility.cleared>
+  <barohaka.settings.section.keys>Клавиши</barohaka.settings.section.keys>
+  <barohaka.settings.key.menu>Быстрые настройки / свободная камера</barohaka.settings.key.menu>
+  <barohaka.settings.key.menu.public>Быстрые настройки</barohaka.settings.key.menu.public>
+  <barohaka.settings.key.lock>Захват цели</barohaka.settings.key.lock>
+  <barohaka.settings.key.map>Тактическая карта</barohaka.settings.key.map>
+  <barohaka.settings.key.range>Дальность карты</barohaka.settings.key.range>
+  <barohaka.settings.key.sight>Умное зрение</barohaka.settings.key.sight>
+  <barohaka.settings.keys.tooltip>Нажмите на кнопку, затем на клавишу (можно с Ctrl, Shift или Alt) или на среднюю, 4-ю или 5-ю кнопку мыши. Esc — отмена.</barohaka.settings.keys.tooltip>
+  <barohaka.settings.keys.press>Нажмите клавишу…</barohaka.settings.keys.press>
+  <barohaka.quick.title>Быстрые настройки</barohaka.quick.title>
+  <barohaka.quick.keys>{0} или Esc — закрыть  ·  правый клик — назад</barohaka.quick.keys>
+  <barohaka.quick.more>Клавиши и всё остальное: Настройки › Barohaka</barohaka.quick.more>
+  <barohaka.quick.more.mod>Клавиши и размер меток: Настройки › Настройки модификаций › Barohaka</barohaka.quick.more.mod>
+  <barohaka.quick.section.sight>Зрение</barohaka.quick.section.sight>
+  <barohaka.quick.section.hostility>Враждебность</barohaka.quick.section.hostility>
+  <barohaka.settings.aim.lockAlways>Захват всегда включён</barohaka.settings.aim.lockAlways>
+  <barohaka.settings.aim.lockAlways.tooltip>Захват включается сам, когда может работать (умное зрение включено, в руках оружие, которое он наводит); его клавиша тогда ничего не делает. Выключено: клавиша включает и выключает его.</barohaka.settings.aim.lockAlways.tooltip>
+  <barohaka.aim.lockstate.vision>ЗАХВАТ ТОЛЬКО С УМНЫМ ЗРЕНИЕМ</barohaka.aim.lockstate.vision>
+  <barohaka.visor.needed>Наденьте тактический визор Barohaka, чтобы пользоваться обзором.</barohaka.visor.needed>
+  <barohaka.aim.reloading.seconds>ПЕРЕЗАРЯДКА {0} с</barohaka.aim.reloading.seconds>
+  <barohaka.aim.status.blockedby>Препятствие: {0}</barohaka.aim.status.blockedby>
+  <barohaka.structure.own>свой корпус</barohaka.structure.own>
+  <barohaka.structure.ownteam>союзный корпус</barohaka.structure.ownteam>
+  <barohaka.structure.outpost>аванпост</barohaka.structure.outpost>
+  <barohaka.structure.wreck>обломки</barohaka.structure.wreck>
+  <barohaka.structure.ruin>руины</barohaka.structure.ruin>
+  <barohaka.structure.beacon>маячная станция</barohaka.structure.beacon>
+  <barohaka.structure.other>подлодка</barohaka.structure.other>
+  <barohaka.quick.section.mod>Barohaka</barohaka.quick.section.mod>
+  <barohaka.quick.retry>Модули, остановленные после ошибок</barohaka.quick.retry>
+  <barohaka.quick.retry.button>Повторить ({0})</barohaka.quick.retry.button>
+</infotexts>

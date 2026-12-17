@@ -1,0 +1,130 @@
+<?xml version='1.0' encoding='utf-8'?>
+<infotexts language="Turkish" nowhitespace="false" translatedname="Türkçe">
+  <entityname.barohaka>Barohaka Taktik Vizörü</entityname.barohaka>
+  <entitydescription.barohaka>Gece görüşü, tehdit takibi, taktik harita ve nişan yardımı sunan akıllı savaş vizörü.</entitydescription.barohaka>
+  <afflictionname.barohaka_enhancedvision>Gelişmiş görüş</afflictionname.barohaka_enhancedvision>
+  <afflictiondescription.barohaka_enhancedvision>Taktik vizör görüşü ve nişanı geliştirir.</afflictiondescription.barohaka_enhancedvision>
+  <disembarkperk.barohakavisors>Barohaka Vizörleri</disembarkperk.barohakavisors>
+  <disembarkperkdescription.barohakavisors>Denizaltıda her mürettebat için bir Barohaka Taktik Vizörü bulunur.</disembarkperkdescription.barohakavisors>
+  <barohaka.aim.lock.tracking>KİLİTLİ</barohaka.aim.lock.tracking>
+  <barohaka.aim.lock.holding>BEKLİYOR</barohaka.aim.lock.holding>
+  <barohaka.aim.lock.nothing>Hedef yok</barohaka.aim.lock.nothing>
+  <barohaka.aim.lock.lost>Kilit kaybedildi</barohaka.aim.lock.lost>
+  <barohaka.aim.lockstate.on>KİLİTLEME AÇIK</barohaka.aim.lockstate.on>
+  <barohaka.aim.lockstate.off>KİLİTLEME KAPALI</barohaka.aim.lockstate.off>
+  <barohaka.aim.status.outofrange>Menzil dışında</barohaka.aim.status.outofrange>
+  <barohaka.aim.status.outsidearc>Dönüş açısı dışında</barohaka.aim.status.outsidearc>
+  <barohaka.aim.status.blocked>Engellendi</barohaka.aim.status.blocked>
+  <barohaka.aim.status.outrun>Mermiden hızlı</barohaka.aim.status.outrun>
+  <barohaka.aim.status.unsupported>Tahmin edilemiyor</barohaka.aim.status.unsupported>
+  <barohaka.aim.reloading>DOLDURULUYOR</barohaka.aim.reloading>
+  <barohaka.aim.noammo>MÜHİMMAT YOK</barohaka.aim.noammo>
+  <barohaka.aim.nopower>GÜÇ YOK</barohaka.aim.nopower>
+  <barohaka.hazard.current>Akıntı</barohaka.hazard.current>
+  <barohaka.hazard.web>Ağ (gövdeyi tutar)</barohaka.hazard.web>
+  <barohaka.hazard.vent>Hidrotermal baca</barohaka.hazard.vent>
+  <barohaka.hazard.spores>Sporlar</barohaka.hazard.spores>
+  <barohaka.hazard.damage>Hasar bölgesi</barohaka.hazard.damage>
+  <barohaka.unit.meters>{0} m</barohaka.unit.meters>
+  <barohaka.unit.seconds>{0} sn</barohaka.unit.seconds>
+  <barohaka.console.status.help>barohaka: her Barohaka modülünün durumunu gösterir; 'barohaka reset' hatalar yüzünden durdurulan modülleri yeniden açar.</barohaka.console.status.help>
+  <barohaka.aim.status.tooclose>Çok yakın</barohaka.aim.status.tooclose>
+  <barohaka.settings.section.aim>Silahlar</barohaka.settings.section.aim>
+  <barohaka.settings.section.hud>Katman</barohaka.settings.section.hud>
+  <barohaka.settings.section.map>Harita ve sonar</barohaka.settings.section.map>
+  <barohaka.settings.aim.predict>Tahmin işaretleri</barohaka.settings.aim.predict>
+  <barohaka.settings.aim.predict.tooltip>Bir tareti kullanırken düşman temasların üzerinde köşeler ve nişan alınacak yerde bir halka.</barohaka.settings.aim.predict.tooltip>
+  <barohaka.settings.aim.trajectory>Namlu çizgisi</barohaka.settings.aim.trajectory>
+  <barohaka.settings.aim.trajectory.tooltip>Namlunun mevcut atış hattı boyunca soluk, kesikli bir çizgi.</barohaka.settings.aim.trajectory.tooltip>
+  <barohaka.settings.hud.scale>Katman boyutu</barohaka.settings.hud.scale>
+  <barohaka.settings.hud.opacity>Katman opaklığı</barohaka.settings.hud.opacity>
+  <barohaka.settings.hud.arrows>Tehdit okları</barohaka.settings.hud.arrows>
+  <barohaka.settings.hud.arrows.tooltip>Görüş dışındaki düşman temaslara doğru ekran kenarında oklar. Harita açıkken görünür.</barohaka.settings.hud.arrows.tooltip>
+  <barohaka.settings.hud.tracers>İz mermileri</barohaka.settings.hud.tracers>
+  <barohaka.settings.hud.tracers.tooltip>Ekranda uçuştaki mermilerin kısa, solan izleri, ateş edenin renginde: senin tarafın yeşil, düşmanlar kırmızı, diğerleri gri. Yalnızca akıllı görüş açıkken.</barohaka.settings.hud.tracers.tooltip>
+  <barohaka.settings.hud.grenades>El bombası uyarıları</barohaka.settings.hud.grenades>
+  <barohaka.settings.hud.grenades.tooltip>Yakındaki her kurulu el bombası kalan süreyi ve patlama menzilini gösterir (içindeysen kırmızı); fırlatılabilir bir şeyle nişan alırken sekmeler dahil tahmini yörünge çizilir. Yalnızca akıllı görüş açıkken.</barohaka.settings.hud.grenades.tooltip>
+  <barohaka.settings.hud.doors>Kapalı kapılar</barohaka.settings.hud.doors>
+  <barohaka.settings.hud.doors.tooltip>Akıllı görüş açıkken görünen her kapı ve kapağın kapalı kısmında, açıldıkça küçülen silik bir işaret.</barohaka.settings.hud.doors.tooltip>
+  <barohaka.settings.sonar.enhanced>Gelişmiş sonar</barohaka.settings.sonar.enhanced>
+  <barohaka.settings.sonar.enhanced.tooltip>Sonar ekranının üzerine çizilen arazi, gövdeler, temaslar ve hedefler.</barohaka.settings.sonar.enhanced.tooltip>
+  <barohaka.settings.map.corner>Harita konumu</barohaka.settings.map.corner>
+  <barohaka.settings.corner.TopLeft>Sol üst</barohaka.settings.corner.TopLeft>
+  <barohaka.settings.corner.TopRight>Sağ üst</barohaka.settings.corner.TopRight>
+  <barohaka.settings.corner.BottomLeft>Sol alt</barohaka.settings.corner.BottomLeft>
+  <barohaka.settings.corner.BottomRight>Sağ alt</barohaka.settings.corner.BottomRight>
+  <barohaka.settings.aim.zoom>Taret uzaklaştırması</barohaka.settings.aim.zoom>
+  <barohaka.settings.aim.handZoom>El silahı uzaklaştırması</barohaka.settings.aim.handZoom>
+  <barohaka.settings.aim.zoom.default>Oyun varsayılanı</barohaka.settings.aim.zoom.default>
+  <barohaka.aim.lock.released>Bırakıldı</barohaka.aim.lock.released>
+  <barohaka.settings.aim.targets>Nişan hedefleri</barohaka.settings.aim.targets>
+  <barohaka.settings.aim.targets.Hostile>Yalnızca düşmanlar</barohaka.settings.aim.targets.Hostile>
+  <barohaka.settings.aim.targets.HostileAndNeutral>Düşmanlar ve tarafsızlar</barohaka.settings.aim.targets.HostileAndNeutral>
+  <barohaka.settings.aim.targets.All>Herkes (müttefikler de)</barohaka.settings.aim.targets.All>
+  <barohaka.aim.danger>TEHLİKE: patlama bulunduğun yapıya zarar verebilir</barohaka.aim.danger>
+  <barohaka.settings.camera.sight>Görüş</barohaka.settings.camera.sight>
+  <barohaka.hazard.gas>Gaz (oksijeni tüketir)</barohaka.hazard.gas>
+  <barohaka.vision.title>AKILLI GÖRÜŞ</barohaka.vision.title>
+  <barohaka.vision.hostiles>görüşte {0} düşman</barohaka.vision.hostiles>
+  <barohaka.vision.light>IŞIK</barohaka.vision.light>
+  <barohaka.vision.light.shadow>GÖLGE</barohaka.vision.light.shadow>
+  <barohaka.vision.light.dim>LOŞ</barohaka.vision.light.dim>
+  <barohaka.vision.light.lit>AÇIKTA</barohaka.vision.light.lit>
+  <barohaka.vision.inside>BÖLGEDE: {0}</barohaka.vision.inside>
+  <barohaka.grenade.alert>EL BOMBASI {0}</barohaka.grenade.alert>
+  <barohaka.intel.bomb>KURULU</barohaka.intel.bomb>
+  <barohaka.intel.bomb.seconds>{0} sn</barohaka.intel.bomb.seconds>
+  <barohaka.intel.bomb.empty>boş</barohaka.intel.bomb.empty>
+  <barohaka.intel.where.floor>yerde</barohaka.intel.where.floor>
+  <barohaka.intel.where.in>içinde: {0}</barohaka.intel.where.in>
+  <barohaka.intel.where.with>taşıyan: {0}</barohaka.intel.where.with>
+  <barohaka.intel.where.body>cesette: {0}</barohaka.intel.where.body>
+  <barohaka.intel.rebel>İSYANCI</barohaka.intel.rebel>
+  <barohaka.intel.traitor>HAİN</barohaka.intel.traitor>
+  <barohaka.intel.kind.fetch>GERİ AL</barohaka.intel.kind.fetch>
+  <barohaka.intel.kind.collect>TOPLA</barohaka.intel.kind.collect>
+  <barohaka.intel.kind.destroy>YOK ET</barohaka.intel.kind.destroy>
+  <barohaka.intel.kind.kill>ÖLDÜR</barohaka.intel.kind.kill>
+  <barohaka.intel.kind.rescue>KURTAR</barohaka.intel.kind.rescue>
+  <barohaka.intel.kind.scan>TARA</barohaka.intel.kind.scan>
+  <barohaka.intel.kind.fix>ETKİNLEŞTİR</barohaka.intel.kind.fix>
+  <barohaka.aim.status.ownHull>KENDİ GÖVDEN</barohaka.aim.status.ownHull>
+  <barohaka.settings.aim.handLine>El silahı çizgisi</barohaka.settings.aim.handLine>
+  <barohaka.settings.aim.handLine.tooltip>Özel görüş kapalıyken el silahının namlusu boyunca soluk kesikli bir çizgi (açıkken atış hattını kızılötesi lazer gösterir). Taretler ve tahminli silahlar kendi yörüngelerini korur.</barohaka.settings.aim.handLine.tooltip>
+  <barohaka.hostility.reset>Kasıtlı düşmanlığı sıfırla</barohaka.hostility.reset>
+  <barohaka.hostility.reset.button>Affet ({0})</barohaka.hostility.reset.button>
+  <barohaka.hostility.lasting>{0} düşman: sana saldırmaya devam ediyor</barohaka.hostility.lasting>
+  <barohaka.hostility.lasting.mine>{0} düşman: ona saldırmaya devam ettin</barohaka.hostility.lasting.mine>
+  <barohaka.hostility.cleared>Kasıtlı düşmanlık sıfırlandı: müttefikler yeniden dost</barohaka.hostility.cleared>
+  <barohaka.settings.section.keys>Tuşlar</barohaka.settings.section.keys>
+  <barohaka.settings.key.menu>Hızlı seçenekler / serbest kamera</barohaka.settings.key.menu>
+  <barohaka.settings.key.menu.public>Hızlı seçenekler</barohaka.settings.key.menu.public>
+  <barohaka.settings.key.lock>Kilitleme</barohaka.settings.key.lock>
+  <barohaka.settings.key.map>Taktik harita</barohaka.settings.key.map>
+  <barohaka.settings.key.range>Harita menzili</barohaka.settings.key.range>
+  <barohaka.settings.key.sight>Akıllı görüş</barohaka.settings.key.sight>
+  <barohaka.settings.keys.tooltip>Tıklayın, sonra bir tuşa (isterseniz Ctrl, Shift veya Alt ile) ya da farenin orta, 4. veya 5. düğmesine basın. Esc iptal eder.</barohaka.settings.keys.tooltip>
+  <barohaka.settings.keys.press>Bir tuşa basın…</barohaka.settings.keys.press>
+  <barohaka.quick.title>Hızlı seçenekler</barohaka.quick.title>
+  <barohaka.quick.keys>{0} veya Esc kapatır  ·  sağ tık geri alır</barohaka.quick.keys>
+  <barohaka.quick.more>Tuşlar ve diğer her şey: Ayarlar › Barohaka</barohaka.quick.more>
+  <barohaka.quick.more.mod>Tuşlar ve işaret boyutu: Ayarlar › Mod Ayarları › Barohaka</barohaka.quick.more.mod>
+  <barohaka.quick.section.sight>Görüş</barohaka.quick.section.sight>
+  <barohaka.quick.section.hostility>Düşmanlık</barohaka.quick.section.hostility>
+  <barohaka.settings.aim.lockAlways>Kilitleme her zaman açık</barohaka.settings.aim.lockAlways>
+  <barohaka.settings.aim.lockAlways.tooltip>Kilitleme, çalışabildiği her an kendiliğinden açılır (akıllı görüş açık, elde yönlendirdiği bir silah); o zaman tuşu bir şey yapmaz. Kapalıyken tuş onu açıp kapatır.</barohaka.settings.aim.lockAlways.tooltip>
+  <barohaka.aim.lockstate.vision>KİLİTLEME YALNIZCA AKILLI GÖRÜŞLE</barohaka.aim.lockstate.vision>
+  <barohaka.visor.needed>Görüşü kullanmak için Barohaka Taktik Vizörü'nü tak.</barohaka.visor.needed>
+  <barohaka.aim.reloading.seconds>DOLDURULUYOR {0} sn</barohaka.aim.reloading.seconds>
+  <barohaka.aim.status.blockedby>Engellendi: {0}</barohaka.aim.status.blockedby>
+  <barohaka.structure.own>kendi gövdesi</barohaka.structure.own>
+  <barohaka.structure.ownteam>müttefik gövde</barohaka.structure.ownteam>
+  <barohaka.structure.outpost>karakol</barohaka.structure.outpost>
+  <barohaka.structure.wreck>enkaz</barohaka.structure.wreck>
+  <barohaka.structure.ruin>harabeler</barohaka.structure.ruin>
+  <barohaka.structure.beacon>işaret istasyonu</barohaka.structure.beacon>
+  <barohaka.structure.other>denizaltı</barohaka.structure.other>
+  <barohaka.quick.section.mod>Barohaka</barohaka.quick.section.mod>
+  <barohaka.quick.retry>Hatalardan sonra durdurulan modüller</barohaka.quick.retry>
+  <barohaka.quick.retry.button>Yeniden dene ({0})</barohaka.quick.retry.button>
+</infotexts>

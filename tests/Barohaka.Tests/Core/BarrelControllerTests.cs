@@ -98,6 +98,30 @@ public static class BarrelControllerTests
     }
 
     [Test]
+    public static void Controller_CorrectsASmallErrorQuickly()
+    {
+        // Weapons skill 50 with the visor's +25: degree of success (75 − 50 + 100) / 200 = 0.625.
+        var dynamics = new TurretDynamics(2f + 48f * 0.625f, 0.5f + 9.5f * 0.625f, 1f + 7f * 0.625f, -MathF.PI, MathF.PI);
+        float goal = MathF.PI / 9f; // 20°, a lead's typical jump when the lock takes a new target
+        var state = new BarrelState(0f, 0f);
+        float pending = 0f, peak = 0f;
+        int settledAt = -1;
+        for (int tick = 0; tick < 120; tick++)
+        {
+            BarrelState predicted = BarrelController.Predict(dynamics, state, [pending]);
+            float command = BarrelController.Command(dynamics, predicted, goal, 0f);
+            state = dynamics.Step(state, pending);
+            pending = command;
+            peak = MathF.Max(peak, state.Rotation);
+            bool inside = MathF.Abs(goal - state.Rotation) <= 0.5f * MathF.PI / 180f;
+            settledAt = inside ? (settledAt < 0 ? tick + 1 : settledAt) : -1;
+        }
+        Check.AtMost(goal + 0.004f, peak, "no overshoot");
+        Check.AtLeast(1, settledAt);
+        Check.AtMost(12, settledAt, "within half a degree in a fifth of a second, through the one-tick delay");
+    }
+
+    [Test]
     public static void Dynamics_ClampTheCommandIntoTheLimitsAndBounce()
     {
         var limited = new TurretDynamics(50f, 10f, 8f, -0.5f, 0.5f);

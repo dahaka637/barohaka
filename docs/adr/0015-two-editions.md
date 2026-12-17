@@ -1,8 +1,8 @@
 # ADR-0015 — Two editions: public (the mod) and special (the owner's)
 
-- **Status:** Accepted (2026-12-16), amended by ADR-0016. Amends ADR-0006 (settings), ADR-0013 (package) and ADR-0014 (headset).
+- **Status:** Superseded by ADR-0019 (2026-12-17): one edition; the special parts went to Dahaka Utilities.
 - **Context:** The owner wants the published Barohaka to read as game content: gear (the Barohaka headset), options
-  where the game keeps mod options, nothing of a training tool. His own build keeps every tool he uses: the spawn menu,
+  where the game keeps mod options, nothing of a training tool. The owner's own build keeps every tool the owner uses: the spawn menu,
   the free camera, traitor intel, module timing, full light and the Barohaka settings tab. Choosing between them must
   not mean editing code before a build.
 - **Decision:**

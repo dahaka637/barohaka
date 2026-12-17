@@ -1,5 +1,5 @@
 <Project>
-  <!-- Applies to every project in the repository (docs/05-engineering-standards.md §2). -->
+  <!-- Applies to every project in the repository. -->
   <PropertyGroup>
     <LangVersion>12</LangVersion>
     <Nullable>enable</Nullable>
@@ -9,10 +9,10 @@
     <Deterministic>true</Deterministic>
     <!-- The version alone: the published history is not the one builds are made from, and the same source builds the same bytes. -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-    <Version>2.0.0</Version>
+    <Version>3.0.0</Version>
     <Company>Barohaka</Company>
     <Product>Barohaka</Product>
-    <Description>Barohaka: the special ops headset for Barotrauma. Night vision, mission intel, tactical map and sonar, aim assistance.</Description>
+    <Description>Barohaka: a tactical visor for Barotrauma. Smart vision, tactical map and sonar, aim assistance.</Description>
     <Authors>dahaka</Authors>
     <Copyright>Copyright (c) 2026 dahaka</Copyright>
     <RepositoryUrl>https://github.com/dahaka637/barohaka</RepositoryUrl>
@@ -23,10 +23,7 @@
 
     <!-- The repository lives in <game>/LocalMods/Barohaka. -->
     <GameDir>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../'))</GameDir>
-    <!-- Pristine (unpatched) game assemblies captured by the installer; the mod compiles against these, never against a patched game. -->
-    <BaselineDir>$(MSBuildThisFileDirectory).baseline/</BaselineDir>
-    <GameVersion>1.15.40.0</GameVersion>
-    <!-- docs/adr/0015: Special (the owner's build, installed into the game) or Public (the mod). The driver script picks it. -->
-    <Edition Condition="'$(Edition)' == ''">Special</Edition>
+    <!-- The game's assemblies the mod compiles against, copied by ./barohaka refs from an unmodified game. -->
+    <GameRefDir>$(MSBuildThisFileDirectory).gameref/</GameRefDir>
   </PropertyGroup>
 </Project>

@@ -1,0 +1,130 @@
+<?xml version='1.0' encoding='utf-8'?>
+<infotexts language="Japanese" nowhitespace="true" translatedname="日本語">
+  <entityname.barohaka>Barohaka戦術バイザー</entityname.barohaka>
+  <entitydescription.barohaka>暗視、脅威追跡、戦術マップ、照準アシストを備えたスマート戦闘バイザー。</entitydescription.barohaka>
+  <afflictionname.barohaka_enhancedvision>強化視覚</afflictionname.barohaka_enhancedvision>
+  <afflictiondescription.barohaka_enhancedvision>戦術バイザーにより視覚と照準が強化されている。</afflictiondescription.barohaka_enhancedvision>
+  <disembarkperk.barohakavisors>Barohakaバイザー</disembarkperk.barohakavisors>
+  <disembarkperkdescription.barohakavisors>潜水艦に乗組員全員分のBarohaka戦術バイザーを積み込む。</disembarkperkdescription.barohakavisors>
+  <barohaka.aim.lock.tracking>ロック</barohaka.aim.lock.tracking>
+  <barohaka.aim.lock.holding>待機</barohaka.aim.lock.holding>
+  <barohaka.aim.lock.nothing>目標なし</barohaka.aim.lock.nothing>
+  <barohaka.aim.lock.lost>ロック喪失</barohaka.aim.lock.lost>
+  <barohaka.aim.lockstate.on>ロック：オン</barohaka.aim.lockstate.on>
+  <barohaka.aim.lockstate.off>ロック：オフ</barohaka.aim.lockstate.off>
+  <barohaka.aim.status.outofrange>射程外</barohaka.aim.status.outofrange>
+  <barohaka.aim.status.outsidearc>旋回範囲外</barohaka.aim.status.outsidearc>
+  <barohaka.aim.status.blocked>遮られている</barohaka.aim.status.blocked>
+  <barohaka.aim.status.outrun>弾より速い</barohaka.aim.status.outrun>
+  <barohaka.aim.status.unsupported>予測不能</barohaka.aim.status.unsupported>
+  <barohaka.aim.reloading>装填中</barohaka.aim.reloading>
+  <barohaka.aim.noammo>弾薬なし</barohaka.aim.noammo>
+  <barohaka.aim.nopower>電力なし</barohaka.aim.nopower>
+  <barohaka.hazard.current>海流</barohaka.hazard.current>
+  <barohaka.hazard.web>巣（船体を捕らえる）</barohaka.hazard.web>
+  <barohaka.hazard.vent>熱水噴出孔</barohaka.hazard.vent>
+  <barohaka.hazard.spores>胞子</barohaka.hazard.spores>
+  <barohaka.hazard.damage>危険区域</barohaka.hazard.damage>
+  <barohaka.unit.meters>{0} m</barohaka.unit.meters>
+  <barohaka.unit.seconds>{0} 秒</barohaka.unit.seconds>
+  <barohaka.console.status.help>barohaka: Barohaka の各モジュールの状態を表示します。'barohaka reset' でエラーにより停止したモジュールを再開します。</barohaka.console.status.help>
+  <barohaka.aim.status.tooclose>近すぎる</barohaka.aim.status.tooclose>
+  <barohaka.settings.section.aim>武器</barohaka.settings.section.aim>
+  <barohaka.settings.section.hud>オーバーレイ</barohaka.settings.section.hud>
+  <barohaka.settings.section.map>マップとソナー</barohaka.settings.section.map>
+  <barohaka.settings.aim.predict>予測マーク</barohaka.settings.aim.predict>
+  <barohaka.settings.aim.predict.tooltip>砲塔の操作中、敵対目標に角括弧を、狙うべき位置にリングを表示します。</barohaka.settings.aim.predict.tooltip>
+  <barohaka.settings.aim.trajectory>砲身ライン</barohaka.settings.aim.trajectory>
+  <barohaka.settings.aim.trajectory.tooltip>砲身の現在の射線に沿った薄い破線。</barohaka.settings.aim.trajectory.tooltip>
+  <barohaka.settings.hud.scale>オーバーレイの大きさ</barohaka.settings.hud.scale>
+  <barohaka.settings.hud.opacity>オーバーレイの不透明度</barohaka.settings.hud.opacity>
+  <barohaka.settings.hud.arrows>脅威の矢印</barohaka.settings.hud.arrows>
+  <barohaka.settings.hud.arrows.tooltip>視界外の敵対目標の方向を画面端の矢印で示します。マップを開いている間だけ表示されます。</barohaka.settings.hud.arrows.tooltip>
+  <barohaka.settings.hud.tracers>曳光</barohaka.settings.hud.tracers>
+  <barohaka.settings.hud.tracers.tooltip>飛翔中の弾の短く薄れていく軌跡を画面に表示。撃った側の色で、味方は緑、敵は赤、その他は灰色。スマートビジョン使用中のみ。</barohaka.settings.hud.tracers.tooltip>
+  <barohaka.settings.hud.grenades>手榴弾の警告</barohaka.settings.hud.grenades>
+  <barohaka.settings.hud.grenades.tooltip>近くの起爆済み手榴弾に残り時間と爆発範囲を表示（範囲内にいると赤）。投てき物を構えると、跳ね返りを含む予測軌道を描画。スマートビジョン使用中のみ。</barohaka.settings.hud.grenades.tooltip>
+  <barohaka.settings.hud.doors>閉じた扉</barohaka.settings.hud.doors>
+  <barohaka.settings.hud.doors.tooltip>スマートビジョン使用中、見えている扉とハッチの閉じた部分に控えめな印を表示。開くにつれて小さくなる。</barohaka.settings.hud.doors.tooltip>
+  <barohaka.settings.sonar.enhanced>強化ソナー</barohaka.settings.sonar.enhanced>
+  <barohaka.settings.sonar.enhanced.tooltip>ソナー画面に地形、船体、目標、任務地点を描きます。</barohaka.settings.sonar.enhanced.tooltip>
+  <barohaka.settings.map.corner>マップの位置</barohaka.settings.map.corner>
+  <barohaka.settings.corner.TopLeft>左上</barohaka.settings.corner.TopLeft>
+  <barohaka.settings.corner.TopRight>右上</barohaka.settings.corner.TopRight>
+  <barohaka.settings.corner.BottomLeft>左下</barohaka.settings.corner.BottomLeft>
+  <barohaka.settings.corner.BottomRight>右下</barohaka.settings.corner.BottomRight>
+  <barohaka.settings.aim.zoom>砲塔のズームアウト</barohaka.settings.aim.zoom>
+  <barohaka.settings.aim.handZoom>携行武器のズームアウト</barohaka.settings.aim.handZoom>
+  <barohaka.settings.aim.zoom.default>ゲームの既定値</barohaka.settings.aim.zoom.default>
+  <barohaka.aim.lock.released>解除</barohaka.aim.lock.released>
+  <barohaka.settings.aim.targets>照準の対象</barohaka.settings.aim.targets>
+  <barohaka.settings.aim.targets.Hostile>敵のみ</barohaka.settings.aim.targets.Hostile>
+  <barohaka.settings.aim.targets.HostileAndNeutral>敵と中立</barohaka.settings.aim.targets.HostileAndNeutral>
+  <barohaka.settings.aim.targets.All>全員（味方も）</barohaka.settings.aim.targets.All>
+  <barohaka.aim.danger>危険：爆発が今いる構造物を損傷する恐れ</barohaka.aim.danger>
+  <barohaka.settings.camera.sight>視界</barohaka.settings.camera.sight>
+  <barohaka.hazard.gas>ガス（酸素を奪う）</barohaka.hazard.gas>
+  <barohaka.vision.title>スマートビジョン</barohaka.vision.title>
+  <barohaka.vision.hostiles>視界の敵 {0}</barohaka.vision.hostiles>
+  <barohaka.vision.light>光</barohaka.vision.light>
+  <barohaka.vision.light.shadow>影</barohaka.vision.light.shadow>
+  <barohaka.vision.light.dim>薄明かり</barohaka.vision.light.dim>
+  <barohaka.vision.light.lit>露出</barohaka.vision.light.lit>
+  <barohaka.vision.inside>ゾーン内: {0}</barohaka.vision.inside>
+  <barohaka.grenade.alert>手榴弾 {0}</barohaka.grenade.alert>
+  <barohaka.intel.bomb>起爆待機</barohaka.intel.bomb>
+  <barohaka.intel.bomb.seconds>{0} 秒</barohaka.intel.bomb.seconds>
+  <barohaka.intel.bomb.empty>空</barohaka.intel.bomb.empty>
+  <barohaka.intel.where.floor>床の上</barohaka.intel.where.floor>
+  <barohaka.intel.where.in>{0} の中</barohaka.intel.where.in>
+  <barohaka.intel.where.with>{0} が所持</barohaka.intel.where.with>
+  <barohaka.intel.where.body>{0} の遺体</barohaka.intel.where.body>
+  <barohaka.intel.rebel>反乱者</barohaka.intel.rebel>
+  <barohaka.intel.traitor>裏切り者</barohaka.intel.traitor>
+  <barohaka.intel.kind.fetch>回収</barohaka.intel.kind.fetch>
+  <barohaka.intel.kind.collect>採取</barohaka.intel.kind.collect>
+  <barohaka.intel.kind.destroy>破壊</barohaka.intel.kind.destroy>
+  <barohaka.intel.kind.kill>排除</barohaka.intel.kind.kill>
+  <barohaka.intel.kind.rescue>救出</barohaka.intel.kind.rescue>
+  <barohaka.intel.kind.scan>スキャン</barohaka.intel.kind.scan>
+  <barohaka.intel.kind.fix>起動</barohaka.intel.kind.fix>
+  <barohaka.aim.status.ownHull>自艦の船体</barohaka.aim.status.ownHull>
+  <barohaka.settings.aim.handLine>携行武器のライン</barohaka.settings.aim.handLine>
+  <barohaka.settings.aim.handLine.tooltip>特殊視覚なしで携行武器の銃身に沿って淡い破線を表示します（特殊視覚中は赤外線レーザーが射線を示します）。砲塔と予測付き武器は独自の軌道のままです。</barohaka.settings.aim.handLine.tooltip>
+  <barohaka.hostility.reset>意図的な敵対をリセット</barohaka.hostility.reset>
+  <barohaka.hostility.reset.button>許す（{0}）</barohaka.hostility.reset.button>
+  <barohaka.hostility.lasting>{0} は敵対：攻撃を続けています</barohaka.hostility.lasting>
+  <barohaka.hostility.lasting.mine>{0} は敵対：あなたが攻撃を続けました</barohaka.hostility.lasting.mine>
+  <barohaka.hostility.cleared>意図的な敵対をリセットしました：味方は再び味方です</barohaka.hostility.cleared>
+  <barohaka.settings.section.keys>キー</barohaka.settings.section.keys>
+  <barohaka.settings.key.menu>クイック設定 / フリーカメラ</barohaka.settings.key.menu>
+  <barohaka.settings.key.menu.public>クイック設定</barohaka.settings.key.menu.public>
+  <barohaka.settings.key.lock>ロック</barohaka.settings.key.lock>
+  <barohaka.settings.key.map>戦術マップ</barohaka.settings.key.map>
+  <barohaka.settings.key.range>マップの範囲</barohaka.settings.key.range>
+  <barohaka.settings.key.sight>スマートビジョン</barohaka.settings.key.sight>
+  <barohaka.settings.keys.tooltip>クリックしてからキー（Ctrl・Shift・Alt との組み合わせも可）か、マウスの中・4・5 ボタンを押します。Esc で取り消し。</barohaka.settings.keys.tooltip>
+  <barohaka.settings.keys.press>キーを押してください…</barohaka.settings.keys.press>
+  <barohaka.quick.title>クイック設定</barohaka.quick.title>
+  <barohaka.quick.keys>{0} か Esc で閉じる  ·  右クリックで戻す</barohaka.quick.keys>
+  <barohaka.quick.more>キーとその他の設定：設定 › Barohaka</barohaka.quick.more>
+  <barohaka.quick.more.mod>キーとマークの大きさ：設定 › MOD設定 › Barohaka</barohaka.quick.more.mod>
+  <barohaka.quick.section.sight>視界</barohaka.quick.section.sight>
+  <barohaka.quick.section.hostility>敵対</barohaka.quick.section.hostility>
+  <barohaka.settings.aim.lockAlways>ロックを常にオン</barohaka.settings.aim.lockAlways>
+  <barohaka.settings.aim.lockAlways.tooltip>ロックが働ける時（スマートビジョンがオンで、誘導できる武器を持っている時）は自動でオンになり、キーは何もしません。オフなら、キーでオン・オフします。</barohaka.settings.aim.lockAlways.tooltip>
+  <barohaka.aim.lockstate.vision>ロックはスマートビジョン時のみ</barohaka.aim.lockstate.vision>
+  <barohaka.visor.needed>ビジョンを使うにはBarohaka戦術バイザーを装備してください。</barohaka.visor.needed>
+  <barohaka.aim.reloading.seconds>装填中 {0} 秒</barohaka.aim.reloading.seconds>
+  <barohaka.aim.status.blockedby>遮蔽: {0}</barohaka.aim.status.blockedby>
+  <barohaka.structure.own>自艦の船体</barohaka.structure.own>
+  <barohaka.structure.ownteam>友軍の船体</barohaka.structure.ownteam>
+  <barohaka.structure.outpost>前哨基地</barohaka.structure.outpost>
+  <barohaka.structure.wreck>難破船</barohaka.structure.wreck>
+  <barohaka.structure.ruin>遺跡</barohaka.structure.ruin>
+  <barohaka.structure.beacon>ビーコンステーション</barohaka.structure.beacon>
+  <barohaka.structure.other>潜水艦</barohaka.structure.other>
+  <barohaka.quick.section.mod>Barohaka</barohaka.quick.section.mod>
+  <barohaka.quick.retry>エラーで停止したモジュール</barohaka.quick.retry>
+  <barohaka.quick.retry.button>再試行（{0}）</barohaka.quick.retry.button>
+</infotexts>

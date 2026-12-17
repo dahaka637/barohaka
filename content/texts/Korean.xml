@@ -1,0 +1,130 @@
+<?xml version='1.0' encoding='utf-8'?>
+<infotexts language="Korean" nowhitespace="true" translatedname="한국어">
+  <entityname.barohaka>Barohaka 전술 바이저</entityname.barohaka>
+  <entitydescription.barohaka>야간 투시, 위협 추적, 전술 지도, 조준 보조 기능을 갖춘 스마트 전투 바이저.</entitydescription.barohaka>
+  <afflictionname.barohaka_enhancedvision>강화된 시야</afflictionname.barohaka_enhancedvision>
+  <afflictiondescription.barohaka_enhancedvision>전술 바이저로 시야와 조준이 강화됩니다.</afflictiondescription.barohaka_enhancedvision>
+  <disembarkperk.barohakavisors>Barohaka 바이저</disembarkperk.barohakavisors>
+  <disembarkperkdescription.barohakavisors>잠수함에 승무원마다 Barohaka 전술 바이저가 하나씩 실립니다.</disembarkperkdescription.barohakavisors>
+  <barohaka.aim.lock.tracking>고정</barohaka.aim.lock.tracking>
+  <barohaka.aim.lock.holding>대기</barohaka.aim.lock.holding>
+  <barohaka.aim.lock.nothing>목표 없음</barohaka.aim.lock.nothing>
+  <barohaka.aim.lock.lost>고정 해제됨</barohaka.aim.lock.lost>
+  <barohaka.aim.lockstate.on>고정: 켜짐</barohaka.aim.lockstate.on>
+  <barohaka.aim.lockstate.off>고정: 꺼짐</barohaka.aim.lockstate.off>
+  <barohaka.aim.status.outofrange>사거리 밖</barohaka.aim.status.outofrange>
+  <barohaka.aim.status.outsidearc>회전 범위 밖</barohaka.aim.status.outsidearc>
+  <barohaka.aim.status.blocked>가로막힘</barohaka.aim.status.blocked>
+  <barohaka.aim.status.outrun>탄보다 빠름</barohaka.aim.status.outrun>
+  <barohaka.aim.status.unsupported>예측 불가</barohaka.aim.status.unsupported>
+  <barohaka.aim.reloading>재장전 중</barohaka.aim.reloading>
+  <barohaka.aim.noammo>탄약 없음</barohaka.aim.noammo>
+  <barohaka.aim.nopower>전력 없음</barohaka.aim.nopower>
+  <barohaka.hazard.current>해류</barohaka.hazard.current>
+  <barohaka.hazard.web>거미줄 (선체를 붙잡음)</barohaka.hazard.web>
+  <barohaka.hazard.vent>열수 분출구</barohaka.hazard.vent>
+  <barohaka.hazard.spores>포자</barohaka.hazard.spores>
+  <barohaka.hazard.damage>피해 구역</barohaka.hazard.damage>
+  <barohaka.unit.meters>{0} m</barohaka.unit.meters>
+  <barohaka.unit.seconds>{0}초</barohaka.unit.seconds>
+  <barohaka.console.status.help>barohaka: 각 Barohaka 모듈의 상태를 보여 줍니다. 'barohaka reset'은 오류로 멈춘 모듈을 다시 켭니다.</barohaka.console.status.help>
+  <barohaka.aim.status.tooclose>너무 가까움</barohaka.aim.status.tooclose>
+  <barohaka.settings.section.aim>무기</barohaka.settings.section.aim>
+  <barohaka.settings.section.hud>오버레이</barohaka.settings.section.hud>
+  <barohaka.settings.section.map>지도와 소나</barohaka.settings.section.map>
+  <barohaka.settings.aim.predict>예측 표시</barohaka.settings.aim.predict>
+  <barohaka.settings.aim.predict.tooltip>포탑을 조작할 때 적대 대상에 모서리 표시를, 조준할 곳에 고리를 그립니다.</barohaka.settings.aim.predict.tooltip>
+  <barohaka.settings.aim.trajectory>포신 선</barohaka.settings.aim.trajectory>
+  <barohaka.settings.aim.trajectory.tooltip>포신의 현재 사선을 따라 흐린 점선을 그립니다.</barohaka.settings.aim.trajectory.tooltip>
+  <barohaka.settings.hud.scale>오버레이 크기</barohaka.settings.hud.scale>
+  <barohaka.settings.hud.opacity>오버레이 불투명도</barohaka.settings.hud.opacity>
+  <barohaka.settings.hud.arrows>위협 화살표</barohaka.settings.hud.arrows>
+  <barohaka.settings.hud.arrows.tooltip>화면 밖 적대 대상 쪽으로 화면 가장자리에 화살표를 표시합니다. 지도를 연 동안에만 표시됩니다.</barohaka.settings.hud.arrows.tooltip>
+  <barohaka.settings.hud.tracers>예광탄 궤적</barohaka.settings.hud.tracers>
+  <barohaka.settings.hud.tracers.tooltip>날아가는 탄의 짧고 희미해지는 궤적을 화면에 표시합니다. 쏜 쪽의 색으로: 아군 초록, 적 빨강, 그 외 회색. 스마트 비전이 켜져 있을 때만.</barohaka.settings.hud.tracers.tooltip>
+  <barohaka.settings.hud.grenades>수류탄 경고</barohaka.settings.hud.grenades>
+  <barohaka.settings.hud.grenades.tooltip>근처의 작동된 수류탄마다 남은 시간과 폭발 범위를 표시합니다(범위 안이면 빨강). 투척물을 조준하면 튕김을 포함한 예상 궤적을 그립니다. 스마트 비전이 켜져 있을 때만.</barohaka.settings.hud.grenades.tooltip>
+  <barohaka.settings.hud.doors>닫힌 문</barohaka.settings.hud.doors>
+  <barohaka.settings.hud.doors.tooltip>스마트 비전이 켜져 있을 때 보이는 모든 문과 해치의 닫힌 부분에 은은한 표시를 하며, 열릴수록 줄어듭니다.</barohaka.settings.hud.doors.tooltip>
+  <barohaka.settings.sonar.enhanced>강화 소나</barohaka.settings.sonar.enhanced>
+  <barohaka.settings.sonar.enhanced.tooltip>소나 화면 위에 지형, 선체, 대상, 목표를 그립니다.</barohaka.settings.sonar.enhanced.tooltip>
+  <barohaka.settings.map.corner>지도 위치</barohaka.settings.map.corner>
+  <barohaka.settings.corner.TopLeft>왼쪽 위</barohaka.settings.corner.TopLeft>
+  <barohaka.settings.corner.TopRight>오른쪽 위</barohaka.settings.corner.TopRight>
+  <barohaka.settings.corner.BottomLeft>왼쪽 아래</barohaka.settings.corner.BottomLeft>
+  <barohaka.settings.corner.BottomRight>오른쪽 아래</barohaka.settings.corner.BottomRight>
+  <barohaka.settings.aim.zoom>포탑 시야 확장</barohaka.settings.aim.zoom>
+  <barohaka.settings.aim.handZoom>휴대 무기 시야 확장</barohaka.settings.aim.handZoom>
+  <barohaka.settings.aim.zoom.default>게임 기본값</barohaka.settings.aim.zoom.default>
+  <barohaka.aim.lock.released>해제</barohaka.aim.lock.released>
+  <barohaka.settings.aim.targets>조준 대상</barohaka.settings.aim.targets>
+  <barohaka.settings.aim.targets.Hostile>적만</barohaka.settings.aim.targets.Hostile>
+  <barohaka.settings.aim.targets.HostileAndNeutral>적과 중립</barohaka.settings.aim.targets.HostileAndNeutral>
+  <barohaka.settings.aim.targets.All>모두 (아군 포함)</barohaka.settings.aim.targets.All>
+  <barohaka.aim.danger>위험: 폭발이 현재 있는 구조물을 손상시킬 수 있음</barohaka.aim.danger>
+  <barohaka.settings.camera.sight>시야</barohaka.settings.camera.sight>
+  <barohaka.hazard.gas>가스 (산소를 고갈시킴)</barohaka.hazard.gas>
+  <barohaka.vision.title>스마트 비전</barohaka.vision.title>
+  <barohaka.vision.hostiles>시야 내 적 {0}</barohaka.vision.hostiles>
+  <barohaka.vision.light>빛</barohaka.vision.light>
+  <barohaka.vision.light.shadow>그림자</barohaka.vision.light.shadow>
+  <barohaka.vision.light.dim>어스름</barohaka.vision.light.dim>
+  <barohaka.vision.light.lit>노출</barohaka.vision.light.lit>
+  <barohaka.vision.inside>구역 안: {0}</barohaka.vision.inside>
+  <barohaka.grenade.alert>수류탄 {0}</barohaka.grenade.alert>
+  <barohaka.intel.bomb>작동 중</barohaka.intel.bomb>
+  <barohaka.intel.bomb.seconds>{0}초</barohaka.intel.bomb.seconds>
+  <barohaka.intel.bomb.empty>비어 있음</barohaka.intel.bomb.empty>
+  <barohaka.intel.where.floor>바닥</barohaka.intel.where.floor>
+  <barohaka.intel.where.in>{0} 안</barohaka.intel.where.in>
+  <barohaka.intel.where.with>{0} 소지</barohaka.intel.where.with>
+  <barohaka.intel.where.body>{0}의 시신</barohaka.intel.where.body>
+  <barohaka.intel.rebel>반란자</barohaka.intel.rebel>
+  <barohaka.intel.traitor>배신자</barohaka.intel.traitor>
+  <barohaka.intel.kind.fetch>회수</barohaka.intel.kind.fetch>
+  <barohaka.intel.kind.collect>채집</barohaka.intel.kind.collect>
+  <barohaka.intel.kind.destroy>파괴</barohaka.intel.kind.destroy>
+  <barohaka.intel.kind.kill>제거</barohaka.intel.kind.kill>
+  <barohaka.intel.kind.rescue>구출</barohaka.intel.kind.rescue>
+  <barohaka.intel.kind.scan>스캔</barohaka.intel.kind.scan>
+  <barohaka.intel.kind.fix>활성화</barohaka.intel.kind.fix>
+  <barohaka.aim.status.ownHull>아군 선체</barohaka.aim.status.ownHull>
+  <barohaka.settings.aim.handLine>휴대 무기 선</barohaka.settings.aim.handLine>
+  <barohaka.settings.aim.handLine.tooltip>특수 시야가 꺼져 있을 때 휴대 무기의 총열을 따라 흐린 점선을 표시합니다(켜져 있으면 적외선 레이저가 사선을 보여 줍니다). 포탑과 예측 무기는 자체 궤적을 유지합니다.</barohaka.settings.aim.handLine.tooltip>
+  <barohaka.hostility.reset>고의적 적대 초기화</barohaka.hostility.reset>
+  <barohaka.hostility.reset.button>용서 ({0})</barohaka.hostility.reset.button>
+  <barohaka.hostility.lasting>{0} 적대: 계속 공격하고 있습니다</barohaka.hostility.lasting>
+  <barohaka.hostility.lasting.mine>{0} 적대: 당신이 계속 공격했습니다</barohaka.hostility.lasting.mine>
+  <barohaka.hostility.cleared>고의적 적대가 초기화되었습니다: 아군이 다시 아군입니다</barohaka.hostility.cleared>
+  <barohaka.settings.section.keys>키</barohaka.settings.section.keys>
+  <barohaka.settings.key.menu>빠른 설정 / 자유 카메라</barohaka.settings.key.menu>
+  <barohaka.settings.key.menu.public>빠른 설정</barohaka.settings.key.menu.public>
+  <barohaka.settings.key.lock>고정</barohaka.settings.key.lock>
+  <barohaka.settings.key.map>전술 지도</barohaka.settings.key.map>
+  <barohaka.settings.key.range>지도 범위</barohaka.settings.key.range>
+  <barohaka.settings.key.sight>스마트 비전</barohaka.settings.key.sight>
+  <barohaka.settings.keys.tooltip>클릭한 다음 키(원하면 Ctrl, Shift, Alt와 함께)나 마우스 가운데, 4번, 5번 버튼을 누르세요. Esc로 취소합니다.</barohaka.settings.keys.tooltip>
+  <barohaka.settings.keys.press>키를 누르세요…</barohaka.settings.keys.press>
+  <barohaka.quick.title>빠른 설정</barohaka.quick.title>
+  <barohaka.quick.keys>{0} 또는 Esc로 닫기  ·  우클릭으로 되돌리기</barohaka.quick.keys>
+  <barohaka.quick.more>키와 나머지 설정: 설정 › Barohaka</barohaka.quick.more>
+  <barohaka.quick.more.mod>키와 표시 크기: 설정 › 모드 설정 › Barohaka</barohaka.quick.more.mod>
+  <barohaka.quick.section.sight>시야</barohaka.quick.section.sight>
+  <barohaka.quick.section.hostility>적대</barohaka.quick.section.hostility>
+  <barohaka.settings.aim.lockAlways>고정 항상 켜기</barohaka.settings.aim.lockAlways>
+  <barohaka.settings.aim.lockAlways.tooltip>고정이 작동할 수 있을 때(스마트 비전 켜짐, 유도할 수 있는 무기를 들고 있음) 저절로 켜지며, 그때 키는 아무것도 하지 않습니다. 끄면 키로 켜고 끕니다.</barohaka.settings.aim.lockAlways.tooltip>
+  <barohaka.aim.lockstate.vision>고정은 스마트 비전에서만</barohaka.aim.lockstate.vision>
+  <barohaka.visor.needed>시야 기능을 쓰려면 Barohaka 전술 바이저를 착용하세요.</barohaka.visor.needed>
+  <barohaka.aim.reloading.seconds>재장전 중 {0}초</barohaka.aim.reloading.seconds>
+  <barohaka.aim.status.blockedby>가로막힘: {0}</barohaka.aim.status.blockedby>
+  <barohaka.structure.own>자기 선체</barohaka.structure.own>
+  <barohaka.structure.ownteam>아군 선체</barohaka.structure.ownteam>
+  <barohaka.structure.outpost>전초기지</barohaka.structure.outpost>
+  <barohaka.structure.wreck>난파선</barohaka.structure.wreck>
+  <barohaka.structure.ruin>유적</barohaka.structure.ruin>
+  <barohaka.structure.beacon>비콘 정거장</barohaka.structure.beacon>
+  <barohaka.structure.other>잠수함</barohaka.structure.other>
+  <barohaka.quick.section.mod>Barohaka</barohaka.quick.section.mod>
+  <barohaka.quick.retry>오류로 중지된 모듈</barohaka.quick.retry>
+  <barohaka.quick.retry.button>다시 시도 ({0})</barohaka.quick.retry.button>
+</infotexts>

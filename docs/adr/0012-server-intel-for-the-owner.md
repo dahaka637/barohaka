@@ -1,6 +1,6 @@
 # ADR-0012 — The server tells its owner what only it knows
 
-- **Status:** Accepted (traitors 0.4.53). The blows between allies it also carried for a while are withdrawn: every
+- **Status:** Moved to Dahaka Utilities with the special edition (ADR-0019, 2026-12-17).
   feature but the free camera's surroundings and the traitors must work on the client alone, so melee is presumed
   there (`Aim/Hostility`), the same on every server.
 - **Context:** Smart vision marks what the client already has: everything it shows is data the game sends every

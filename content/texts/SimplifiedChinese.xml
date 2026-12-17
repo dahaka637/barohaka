@@ -1,0 +1,130 @@
+<?xml version='1.0' encoding='utf-8'?>
+<infotexts language="Simplified Chinese" nowhitespace="true" translatedname="中文(简体)">
+  <entityname.barohaka>Barohaka 战术面罩</entityname.barohaka>
+  <entitydescription.barohaka>智能战斗面罩，具备夜视、威胁追踪、战术地图和瞄准辅助。</entitydescription.barohaka>
+  <afflictionname.barohaka_enhancedvision>增强视觉</afflictionname.barohaka_enhancedvision>
+  <afflictiondescription.barohaka_enhancedvision>战术面罩强化了视觉与瞄准。</afflictiondescription.barohaka_enhancedvision>
+  <disembarkperk.barohakavisors>Barohaka 面罩</disembarkperk.barohakavisors>
+  <disembarkperkdescription.barohakavisors>潜艇为每名船员配备一个 Barohaka 战术面罩。</disembarkperkdescription.barohakavisors>
+  <barohaka.aim.lock.tracking>已锁定</barohaka.aim.lock.tracking>
+  <barohaka.aim.lock.holding>等待中</barohaka.aim.lock.holding>
+  <barohaka.aim.lock.nothing>没有目标</barohaka.aim.lock.nothing>
+  <barohaka.aim.lock.lost>锁定丢失</barohaka.aim.lock.lost>
+  <barohaka.aim.lockstate.on>锁定：开</barohaka.aim.lockstate.on>
+  <barohaka.aim.lockstate.off>锁定：关</barohaka.aim.lockstate.off>
+  <barohaka.aim.status.outofrange>超出射程</barohaka.aim.status.outofrange>
+  <barohaka.aim.status.outsidearc>超出转动范围</barohaka.aim.status.outsidearc>
+  <barohaka.aim.status.blocked>被阻挡</barohaka.aim.status.blocked>
+  <barohaka.aim.status.outrun>比弹丸更快</barohaka.aim.status.outrun>
+  <barohaka.aim.status.unsupported>无法预判</barohaka.aim.status.unsupported>
+  <barohaka.aim.reloading>装填中</barohaka.aim.reloading>
+  <barohaka.aim.noammo>没有弹药</barohaka.aim.noammo>
+  <barohaka.aim.nopower>没有电力</barohaka.aim.nopower>
+  <barohaka.hazard.current>洋流</barohaka.hazard.current>
+  <barohaka.hazard.web>蛛网（困住船体）</barohaka.hazard.web>
+  <barohaka.hazard.vent>热液喷口</barohaka.hazard.vent>
+  <barohaka.hazard.spores>孢子</barohaka.hazard.spores>
+  <barohaka.hazard.damage>伤害区域</barohaka.hazard.damage>
+  <barohaka.unit.meters>{0} 米</barohaka.unit.meters>
+  <barohaka.unit.seconds>{0} 秒</barohaka.unit.seconds>
+  <barohaka.console.status.help>barohaka：显示每个 Barohaka 模块的状态；'barohaka reset' 重新启用因错误而停止的模块。</barohaka.console.status.help>
+  <barohaka.aim.status.tooclose>距离太近</barohaka.aim.status.tooclose>
+  <barohaka.settings.section.aim>武器</barohaka.settings.section.aim>
+  <barohaka.settings.section.hud>叠加界面</barohaka.settings.section.hud>
+  <barohaka.settings.section.map>地图与声呐</barohaka.settings.section.map>
+  <barohaka.settings.aim.predict>预判标记</barohaka.settings.aim.predict>
+  <barohaka.settings.aim.predict.tooltip>操作炮塔时，在敌对目标上显示角框，并用圆环标出瞄准点。</barohaka.settings.aim.predict.tooltip>
+  <barohaka.settings.aim.trajectory>炮管射线</barohaka.settings.aim.trajectory>
+  <barohaka.settings.aim.trajectory.tooltip>沿炮管当前射击方向的一条淡色虚线。</barohaka.settings.aim.trajectory.tooltip>
+  <barohaka.settings.hud.scale>叠加界面大小</barohaka.settings.hud.scale>
+  <barohaka.settings.hud.opacity>叠加界面不透明度</barohaka.settings.hud.opacity>
+  <barohaka.settings.hud.arrows>威胁箭头</barohaka.settings.hud.arrows>
+  <barohaka.settings.hud.arrows.tooltip>在屏幕边缘用箭头指向视野外的敌对目标。仅在地图打开时显示。</barohaka.settings.hud.arrows.tooltip>
+  <barohaka.settings.hud.tracers>弹道曳光</barohaka.settings.hud.tracers>
+  <barohaka.settings.hud.tracers.tooltip>在屏幕上显示飞行中弹药的短暂渐隐轨迹，颜色按射击方：己方绿色，敌方红色，其他灰色。仅在智能视觉开启时。</barohaka.settings.hud.tracers.tooltip>
+  <barohaka.settings.hud.grenades>手雷警告</barohaka.settings.hud.grenades>
+  <barohaka.settings.hud.grenades.tooltip>附近每颗已拉环的手雷显示剩余时间和爆炸范围（你在范围内时为红色）；瞄准投掷物时绘制预测轨迹，包括反弹。仅在智能视觉开启时。</barohaka.settings.hud.grenades.tooltip>
+  <barohaka.settings.hud.doors>关闭的门</barohaka.settings.hud.doors>
+  <barohaka.settings.hud.doors.tooltip>智能视觉开启时，在视野内每扇门和舱口的关闭部分显示淡淡的标记，随开启而缩小。</barohaka.settings.hud.doors.tooltip>
+  <barohaka.settings.sonar.enhanced>增强声呐</barohaka.settings.sonar.enhanced>
+  <barohaka.settings.sonar.enhanced.tooltip>在声呐画面上绘制地形、船体、目标和任务点。</barohaka.settings.sonar.enhanced.tooltip>
+  <barohaka.settings.map.corner>地图位置</barohaka.settings.map.corner>
+  <barohaka.settings.corner.TopLeft>左上</barohaka.settings.corner.TopLeft>
+  <barohaka.settings.corner.TopRight>右上</barohaka.settings.corner.TopRight>
+  <barohaka.settings.corner.BottomLeft>左下</barohaka.settings.corner.BottomLeft>
+  <barohaka.settings.corner.BottomRight>右下</barohaka.settings.corner.BottomRight>
+  <barohaka.settings.aim.zoom>炮塔视野拉远</barohaka.settings.aim.zoom>
+  <barohaka.settings.aim.handZoom>手持武器视野拉远</barohaka.settings.aim.handZoom>
+  <barohaka.settings.aim.zoom.default>游戏默认</barohaka.settings.aim.zoom.default>
+  <barohaka.aim.lock.released>已松开</barohaka.aim.lock.released>
+  <barohaka.settings.aim.targets>瞄准目标</barohaka.settings.aim.targets>
+  <barohaka.settings.aim.targets.Hostile>仅敌对</barohaka.settings.aim.targets.Hostile>
+  <barohaka.settings.aim.targets.HostileAndNeutral>敌对和中立</barohaka.settings.aim.targets.HostileAndNeutral>
+  <barohaka.settings.aim.targets.All>所有人（含友军）</barohaka.settings.aim.targets.All>
+  <barohaka.aim.danger>危险：爆炸可能损坏你所在的结构</barohaka.aim.danger>
+  <barohaka.settings.camera.sight>视野</barohaka.settings.camera.sight>
+  <barohaka.hazard.gas>气体（消耗氧气）</barohaka.hazard.gas>
+  <barohaka.vision.title>智能视觉</barohaka.vision.title>
+  <barohaka.vision.hostiles>视野内敌人 {0}</barohaka.vision.hostiles>
+  <barohaka.vision.light>光照</barohaka.vision.light>
+  <barohaka.vision.light.shadow>阴影</barohaka.vision.light.shadow>
+  <barohaka.vision.light.dim>昏暗</barohaka.vision.light.dim>
+  <barohaka.vision.light.lit>暴露</barohaka.vision.light.lit>
+  <barohaka.vision.inside>区域内：{0}</barohaka.vision.inside>
+  <barohaka.grenade.alert>手雷 {0}</barohaka.grenade.alert>
+  <barohaka.intel.bomb>已启动</barohaka.intel.bomb>
+  <barohaka.intel.bomb.seconds>{0} 秒</barohaka.intel.bomb.seconds>
+  <barohaka.intel.bomb.empty>空</barohaka.intel.bomb.empty>
+  <barohaka.intel.where.floor>在地上</barohaka.intel.where.floor>
+  <barohaka.intel.where.in>在 {0} 里</barohaka.intel.where.in>
+  <barohaka.intel.where.with>由 {0} 携带</barohaka.intel.where.with>
+  <barohaka.intel.where.body>在 {0} 的尸体上</barohaka.intel.where.body>
+  <barohaka.intel.rebel>叛乱者</barohaka.intel.rebel>
+  <barohaka.intel.traitor>叛徒</barohaka.intel.traitor>
+  <barohaka.intel.kind.fetch>回收</barohaka.intel.kind.fetch>
+  <barohaka.intel.kind.collect>采集</barohaka.intel.kind.collect>
+  <barohaka.intel.kind.destroy>摧毁</barohaka.intel.kind.destroy>
+  <barohaka.intel.kind.kill>消灭</barohaka.intel.kind.kill>
+  <barohaka.intel.kind.rescue>营救</barohaka.intel.kind.rescue>
+  <barohaka.intel.kind.scan>扫描</barohaka.intel.kind.scan>
+  <barohaka.intel.kind.fix>启动</barohaka.intel.kind.fix>
+  <barohaka.aim.status.ownHull>本艇船体</barohaka.aim.status.ownHull>
+  <barohaka.settings.aim.handLine>手持武器线</barohaka.settings.aim.handLine>
+  <barohaka.settings.aim.handLine.tooltip>未开启特殊视觉时，沿手持武器枪管显示一条淡淡的虚线（开启时由红外激光显示射线）。炮塔和带预测的武器保留各自的弹道。</barohaka.settings.aim.handLine.tooltip>
+  <barohaka.hostility.reset>重置蓄意敌对</barohaka.hostility.reset>
+  <barohaka.hostility.reset.button>原谅（{0}）</barohaka.hostility.reset.button>
+  <barohaka.hostility.lasting>{0} 已敌对：一直在攻击你</barohaka.hostility.lasting>
+  <barohaka.hostility.lasting.mine>{0} 已敌对：你一直在攻击对方</barohaka.hostility.lasting.mine>
+  <barohaka.hostility.cleared>已重置蓄意敌对：盟友恢复友好</barohaka.hostility.cleared>
+  <barohaka.settings.section.keys>按键</barohaka.settings.section.keys>
+  <barohaka.settings.key.menu>快捷选项 / 自由视角</barohaka.settings.key.menu>
+  <barohaka.settings.key.menu.public>快捷选项</barohaka.settings.key.menu.public>
+  <barohaka.settings.key.lock>锁定</barohaka.settings.key.lock>
+  <barohaka.settings.key.map>战术地图</barohaka.settings.key.map>
+  <barohaka.settings.key.range>地图范围</barohaka.settings.key.range>
+  <barohaka.settings.key.sight>智能视觉</barohaka.settings.key.sight>
+  <barohaka.settings.keys.tooltip>点击后按下一个键（可搭配 Ctrl、Shift 或 Alt），或鼠标中键、侧键 4、侧键 5。Esc 取消。</barohaka.settings.keys.tooltip>
+  <barohaka.settings.keys.press>请按键…</barohaka.settings.keys.press>
+  <barohaka.quick.title>快捷选项</barohaka.quick.title>
+  <barohaka.quick.keys>{0} 或 Esc 关闭  ·  右键后退</barohaka.quick.keys>
+  <barohaka.quick.more>按键与其他设置：设置 › Barohaka</barohaka.quick.more>
+  <barohaka.quick.more.mod>按键与标记大小：设置 › 模组设置 › Barohaka</barohaka.quick.more.mod>
+  <barohaka.quick.section.sight>视觉</barohaka.quick.section.sight>
+  <barohaka.quick.section.hostility>敌对</barohaka.quick.section.hostility>
+  <barohaka.settings.aim.lockAlways>锁定始终开启</barohaka.settings.aim.lockAlways>
+  <barohaka.settings.aim.lockAlways.tooltip>只要锁定能工作（智能视觉开启、手持它能引导的武器），它就会自动开启，此时其按键无效。关闭时：按键开关锁定。</barohaka.settings.aim.lockAlways.tooltip>
+  <barohaka.aim.lockstate.vision>锁定仅在智能视觉下可用</barohaka.aim.lockstate.vision>
+  <barohaka.visor.needed>装备 Barohaka 战术面罩才能使用视野功能。</barohaka.visor.needed>
+  <barohaka.aim.reloading.seconds>装填中 {0} 秒</barohaka.aim.reloading.seconds>
+  <barohaka.aim.status.blockedby>被阻挡：{0}</barohaka.aim.status.blockedby>
+  <barohaka.structure.own>己方船体</barohaka.structure.own>
+  <barohaka.structure.ownteam>友方船体</barohaka.structure.ownteam>
+  <barohaka.structure.outpost>前哨站</barohaka.structure.outpost>
+  <barohaka.structure.wreck>残骸</barohaka.structure.wreck>
+  <barohaka.structure.ruin>遗迹</barohaka.structure.ruin>
+  <barohaka.structure.beacon>信标站</barohaka.structure.beacon>
+  <barohaka.structure.other>潜艇</barohaka.structure.other>
+  <barohaka.quick.section.mod>Barohaka</barohaka.quick.section.mod>
+  <barohaka.quick.retry>因错误停止的模块</barohaka.quick.retry>
+  <barohaka.quick.retry.button>重试（{0}）</barohaka.quick.retry.button>
+</infotexts>

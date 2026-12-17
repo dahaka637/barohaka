@@ -16,7 +16,8 @@ visor, nada roda.
 - Visão inteligente (F): o escuro amplificado como num tubo de visão noturna, tudo que é vivo contornado através dele
   na cor da relação, perigos, minérios e ovos marcados.
 - Com a visão inteligente ligada:
-  - visão aprimorada, um efeito que reduz a dispersão das armas de mão a um terço
+  - visão aprimorada, um efeito que reduz a dispersão das armas de mão a um terço, soma 25 à perícia em Armas, o que
+    firma e acelera as torretas, e 20 à perícia em Pilotagem, o que agiliza o leme e o piloto automático
   - laser infravermelho nas armas de mão, terminando onde o tiro acerta
   - traçantes
   - tempo e raio de explosão das granadas armadas, e o trajeto do seu arremesso
@@ -25,10 +26,13 @@ visor, nada roda.
     apareça por trás de uma parede, e o motivo quando o tiro não pode acertar
 - Mapa tático (M, N para o alcance): terreno, salas, água, fogo, brechas, portas, tripulação, contatos, objetivos. Numa
   torreta vira um mapa de tiro com a trajetória prevista. Com ele aberto, setas na borda da tela apontam ameaças por
-  perto.
+  perto; setas que se cobririam viram uma só, com quantas são.
 - Sonar: o mesmo quadro, mais largo que o do jogo, sem ping.
-- Aliados que te atacam e NPCs que apontam a arma para você ficam marcados como hostis; acidente e tratamento médico
-  não contam.
+- Os bots também o usam: um bot com o visor recebe o efeito e, numa torreta, mira com a previsão da trava (antecipação
+  com o voo real do projétil, pontos fracos, metade a mais do alcance da torreta, nenhum tiro que vá errar), enquanto a
+  IA do jogo continua escolhendo o alvo e a hora de atirar.
+- Hostilidade como o jogo decide: NPCs que vêm para cima de você, e aliados que insistem em te atacar, ficam marcados
+  como hostis; acidente e tratamento médico não contam.
 - Opções rápidas no F4. Teclas e tamanho das marcas ficam em Configurações › Configurações de Mod › Barohaka.
 
 Ele é obtido como o equipamento do próprio jogo:
@@ -55,25 +59,42 @@ mod durante a partida.
 
 **Mira.** A mira reproduz o modelo de voo do próprio jogo em vez de aproximá-lo: gravidade e arrasto por meio (um arpão
 disparado de uma sala seca por uma brecha só cai enquanto está no ar), projéteis hitscan, a velocidade do próprio
-lançador e o atraso de rede entre o cliente e o servidor. Um solucionador de interceptação dá a previsão. Numa torreta,
-a trava dirige pela entrada de mira do jogo, o mesmo ângulo que o servidor recebe, então nada é disparado pelo
+lançador e o atraso de rede entre o cliente e o servidor. Um solucionador de interceptação dá a previsão. As criaturas
+são antecipadas como fazem os filtros de rastreio: uma agarrada a um casco ou a uma parede, pelo que ela segura; uma
+solta, pela velocidade com que a própria IA move o corpo, então o balanço dos membros não sacode a previsão. Numa
+torreta, a trava dirige pela entrada de mira do jogo, o mesmo ângulo que o servidor recebe, então nada é disparado pelo
 jogador. Uma arma na mão gira em torno do ombro, como o jogo gira. Os pontos fracos são escolhidos entre as partes à
-vista, testadas com raios contra paredes, portas e outros corpos; entre pontos do mesmo corpo a mira se move num
-trajeto de jerk mínimo.
+vista, testadas com raios contra paredes, portas e outros corpos; entre pontos do mesmo corpo a mira se move num trajeto
+de jerk mínimo.
 
 **Visão.** A visão inteligente é desenhada dentro das passadas de renderização do jogo: o mapa de luz, contornos feitos
-com o shader de cor sólida do jogo e uma passada de fósforo no quadro pronto. Os rótulos dividem um quadro por frame,
-então nenhum cobre outro, e rótulos iguais próximos viram um só.
+com o shader de cor sólida do jogo e uma passada de fósforo no quadro pronto. Todo texto do HUD passa por um único
+layout por quadro, então nenhum cobre outro nem um painel, e rótulos iguais próximos viram um só.
 
-**Visão aprimorada.** Um efeito (uma aflição) que soma ao `RangedSpreadReduction` do próprio jogo, então acumula com
-habilidade e talentos. No multiplayer quem decide é o servidor, pela rede de plugins do jogo, como decide cada acerto.
+**Hostilidade.** Decidida onde o jogo decide: o servidor (sozinho, o próprio jogo do jogador) lê os veredictos do
+jogo, o objetivo de combate de cada NPC e os golpes que o jogo confirma depois do filtro de fogo amigo, e manda a cada
+jogador um retrato do que esse jogador enxerga, com o que cada criatura ali persegue (o jogador, o submarino dele ou
+outra coisa). A sugestão de alvo, as setas de ameaça e as marcas da visão inteligente usam isso.
+
+**Visão aprimorada.** Um efeito (uma aflição) que soma ao `RangedSpreadReduction` e ao `WeaponsSkillBonus` do
+próprio jogo (este define a mola e a velocidade das torretas) e ao `HelmSkillBonus` (a resposta do leme e a velocidade
+do piloto automático), então acumula com habilidade e talentos. No multiplayer quem decide é o servidor, pela rede de
+plugins do jogo, como decide cada acerto.
+
+**Bots.** Um bot com o visor recebe o efeito. Onde o jogo roda a IA (o servidor, ou o próprio jogo sozinho), ganchos em
+volta da IA de torreta e de combate do jogo, sem substituir nenhuma, dão a um bot com o efeito a solução da trava: a
+checagem de apontar do jogo mede o tiro resolvido, o cursor segue o controlador do cano, um transpilador alonga o
+alcance da IA, e o tiro pedido pelo jogo que fosse errar é retirado. A mira do jogador e a dos bots resolvem pelo mesmo
+código.
 
 **Conteúdo.** O visor, o efeito, os preços nas lojas, o saque e o perk são conteúdo comum do jogo (XML), traduzido nas
 13 línguas do jogo.
 
-**Falhas.** Cada recurso é um módulo com disjuntor: um que falha seguidamente se desliga sozinho e diz o motivo
-(`barohaka` no console; `barohaka reset` religa). Ao iniciar, cada membro do jogo que o mod usa é resolvido contra o jogo
-em execução; uma build feita para outra versão do jogo fica desligada em vez de quebrar o jogo.
+**Falhas.** Cada recurso roda atrás de um disjuntor: um que falha seguidamente se desliga sozinho e diz o motivo
+(`barohaka` no console; `barohaka reset`, ou o botão nas opções rápidas, religa). Ao iniciar, cada membro do jogo que
+o mod usa é resolvido contra o jogo em execução; uma build feita para outra versão do jogo fica desligada em vez de
+quebrar o jogo. Para relatar um bug, o diário na pasta `ModData/Barohaka/journal` do jogo (`journal-server` num
+servidor) tem as versões, cada rodada, os módulos ligando e desligando e cada erro.
 
 ## Compilação
 
@@ -81,22 +102,21 @@ Linux, o jogo instalado pela Steam com este repositório dentro da pasta `LocalM
 mod usa .NET 8, como o jogo.
 
 ```bash
-./barohaka test      # testes unitários e do instalador, sem o jogo (rodam também no CI)
-./barohaka stage     # compila as duas edições e roda os testes de jogo contra os assemblies reais do jogo
-./barohaka package   # o pacote da lista de mods (build/mod), o zip de release e LocalMods/BarohakaMod
+./barohaka refs      # copia para .gameref/ os assemblies do jogo contra os quais o mod compila
+./barohaka test      # testes unitários, sem o jogo (rodam também no CI)
+./barohaka check     # compila e roda os testes unitários e os testes contra os assemblies e o conteúdo do jogo
+./barohaka package   # o pacote da lista de mods (build/mod) e o zip de release
+./barohaka install   # o pacote em LocalMods/BarohakaMod (recusa com o jogo ou o servidor abertos)
 ```
-
-O mesmo código também gera uma segunda edição, a build de desenvolvimento do autor, instalada no jogo pelo próprio
-carregador, com menu de spawn e câmera livre. As [notas de desenvolvimento](docs/README.md) cobrem as duas.
 
 | Caminho | O que é |
 |---|---|
-| `src/Barohaka.Core` | Lógica sem referência ao jogo: balística, o solucionador, mira, rótulos, configurações. |
-| `src/Barohaka.Game` | Tudo que conversa com o jogo, cliente e servidor. |
-| `content/` | O visor (item, efeito, perk, textura, textos) e as traduções do mod. |
-| `tools/` | O instalador e empacotador, geradores de arte e som. |
-| `tests/` | Testes unitários, do instalador numa pasta de jogo falsa e de jogo contra os assemblies e o conteúdo do jogo. |
-| `docs/` | Requisitos, arquitetura, modelo de mira, linguagem visual, padrões, testes, registros de decisão (em inglês). |
+| `src/Barohaka.Core` | Lógica sem referência ao jogo: balística, o solucionador, mira, relações, layout, configurações. |
+| `src/Barohaka.Game` | Tudo que conversa com o jogo: `Client`, `Server` e `Shared`. |
+| `content/` | O visor (item, efeito, perk, arte), os sons do interruptor e os textos nas 13 línguas do jogo. |
+| `tools/` | O empacotador, os geradores de arte e som, o conversor de textos. |
+| `tests/` | Testes unitários, e testes de jogo contra os assemblies e o conteúdo do jogo. |
+| `docs/` | Notas de desenvolvimento e registros de decisão (em inglês). |
 
 ## Licença
 

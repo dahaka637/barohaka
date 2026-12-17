@@ -50,4 +50,14 @@ public static class ThrowRelease
     /// <summary>Where the item is set as it leaves the hand: past the hand along the arm, half the hand's offset from the upper arm across and 1/2.5 of it up (<c>Holdable.Drop</c>).</summary>
     public static Vector2 DropPoint(Vector2 hand, Vector2 upperArm) =>
         hand + new Vector2((hand.X - upperArm.X) / 2f, (hand.Y - upperArm.Y) / 2.5f);
+
+    /// <summary>A vector in the torso's frame, as if facing right (a body facing left is its mirror image).</summary>
+    public static Vector2 ToTorsoFrame(Vector2 vector, float torso, float dir)
+    {
+        Vector2 local = Mathematics.Angle.Rotate(vector, -torso);
+        return new Vector2(local.X * dir, local.Y);
+    }
+
+    /// <summary>Back from the torso's frame (<see cref="ToTorsoFrame"/>).</summary>
+    public static Vector2 FromTorsoFrame(Vector2 framed, float torso, float dir) => Mathematics.Angle.Rotate(new Vector2(framed.X * dir, framed.Y), torso);
 }

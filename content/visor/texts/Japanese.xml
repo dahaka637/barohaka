@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<infotexts language="Japanese" nowhitespace="true" translatedname="日本語">
-  <entityname.barohaka>Barohaka戦術バイザー</entityname.barohaka>
-  <entitydescription.barohaka>暗視、脅威追跡、戦術マップ、照準アシストを備えたスマート戦闘バイザー。</entitydescription.barohaka>
-  <afflictionname.barohaka_enhancedvision>強化視覚</afflictionname.barohaka_enhancedvision>
-  <afflictiondescription.barohaka_enhancedvision>戦術バイザーにより視覚と照準が強化されている。</afflictiondescription.barohaka_enhancedvision>
-  <disembarkperk.barohakavisors>Barohakaバイザー</disembarkperk.barohakavisors>
-  <disembarkperkdescription.barohakavisors>潜水艦に乗組員全員分のBarohaka戦術バイザーを積み込む。</disembarkperkdescription.barohakavisors>
-</infotexts>

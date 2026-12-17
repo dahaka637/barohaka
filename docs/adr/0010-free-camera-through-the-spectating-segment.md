@@ -1,6 +1,6 @@
 # ADR-0010 — Free camera relevance through the game's spectating segment
 
-- **Status:** Accepted (2026-12-14).
+- **Status:** Moved to Dahaka Utilities with the special edition (ADR-0019, 2026-12-17).
 - **Context:** A server streams characters only near each client's character (and simulates only those near some player).
   A free camera far from the character shows frozen creatures. A custom protocol would need a handshake, because a vanilla
   peer logs unknown plugin packets as errors.

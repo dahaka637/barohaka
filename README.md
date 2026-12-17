@@ -16,18 +16,23 @@ take it off and nothing runs.
 - Smart vision (F): the dark amplified like a night-vision tube, anything alive outlined through it in the colour of
   its relation, hazards, minerals and eggs marked.
 - With smart vision on:
-  - enhanced vision, a buff that cuts hand weapons' spread to a third
+  - enhanced vision, a buff that cuts hand weapons' spread to a third, adds 25 to the weapons skill, which steadies and
+    quickens turrets, and 20 to the helm skill, which quickens the helm and the autopilot
   - infrared laser on hand weapons, ending where the shot lands
   - tracers
   - armed grenades' timer and blast radius, and the path of your own throw
   - mission targets, armed detonators and rebels
   - the aimlock (Mouse4) for turrets and hand weapons: lead mark, weak points, whatever part of a target shows past a
     wall, and the reason when a shot cannot hit
-- Tactical map (M, N for range): terrain, rooms, water, fire, breaches, doors, crew, contacts, objectives. At a turret it
-  becomes a fire-control map with the round's predicted flight. With it open, arrows at the screen edge point to
-  nearby threats.
+- Tactical map (M, N for range): terrain, rooms, water, fire, breaches, doors, crew, contacts, objectives. At a turret
+  it becomes a fire-control map with the round's predicted flight. With it open, arrows at the screen edge point to
+  nearby threats; arrows that would cover one another join into one with how many.
 - Sonar: the same picture, wider than the game's, without pinging.
-- Allies who strike you and NPCs who aim at you are marked hostile; accidents and medical care do not count.
+- Bots use it too: a bot wearing the visor has the buff, and at a turret aims with the aimlock's prediction (lead with
+  the round's real flight, weak points, half again the turret's range, no shot that would miss), while the game's AI
+  still chooses the target and when to fire.
+- Hostility as the game decides it: NPCs that come at you, and allies who keep striking you, are marked hostile;
+  accidents and medical care do not count.
 - Quick options on F4. Keys and mark sizes are in Settings › Mod Settings › Barohaka.
 
 It is obtained the way the game's own gear is:
@@ -54,25 +59,40 @@ the game turns the mod off for that session.
 
 **Aim.** The aim replicates the game's own flight model instead of approximating it: gravity and drag per medium (a
 harpoon fired from a dry room through a breach falls only while in the air), hitscan rounds, the launcher's own
-velocity, and the network delay between the client and the server. An intercept solver gives the lead. At a turret the
-lock steers through the game's aim input, the same angle the server receives, so nothing is fired for the player. A
-held weapon is turned about the shoulder, as the game turns it. Weak points are chosen among the parts in sight,
-tested with ray casts against walls, doors and other bodies; between points of the same body the aim moves along a
-minimum-jerk path.
+velocity, and the network delay between the client and the server. An intercept solver gives the lead. Creatures are led
+as tracking filters lead them: one latched onto a hull or a wall by what it clings to, a free one at the velocity its
+own AI drives its body at, so the swing of its limbs does not shake the lead. At a turret the lock steers through the
+game's aim input, the same angle the server receives, so nothing is fired for the player. A held weapon is turned about
+the shoulder, as the game turns it. Weak points are chosen among the parts in sight, tested with ray casts against
+walls, doors and other bodies; between points of the same body the aim moves along a minimum-jerk path.
 
 **Vision.** Smart vision is drawn inside the game's render passes: the light map, outlines made with the game's
-solid-colour shader, and a phosphor pass on the finished frame. Labels share one board per frame, so none covers
-another, and labels saying the same thing close together join into one.
+solid-colour shader, and a phosphor pass on the finished frame. Every HUD text goes through one layout per frame, so
+none covers another or a panel, and labels saying the same thing close together join into one.
 
-**Enhanced vision.** A buff (an affliction) that adds to the game's own `RangedSpreadReduction`, so it stacks with
-skill and talents. In multiplayer the server decides it, through the game's plugin networking, as it decides every hit.
+**Hostility.** Decided where the game decides it: the server (alone, the player's own game) reads the game's own
+verdicts, each NPC's combat objective and the blows the game confirms after its friendly-fire filter, and sends each
+player a snapshot of what that player can see, with what each creature in it is after (the player, their submarine, or
+something else). The target suggestion, the threat arrows and smart vision's marks use it.
+
+**Enhanced vision.** A buff (an affliction) that adds to the game's own `RangedSpreadReduction` and
+`WeaponsSkillBonus` (which sets a turret's spring and top speed) and `HelmSkillBonus` (how fast the helm answers and the
+autopilot's top speed), so it stacks with skill and talents. In multiplayer the server decides it, through the game's
+plugin networking, as it decides every hit.
+
+**Bots.** A bot wearing the visor has the buff. Where the game runs the AI (the server, or the game alone), patches
+around the game's own turret and combat AI, none replacing it, give a buffed bot the aimlock's solution: the game's
+pointing check measures the solved shot, the cursor follows the barrel controller, a transpiler lengthens the AI range,
+and a shot the game asks for that would miss is taken back. The player's aim and the bots' solve through the same code.
 
 **Content.** The visor, its buff, the store prices, the loot and the perk are plain game content (XML), translated into
 the game's 13 languages.
 
-**Failure.** Each feature is a module with a circuit breaker: one that keeps failing turns itself off and says why
-(`barohaka` in the console; `barohaka reset` restarts it). On start, every game member the mod uses is resolved against
-the running game; a build made for another game version stays off instead of breaking the game.
+**Failure.** Each feature runs behind a circuit breaker: one that keeps failing turns itself off and says why
+(`barohaka` in the console; `barohaka reset`, or the button in the quick options, restarts it). On start, every game
+member the mod uses is resolved against the running game; a build made for another game version stays off instead of
+breaking the game. For a bug report, the journal in the game's `ModData/Barohaka/journal` folder (`journal-server` on a
+server) has the versions, each round, modules turning on or off, and every error.
 
 ## Building
 
@@ -80,22 +100,21 @@ Linux, the game installed through Steam with this repository inside its `LocalMo
 bash. The mod targets .NET 8, like the game.
 
 ```bash
-./barohaka test      # unit and installer tests, no game needed (also run in CI)
-./barohaka stage     # build both editions and run the game tests against the real game assemblies
-./barohaka package   # the mod-list package (build/mod), the release zip and LocalMods/BarohakaMod
+./barohaka refs      # copy the game's assemblies the mod compiles against into .gameref/
+./barohaka test      # unit tests, no game needed (also run in CI)
+./barohaka check     # build, then the unit tests and the tests against the game's assemblies and content
+./barohaka package   # the mod-list package (build/mod) and the release zip
+./barohaka install   # the package into LocalMods/BarohakaMod (refused while the game or its server runs)
 ```
-
-The same source also builds a second edition, the author's development build, installed into the game through its own
-loader, with a spawn menu and a free camera. The [developer notes](docs/README.md) cover both.
 
 | Path | What it is |
 |---|---|
-| `src/Barohaka.Core` | Logic with no game reference: ballistics, the solver, targeting, labels, settings. |
-| `src/Barohaka.Game` | Everything that talks to the game, client and server. |
-| `content/` | The visor (item, buff, perk, texture, texts) and the mod's translations. |
-| `tools/` | The installer and packager, art and sound generators. |
-| `tests/` | Unit tests, installer tests on a fake game folder, game tests against the game's assemblies and content. |
-| `docs/` | Requirements, architecture, aim model, visual language, standards, testing, decision records. |
+| `src/Barohaka.Core` | Logic with no game reference: ballistics, the solver, targeting, relations, layout, settings. |
+| `src/Barohaka.Game` | Everything that talks to the game: `Client`, `Server` and `Shared`. |
+| `content/` | The visor (item, buff, perk, art), the switch sounds and the texts in the game's 13 languages. |
+| `tools/` | The packager, the art and sound generators, the text converter. |
+| `tests/` | Unit tests, and game tests against the game's assemblies and content. |
+| `docs/` | Developer notes and decision records. |
 
 ## License
 

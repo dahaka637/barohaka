@@ -161,6 +161,22 @@ public static class InterceptSolverTests
     }
 
     [Test]
+    public static void HeldWeapon_AlongTheBarrelAimsThroughThePointAtAnyDistance()
+    {
+        // A held weapon solved along its barrel alone: the line of fire runs from the aim source through the point, the
+        // same on each side of point blank, so no distance gives the aim two answers to jump between.
+        var held = new Launcher(Vector2.Zero, new Vector2(1.1f, 0f), Vector2.Zero, AngleArc.Full, StrikesWithinReach: true);
+        var shot = new ShotModel(1000f, GravityScale: 0f, InheritsCarrierVelocity: false, Hitscan: true);
+        foreach (float distance in new[] { 1.2f, 1.55f, 1.6f, 1.65f, 2.1f, 4f })
+        {
+            var point = new Vector2(-distance, -0.3f);
+            AimSolution solution = InterceptSolver.Solve(new AimRequest(held, shot, new TargetMotion(point, Vector2.Zero, Vector2.Zero), 0f, 3f, 0f));
+            Check.True(solution.IsHit, $"{distance} m: {solution.Status}");
+            Check.Near(Angle.Of(point), solution.Angle, 1e-3f, $"{distance} m: straight from the aim source");
+        }
+    }
+
+    [Test]
     public static void HeldWeapon_ShootsAtPointBlankInsteadOfTooClose()
     {
         var target = new TargetMotion(new Vector2(0.7f, 0.3f), Vector2.Zero, Vector2.Zero);
@@ -229,6 +245,31 @@ public static class InterceptSolverTests
         Check.True(warm.IsHit);
         Check.AtMost(2f, warm.Iterations);
     }
+
+    [Test]
+    public static void Solving_DoesNotAllocateOnceWarm()
+    {
+        // The aim solves every tick for the focus and on a schedule for the rest (design §6.7.1): no garbage per solution.
+        AimRequest[] requests =
+        [
+            Request(new Vector2(30f, 5f), new Vector2(-2f, 1f)),
+            Request(new Vector2(25f, -10f), new Vector2(1f, 0f), new ShotModel(20f, Density: 30f)),
+            Request(new Vector2(40f, 0f), Vector2.Zero, new ShotModel(0f, Hitscan: true, HitscanRange: 200f)),
+        ];
+        foreach (AimRequest request in requests)
+        {
+            InterceptSolver.Solve(request);
+        }
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 50; i++)
+        {
+            foreach (AimRequest request in requests)
+            {
+                InterceptSolver.Solve(request);
+            }
+        }
+        Check.Equal(0L, GC.GetAllocatedBytesForCurrentThread() - before);
+    }
 }
 
 public static class CurvedSolverTests
@@ -259,7 +300,7 @@ public static class CurvedSolverTests
                 default: failures++; failed.Add($"#{i} {solution.Status} d={distance:0} v={velocity} ρ={shot.Density:0}"); break;
             }
         }
-        Check.AtMost(3f, failures, $"hits {hits}, unreachable {unreachable}; failed: {string.Join("; ", failed.Take(6))}");
+        Check.Equal(0, failures, $"hits {hits}, unreachable {unreachable}; failed: {string.Join("; ", failed.Take(6))}");
     }
 }
 

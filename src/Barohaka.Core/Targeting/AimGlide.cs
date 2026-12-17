@@ -4,7 +4,7 @@ namespace Barohaka.Core.Targeting;
 
 /// <summary>
 /// How a hand weapon's aim moves to a better point on a body it already holds when the way there is clear (see
-/// <see cref="AimChoice.Glides"/>; docs/03-aim-model.md §10): over <see cref="Seconds"/>, along the minimum-jerk path of a
+/// the aim's choice of point; docs/03-aim-model.md §10): over <see cref="Seconds"/>, along the minimum-jerk path of a
 /// hand's reach (it starts and stops gently and is fastest halfway), instead of in one step. The point aimed at moves at
 /// once; the aim lies short of it by what remains of each move. A move begun while another is under way adds to it, the
 /// way a hand corrects a reach in flight: the aim neither jumps nor stops halfway. Time is passed in.

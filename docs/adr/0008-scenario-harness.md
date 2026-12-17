@@ -1,6 +1,6 @@
 # ADR-0008 — Verify features in the real game with a scripted scenario
 
-- **Status:** Accepted (2026-12-14).
+- **Status:** Superseded by ADR-0020 (2026-12-17): validation by normal play and the journal; the harness went to Dahaka Utilities.
 - **Context:** Unit and game tests prove the rules and the bindings, not the behaviour inside a running round: hooks firing,
   the barrel actually following, GUI built with the game's widgets, cost per frame. The developer cannot play the game.
 - **Decision:** A test-only assembly (`tests/Barohaka.Scenarios`) is loaded by the runtime when, and only when, the

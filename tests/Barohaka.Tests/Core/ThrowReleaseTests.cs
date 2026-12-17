@@ -44,4 +44,17 @@ public static class ThrowReleaseTests
     {
         Check.Near(new Vector2(1.15f, 2.08f), ThrowRelease.DropPoint(new Vector2(1f, 2f), new Vector2(0.7f, 1.8f)), 1e-5f, "half across, 1/2.5 up");
     }
+
+    [Test]
+    public static void TheTorsosFrame_FacesRight_AndALeftFacingBodyIsItsMirror()
+    {
+        var v = new Vector2(0.3f, 0.5f);
+        Check.Near(v, ThrowRelease.ToTorsoFrame(v, torso: 0f, dir: 1f), 1e-6f, "upright, facing right: as it is");
+        Check.Near(new Vector2(-0.3f, 0.5f), ThrowRelease.ToTorsoFrame(v, torso: 0f, dir: -1f), 1e-6f, "facing left: mirrored");
+        Check.Near(new Vector2(0.5f, -0.3f), ThrowRelease.ToTorsoFrame(v, torso: MathF.PI / 2f, dir: 1f), 1e-5f, "the torso's turn taken out");
+        foreach (float dir in new[] { 1f, -1f })
+        {
+            Check.Near(v, ThrowRelease.FromTorsoFrame(ThrowRelease.ToTorsoFrame(v, 0.7f, dir), 0.7f, dir), 1e-5f, "there and back");
+        }
+    }
 }

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<infotexts language="Russian" nowhitespace="false" translatedname="Русский">
-  <entityname.barohaka>Тактический визор Barohaka</entityname.barohaka>
-  <entitydescription.barohaka>Умный боевой визор с ночным зрением, отслеживанием угроз, тактической картой и помощью в прицеливании.</entitydescription.barohaka>
-  <afflictionname.barohaka_enhancedvision>Улучшенное зрение</afflictionname.barohaka_enhancedvision>
-  <afflictiondescription.barohaka_enhancedvision>Зрение и прицеливание улучшены тактическим визором.</afflictiondescription.barohaka_enhancedvision>
-  <disembarkperk.barohakavisors>Визоры Barohaka</disembarkperk.barohakavisors>
-  <disembarkperkdescription.barohakavisors>На подлодке есть тактический визор Barohaka для каждого члена экипажа.</disembarkperkdescription.barohakavisors>
-</infotexts>

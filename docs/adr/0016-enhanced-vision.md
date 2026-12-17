@@ -61,3 +61,14 @@
   package runs code on servers that have the mod (synced plugin: every player runs the same build); (−) multiplayer
   behaviour can only be checked on a server with the mod (the game tests check the content, the message on the game's
   own serializer from the client's build to the server's, and the headers on both sides).
+- **Later (3.0.0), turrets:** the same buff adds 25 to the weapons skill (`WeaponsSkillBonus`, the stat
+  `Character.GetSkillLevel` adds to the skill, as the captain's Deputy buff adds 20). A turret takes its spring and top
+  speed from that skill, on the server that fires and on the operator's game alike, so its handling improves without
+  touching the turret. Considered: a much larger bonus only while the aimlock steers, the lock told to the server with
+  the vision. Rejected: the server and the operator's game would switch springs at different ticks, and the lock's
+  inverted commands would overshoot on the server's barrel, where the shot leaves; a firmer pull in the lock's own
+  controller (`BarrelController.Gain` 14 → 25, client only) gives it most of that.
+- **Later (3.0.0), the helm:** the buff also adds 20 to the helm skill (`HelmSkillBonus`, as much as the Deputy gives),
+  the smart sonar's eyes on the helm. `Steering` takes from that skill how fast the helm answers the stick
+  (`10 / (1 − s)²` a second, `s = lerp(0.2, 1, skill / 100)`) and the autopilot's top speed (`lerp(50 %, 100 %, skill /
+  100)`), on the server and the player's game alike, as the skill is read there.

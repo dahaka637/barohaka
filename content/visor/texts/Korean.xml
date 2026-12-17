@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<infotexts language="Korean" nowhitespace="true" translatedname="한국어">
-  <entityname.barohaka>Barohaka 전술 바이저</entityname.barohaka>
-  <entitydescription.barohaka>야간 투시, 위협 추적, 전술 지도, 조준 보조 기능을 갖춘 스마트 전투 바이저.</entitydescription.barohaka>
-  <afflictionname.barohaka_enhancedvision>강화된 시야</afflictionname.barohaka_enhancedvision>
-  <afflictiondescription.barohaka_enhancedvision>전술 바이저로 시야와 조준이 강화됩니다.</afflictiondescription.barohaka_enhancedvision>
-  <disembarkperk.barohakavisors>Barohaka 바이저</disembarkperk.barohakavisors>
-  <disembarkperkdescription.barohakavisors>잠수함에 승무원마다 Barohaka 전술 바이저가 하나씩 실립니다.</disembarkperkdescription.barohakavisors>
-</infotexts>

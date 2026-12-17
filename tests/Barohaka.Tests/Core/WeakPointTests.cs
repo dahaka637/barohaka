@@ -21,9 +21,9 @@ public static class WeakPointTests
     public static void FirstHit_IsThePartTheRoundMeetsFirst()
     {
         BodyPart[] row = [Ball(0, 0f, 0f, 0.5f, 1f), Ball(1, 2f, 0f, 0.5f, 2f)];
-        Check.Equal(0, WeakPointSelector.FirstHit(row, new Vector2(1f, 0f), Vector2.UnitX), "coming from the left");
-        Check.Equal(1, WeakPointSelector.FirstHit(row, new Vector2(1f, 0f), -Vector2.UnitX), "coming from the right");
-        Check.Equal(-1, WeakPointSelector.FirstHit(row, new Vector2(0f, 0.6f), Vector2.UnitX), "passes above both");
+        Check.Equal(0, BodyGeometry.FirstHit(row, new Vector2(1f, 0f), Vector2.UnitX), "coming from the left");
+        Check.Equal(1, BodyGeometry.FirstHit(row, new Vector2(1f, 0f), -Vector2.UnitX), "coming from the right");
+        Check.Equal(-1, BodyGeometry.FirstHit(row, new Vector2(0f, 0.6f), Vector2.UnitX), "passes above both");
     }
 
     [Test]
@@ -31,12 +31,12 @@ public static class WeakPointTests
     {
         // A long horizontal capsule: a vertical path far from its centre still strikes it.
         BodyPart[] tail = [new(0, Vector2.Zero, Vector2.UnitX, 2f, 0.2f, 1f)];
-        Check.Equal(0, WeakPointSelector.FirstHit(tail, new Vector2(1.9f, 5f), -Vector2.UnitY));
-        Check.Equal(-1, WeakPointSelector.FirstHit(tail, new Vector2(2.3f, 5f), -Vector2.UnitY), "beyond the end cap");
+        Check.Equal(0, BodyGeometry.FirstHit(tail, new Vector2(1.9f, 5f), -Vector2.UnitY));
+        Check.Equal(-1, BodyGeometry.FirstHit(tail, new Vector2(2.3f, 5f), -Vector2.UnitY), "beyond the end cap");
         // Along its own axis it is entered at the near end cap, ahead of a ball sitting on that axis behind it.
         BodyPart[] lined = [new(0, Vector2.Zero, Vector2.UnitX, 2f, 0.2f, 1f), Ball(1, 3f, 0f, 0.3f, 5f)];
-        Check.Equal(1, WeakPointSelector.FirstHit(lined, Vector2.Zero, -Vector2.UnitX), "from the right the ball comes first");
-        Check.Equal(0, WeakPointSelector.FirstHit(lined, Vector2.Zero, Vector2.UnitX), "from the left the capsule comes first");
+        Check.Equal(1, BodyGeometry.FirstHit(lined, Vector2.Zero, -Vector2.UnitX), "from the right the ball comes first");
+        Check.Equal(0, BodyGeometry.FirstHit(lined, Vector2.Zero, Vector2.UnitX), "from the left the capsule comes first");
     }
 
     /// <summary>A person seen from the side, shots flying along +X (across the path is up): torso x1, head x2, legs x0.5.</summary>
@@ -49,8 +49,41 @@ public static class WeakPointTests
 
     private static readonly Scatter Precise = new(0f, 0f, 0.02f);
 
+    [Test]
+    public static void Choose_TakesTheHeadWhenItDoesNearlyAsMuchAsTheBest()
+    {
+        // As read in play (2026-12-16): a helmet halves the head (0.96), a vest covers the chest (0.66), the waist bare (1.10).
+        BodyPart[] Armored(float head) =>
+        [
+            new(0, new Vector2(0f, 0.15f), Vector2.UnitY, 0.15f, 0.2f, 0.66f),                     // chest: y -0.2..0.5
+            new(1, new Vector2(0.02f, 0.63f), Vector2.UnitX, 0f, 0.13f, head, WeakPointSelector.HeadPreference), // head
+            new(2, new Vector2(0f, -0.3f), Vector2.UnitY, 0.05f, 0.15f, 1.10f),                     // waist: y -0.5..-0.1
+        ];
+        AimChoice helmeted = new WeakPointSelector().Choose(Armored(0.96f), Vector2.UnitX, Precise, fallback: 0);
+        Check.Equal(1, helmeted.Part, "a helmeted head, nine tenths of the bare waist: the head");
+        AimChoice armored = new WeakPointSelector().Choose(Armored(0.6f), Vector2.UnitX, Precise, fallback: 0);
+        Check.Equal(2, armored.Part, "a head armor makes far worse gives way to the waist");
+    }
+
     /// <summary>Where across the path (here: height) a choice aims.</summary>
     private static float Height(AimChoice choice, BodyPart[] parts) => Array.Find(parts, p => p.Id == choice.Part).Center.Y + choice.Offset;
+
+    [Test]
+    public static void Choose_WithEveryPartAlikeGoesForTheBodysCentreNotItsEdge()
+    {
+        // As read in play (2026-12-16): a mudraptor under an armor-piercing railgun shell, its armor plates and tail
+        // all x1 and its head under a plate: every point on the body scored the same, and the first, the tail's tip, won.
+        BodyPart[] even =
+        [
+            Ball(0, 0f, 0f, 0.5f, 1f),                                   // torso (main part): y -0.5..0.5
+            new(1, new Vector2(0f, -1.6f), Vector2.UnitY, 0.6f, 0.25f, 1f), // tail: y -2.45..-0.75
+            Ball(2, 0f, 0.8f, 0.3f, 1f),                                 // neck: y 0.5..1.1
+        ];
+        AimChoice choice = new WeakPointSelector().Choose(even, Vector2.UnitX, Precise, fallback: 0);
+        Check.Equal(0, choice.Part, "the torso");
+        Check.Near(0f, Height(choice, even), 0.05f, "at the main part's centre");
+        Check.Near(1f, choice.HitChance, 0.01f);
+    }
 
     [Test]
     public static void Choose_APreciseShotGoesForTheWeakSpot()
@@ -89,11 +122,11 @@ public static class WeakPointTests
     {
         Span<float> kernel = stackalloc float[1025];
         const float cell = 0.005f;
-        int centre = WeakPointSelector.Kernel(scatter, cell, kernel, out int length);
+        int centre = BodyGeometry.Kernel(scatter, cell, kernel, out int length);
         float sum = 0f;
         for (int k = 0; k < length; k++)
         {
-            if (WeakPointSelector.FirstHit(parts, new Vector2(-5f, height + (k - centre) * cell), Vector2.UnitX) >= 0)
+            if (BodyGeometry.FirstHit(parts, new Vector2(-5f, height + (k - centre) * cell), Vector2.UnitX) >= 0)
             {
                 sum += kernel[k];
             }
@@ -350,7 +383,7 @@ public static class WeakPointTests
     public static void Surface_IsWhereRoundsStrikeTheBodySpreadOverIt()
     {
         Span<Vector2> points = stackalloc Vector2[8];
-        int count = WeakPointSelector.Surface(Person, Vector2.UnitX, points);
+        int count = BodyGeometry.Surface(Person, Vector2.UnitX, points);
         Check.Equal(8, count);
         for (int i = 0; i < count; i++)
         {
@@ -362,8 +395,8 @@ public static class WeakPointTests
             }
         }
         Check.AtLeast(1.4f, points[count - 1].Y - points[0].Y, "from the legs to the head");
-        Check.Equal(0, WeakPointSelector.Surface([], Vector2.UnitX, points));
-        Check.Equal(0, WeakPointSelector.Surface(Person, Vector2.Zero, points));
+        Check.Equal(0, BodyGeometry.Surface([], Vector2.UnitX, points));
+        Check.Equal(0, BodyGeometry.Surface(Person, Vector2.Zero, points));
     }
 
     [Test]
@@ -372,7 +405,7 @@ public static class WeakPointTests
         Span<float> kernel = stackalloc float[1025];
         const float cell = 0.01f;
         // One uniform spread of ±0.5 m, no error: flat over the width, nothing outside.
-        int centre = WeakPointSelector.Kernel(new Scatter(0.5f, 0f, 0f), cell, kernel, out int length);
+        int centre = BodyGeometry.Kernel(new Scatter(0.5f, 0f, 0f), cell, kernel, out int length);
         float sum = 0f;
         for (int k = 0; k < length; k++)
         {
@@ -382,15 +415,31 @@ public static class WeakPointTests
         Check.Near(kernel[centre], kernel[centre + 30], 1e-4f, "flat inside");
         Check.Near(0f, kernel[centre + 52], 1e-6f, "nothing outside");
         // Two equal spreads: a triangle, twice as wide, highest in the middle.
-        centre = WeakPointSelector.Kernel(new Scatter(0.25f, 0.25f, 0f), cell, kernel, out length);
+        centre = BodyGeometry.Kernel(new Scatter(0.25f, 0.25f, 0f), cell, kernel, out length);
         Check.Near(2f * kernel[centre + 25], kernel[centre], 2e-3f, "half way out, half as dense");
         // No spread, no error: every round on the aim point.
-        centre = WeakPointSelector.Kernel(new Scatter(0f, 0f, 0f), cell, kernel, out length);
+        centre = BodyGeometry.Kernel(new Scatter(0f, 0f, 0f), cell, kernel, out length);
         Check.Equal(1, length);
         Check.Near(1f, kernel[centre], 1e-6f);
         // Scatter.At: the spread's half angle over the distance, plus the error.
         Scatter at = Scatter.At(10f, 0.2f, 0f, 0f, 0f);
         Check.Near(10f * MathF.Tan(0.1f), at.LauncherHalf, 1e-5f);
         Check.Near(0.11f, at.Sigma, 1e-5f, "8 cm plus 3 mm per metre");
+    }
+
+    [Test]
+    public static void Choosing_DoesNotAllocateOnceWarm()
+    {
+        // The choice runs for the focus every few ticks, forced at 20 Hz with the target blocked: no garbage per choice.
+        var selector = new WeakPointSelector();
+        Func<Vector2, bool> sight = static point => point.Y > -0.5f; // the leg behind cover
+        var scatter = new Scatter(0.02f, 0.01f, 0.05f);
+        selector.Choose(Crawler, Vector2.UnitX, scatter, fallback: 0, sight);
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 50; i++)
+        {
+            selector.Choose(Crawler, i % 2 == 0 ? Vector2.UnitX : -Vector2.UnitX, scatter, fallback: 0, sight);
+        }
+        Check.Equal(0L, GC.GetAllocatedBytesForCurrentThread() - before);
     }
 }

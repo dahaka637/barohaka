@@ -3,12 +3,12 @@
 Sources:
   art/visor/perfil_1024.png  the headset worn, side view, on the game's head cell: 1024 px = the 128 px cell, face to the
                              right, the cell's centre at the image centre (the head sprite's origin)
-  art/visor/frente.png       the headset from the front, any size: the inventory icon and the item on the floor
+  art/visor/frente.png       the headset from the front, any size: the inventory icon
 
 Atlas (384 x 256):
   0,0,256,256     worn: 2 texture px per head px (Wearable sprite scale 0.5, origin 0.5,0.5)
   256,0,128,128   inventory icon
-  256,128,64,64   on the floor (item scale 0.5)
+  256,128,64,64   on the floor (item scale 0.5): the worn art, as the game's headset lies on the floor as it is worn
 
 Usage: python3 visor_atlas.py   (from anywhere; paths are the repository's)
 """
@@ -66,7 +66,7 @@ def main():
     atlas = Image.new('RGBA', (384, 256), (0, 0, 0, 0))
     atlas.alpha_composite(reduce(worn, (256, 256)), (0, 0))
     atlas.alpha_composite(fitted(front, 128, 2), (256, 0))
-    atlas.alpha_composite(fitted(front, 64, 1), (256, 128))
+    atlas.alpha_composite(fitted(worn, 64, 1), (256, 128))
     atlas.save(OUT, optimize=True)
     print(f'{OUT}: {atlas.size[0]}x{atlas.size[1]}')
 

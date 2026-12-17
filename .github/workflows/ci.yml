@@ -1,6 +1,5 @@
-# The parts that build without the game: the pure core with its unit tests (ballistics, aim, protocols, settings,
-# translations, architecture rules) and the installer with its end-to-end tests on a fake game folder. The mod itself
-# compiles against the game's own assemblies, which are never published, so it is built and game-tested locally.
+# What runs without the game: the pure core's unit tests, the architecture rules over the sources and the text packs.
+# The mod compiles against the game's own assemblies, which are never published, so it is built and game-tested locally.
 name: ci
 
 on:
@@ -15,7 +14,5 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
-      - name: Core unit tests
+      - name: Unit, architecture and content tests
         run: dotnet run --project tests/Barohaka.Tests -c Release
-      - name: Installer tests
-        run: dotnet run --project tests/Barohaka.InstallerTests -c Release

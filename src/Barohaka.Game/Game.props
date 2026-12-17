@@ -1,50 +1,37 @@
 <Project>
-  <!-- Shared by Barohaka.Client and Barohaka.Server: one DLL per side, compiled from Core plus the game adapter. -->
+  <!-- Shared by Barohaka.Client and Barohaka.Server: one DLL per side, compiled from Core, Shared and the side's own folder. -->
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <RootNamespace>Barohaka</RootNamespace>
-    <AssemblyAttributeGameVersion>$(GameVersion)</AssemblyAttributeGameVersion>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <!-- Game types are nullable-oblivious; their warnings carry no information. -->
     <NoWarn>$(NoWarn);CS8632</NoWarn>
-    <!-- Where the game adapter's sources are, for Edition.targets to leave some out by the same paths. -->
-    <GameSourceDir>$(MSBuildThisFileDirectory)</GameSourceDir>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Edition)' == 'Special'">
-    <DefineConstants>$(DefineConstants);SPECIAL</DefineConstants>
+    <!-- The version of the game the references come from (./barohaka refs), which the plugin loader reads. -->
+    <GameVersion Condition="Exists('$(GameRefDir)version.txt')">$([System.IO.File]::ReadAllText('$(GameRefDir)version.txt').Trim())</GameVersion>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)../Barohaka.Core/**/*.cs" Exclude="$(MSBuildThisFileDirectory)../Barohaka.Core/obj/**;$(MSBuildThisFileDirectory)../Barohaka.Core/bin/**" LinkBase="Core" />
     <Compile Include="$(MSBuildThisFileDirectory)Shared/**/*.cs" LinkBase="Game/Shared" />
-    <EmbeddedResource Include="$(MSBuildThisFileDirectory)../../content/lang/*.json" LogicalName="lang.%(Filename).json" />
-    <!-- Original sounds, synthesised by tools/sounds (no third-party audio). -->
-    <EmbeddedResource Include="$(MSBuildThisFileDirectory)../../content/sounds/*.ogg" LogicalName="sound.%(Filename).ogg" />
   </ItemGroup>
   <ItemGroup>
-    <Reference Include="BarotraumaCore"><HintPath>$(GameDir)BarotraumaCore.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="XNATypes"><HintPath>$(GameDir)XNATypes.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Farseer.NetStandard"><HintPath>$(GameDir)Farseer.NetStandard.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Lidgren.NetStandard"><HintPath>$(GameDir)Lidgren.NetStandard.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="0Harmony"><HintPath>$(GameDir)0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BarotraumaCore"><HintPath>$(GameRefDir)BarotraumaCore.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="XNATypes"><HintPath>$(GameRefDir)XNATypes.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Farseer.NetStandard"><HintPath>$(GameRefDir)Farseer.NetStandard.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Lidgren.NetStandard"><HintPath>$(GameRefDir)Lidgren.NetStandard.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(GameRefDir)0Harmony.dll</HintPath><Private>false</Private></Reference>
     <!-- The game ships a newer System.Collections.Immutable than the .NET 8 reference pack; compile against the game's copy. -->
-    <Reference Include="System.Collections.Immutable"><HintPath>$(GameDir)System.Collections.Immutable.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Collections.Immutable"><HintPath>$(GameRefDir)System.Collections.Immutable.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
-  <!-- A clear word before a wall of missing-type errors: where the game is expected, and the pristine copy the mod compiles against. -->
+  <!-- A clear word before a wall of missing-type errors. -->
   <Target Name="BarohakaPrerequisites" BeforeTargets="ResolveAssemblyReferences">
-    <Error Condition="!Exists('$(GameDir)BarotraumaCore.dll')" Text="Barotrauma was not found at $(GameDir). Clone Barohaka into &lt;game&gt;/LocalMods/&lt;folder&gt;, or pass -p:GameDir=&lt;game folder&gt;/." />
-    <Error Condition="'$(Edition)' != 'Special' and '$(Edition)' != 'Public'" Text="Edition must be Special or Public, not '$(Edition)' (docs/adr/0015)." />
-    <Error Condition="!Exists('$(BaselineDir)Barotrauma.dll')" Text="No pristine copy of the game's assemblies in $(BaselineDir). Run: ./barohaka baseline (with the game files verified in Steam)." />
+    <Error Condition="!Exists('$(GameRefDir)version.txt')" Text="No game assemblies in $(GameRefDir). Run: ./barohaka refs (with Barotrauma installed at $(GameDir), unmodified)." />
   </Target>
   <ItemGroup>
+    <!-- The game's plugin loader reads it. -->
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>GameVersion</_Parameter1>
       <_Parameter2>$(GameVersion)</_Parameter2>
-    </AssemblyAttribute>
-    <!-- The installer reads it: only Special is installed into the game, only Public is packaged. -->
-    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
-      <_Parameter1>Edition</_Parameter1>
-      <_Parameter2>$(Edition)</_Parameter2>
     </AssemblyAttribute>
   </ItemGroup>
 </Project>

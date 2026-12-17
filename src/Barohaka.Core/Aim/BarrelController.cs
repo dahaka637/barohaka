@@ -10,8 +10,12 @@ namespace Barohaka.Core.Aim;
 /// </summary>
 public static class BarrelController
 {
-    /// <summary>Pull toward the reference, 1/s: a position error decays with a 1/<c>Gain</c> time constant.</summary>
-    public const float Gain = 14f;
+    /// <summary>
+    /// Pull toward the reference, 1/s: a position error decays with a 1/<c>Gain</c> time constant (40 ms, 42 % of the error
+    /// a tick; a 20° correction settles to half a degree in 0.17 s). Since the step is inverted exactly, a firmer pull barely
+    /// changes how much of the lead's own jitter reaches the barrel (simulated: 0.40° at 14, 0.41° at 25).
+    /// </summary>
+    public const float Gain = 25f;
 
     /// <summary>Fraction of the top speed the controller asks for, leaving room to brake.</summary>
     public const float SpeedMargin = 0.97f;

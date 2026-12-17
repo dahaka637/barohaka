@@ -14,7 +14,10 @@ public static class AreaGroupTests
         int count = AreaGroup.Gather(at, 0, 1.5f, members, out Vector2 center);
         Check.Equal(3, count, "the three close ones, not the far one");
         Check.True(Vector2.Distance(center, new Vector2(1f / 3f, 1f / 3f)) < 1e-4f, "aimed at their centre");
-        Check.Equal(3, AreaGroup.Count(at, center, 1.5f));
+        foreach (int member in members[..count])
+        {
+            Check.True(Vector2.Distance(at[member], center) <= 1.5f, "every member is in the blast around the centre");
+        }
     }
 
     [Test]

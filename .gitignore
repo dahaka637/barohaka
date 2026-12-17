@@ -4,10 +4,9 @@ obj/
 build/
 TestResults/
 
-# Installer working folders (pristine game copy, staged build, snapshots)
+# The game's assemblies the mod compiles against (./barohaka refs)
+.gameref/
 .baseline/
-.stage/
-.backup/
 
 # Editors and OS
 .vs/

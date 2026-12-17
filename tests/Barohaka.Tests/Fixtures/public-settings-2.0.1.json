@@ -1,0 +1,53 @@
+{
+  "Schema": 1,
+  "General": {
+    "Vision": true,
+    "FreeCamera": false,
+    "Spawn": false
+  },
+  "Aim": {
+    "Predict": true,
+    "LockAlwaysOn": false,
+    "LockBinding": "Mouse4",
+    "ShowTrajectory": true,
+    "HandLine": false,
+    "WeaponZoom": 1.5,
+    "HandZoom": 1.5,
+    "Targets": "All"
+  },
+  "Hud": {
+    "Scale": 1,
+    "Opacity": 1,
+    "ThreatArrows": false,
+    "Tracers": true,
+    "Grenades": true,
+    "Doors": true,
+    "Traitors": false,
+    "Diagnostics": false
+  },
+  "Sonar": {
+    "Enhanced": true,
+    "RangeMeters": 1000
+  },
+  "Map": {
+    "Visible": true,
+    "RangeIndex": 0,
+    "Corner": "TopRight",
+    "ToggleBinding": "M",
+    "RangeBinding": "N"
+  },
+  "Camera": {
+    "Speed": 1,
+    "Sight": "NightVision",
+    "SightBinding": "F",
+    "CycleBinding": "Ctrl\u002BL",
+    "ToggleBinding": "F4"
+  },
+  "Spawn": {
+    "Favorites": [
+      "lever"
+    ],
+    "Quantity": 1,
+    "MenuBinding": "F3"
+  }
+}

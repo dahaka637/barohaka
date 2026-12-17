@@ -1,70 +1,112 @@
 # Developer notes
 
-The project's overview is the [README](../README.md) at the root. This folder is for working on the mod itself.
+How Barohaka is put together, the rules the tests hold it to, and how a release is made. Decisions and their reasons
+are in [`adr/`](adr/README.md); this page is the map.
 
-## Building and testing
+## One plugin, three parts
 
-You need the game installed (Linux, Steam) with this repository inside its `LocalMods` folder, the .NET 10 SDK, git
-and bash. The mod targets .NET 8 like the game; the tools and tests run on .NET 10.
+The mod is one assembly loaded through the game's plugin API (`IBarotraumaPlugin`). It runs in the client and in the
+server (the dedicated server, which is also what the game starts when you host). The player who hosts from the game
+menu is a client of that server, so anything that spawns or decides state happens in the server, never in the client.
 
-```bash
-./barohaka test      # core and installer tests, no game needed (the same ones run in CI)
-./barohaka build     # client and server assemblies (Special by default; ./barohaka build Public)
-./barohaka stage     # both editions: build, patch a copy of the game, run the game tests against the real assemblies
-./barohaka install   # the special edition: stage, then install into the game (the game and any server must be closed)
-./barohaka package   # the public edition: stage, then the mod-list package: build/mod, the release zip, LocalMods/BarohakaMod
+| Part | Lives in | Does |
+|---|---|---|
+| Core | `src/Barohaka.Core` | Pure rules, no game reference (BCL only): ballistics, the intercept solver, aim, relations, layout, settings, breakers. Unit tested without the game. |
+| Shared | `src/Barohaka.Game/Shared` | Loading (`Startup`, `LinkCheck`), the network link, the mod folder and log, and the authority: what the server decides (relations, blows, creature intent, the visor's enhanced vision). Reading the world a shot needs (weapon, rounds, bodies, the line of fire, their bindings) and the gunnery: one solving path (`FireControl`, `ContactSolver`, `WeakPoints`, `HeldPointing`) for the player's aim and the bots', and the bots' gunnery inside the game's AI (`Gunnery/`, `Platform/Hooks/GunneryHooks`, ADR 0025). |
+| Server | `src/Barohaka.Game/Server` | The server's plugin and its runtime: reads the game's facts and sends each player its own picture. |
+| Client | `src/Barohaka.Game/Client` | Everything the player sees and does. |
+
+## The client in layers
+
+```
+Features      one folder per feature (Aim, Vision, Visor, Grenades, Intel, Map, Sonar, Threats, Tracers, Interface)
+Presentation  drawing: Theme, Pen, Box, UiKit, Callouts, the tactical renderer
+World         reading the game world: contacts, hazards, explosives, rounds, throws, tactical scene
+Platform      the runtime, hooks, bindings, input, settings UI, published frames, texts
+Core          the rules (separate assembly)
 ```
 
-Two editions come from the same source ([ADR-0015](adr/0015-two-editions.md)): **Public** is the mod (the Barohaka
-headset, options in the game's Mod settings and on F4; its server part is the authority for the visor's enhanced vision
-alone, [ADR-0016](adr/0016-enhanced-vision.md)) and **Special** is the owner's build (the spawn
-menu, the free camera, traitor intel, module timing, full light, its own settings tab, no headset). The command picks
-the edition; code only one edition has sits in the folders `src/Barohaka.Game/Edition.targets` leaves out, or behind
-`#if SPECIAL`. The installer installs only Special and packages only Public. Each edition keeps its settings file:
-`settings.json` (Special) and `public-settings.json` (Public, started from the other the first time).
+- **Platform** owns the game. `ClientRuntime` builds the context, adds the features to a `FeatureHost` and installs
+  the hooks (`Hooks/AllHooks`). Every hook body runs through `Guard(...)`: hooks of the game's `ISimpleHookService`
+  cannot be removed, so a stopped runtime must turn them into no-ops.
+- **Bindings** (`Platform/Bindings`) are the only place that reaches private game members. Each one is resolved once
+  and named; a binding that fails turns the feature that needs it off with a reason, not the mod.
+- **Features never cite each other.** What one feature produces for others is published on the `ClientContext`:
 
-Two ways into the game: `install` patches a loader into the Linux game ([ADR-0001](adr/0001-guarded-loader.md));
-`package` makes the content package the game's own plugin loader starts, for Linux and Windows
-([ADR-0013](adr/0013-mod-list-package.md)). `LocalMods/BarohakaMod` is what the in-game Workshop publisher uploads.
+| Published | Filled by | Read by |
+|---|---|---|
+| `Aim` (`AimFrame`) | Aim | Map |
+| `Intel` (`IntelFrame`) | Intel | Vision |
+| `Hazards` (`HazardReader`) | refreshed on demand by its readers, at most every interval | Vision, Map, Sonar |
+| `Rounds` (`RoundTracks`) | the runtime, every tick | Tracers, Map, Sonar |
+| `Tactical` (`TacticalScene`) | refreshed on demand by its readers, every 0.1 s at most | Map, Sonar |
+| `Hud` (`HudFrame`) | the runtime, every frame | every HUD label |
+| `SmartVisionOn` | Vision | Aim, Intel, Grenades, Tracers, Threats |
+| `VisorOn` | the runtime (the headset gate) | Visor |
 
-To use the installed copy instead of the mod: verify the game files in Steam, clone into `<game>/LocalMods`, close the
-game and run `./barohaka install`. `./barohaka restore` undoes it. After a game update, verify the files again and run
-`./barohaka baseline` before installing. The installed copy is the special edition: no headset, no mod needed on the
-server. With both
-present, the mod list decides ([ADR-0014](adr/0014-the-barohaka-headset.md)): Barohaka enabled in the list runs the mod
-(with the headset, and nothing on a server without it); disabled, the installed copy runs.
+  A frame is filled during the tick and read while drawing. A feature that is turned off or paused clears what it
+  published (`OnDisable`, `OnPaused`).
 
-`./barohaka status` and `check` show what is installed.
+- **Drawing goes through dispatchers**, not hooks of their own: `HudDrawing` (two phases: every feature plans its
+  labels, one `HudLayout` resolves them so none covers another or a panel, then everyone draws), `WorldPainting`,
+  `SonarPainting`, `GuiLayers` and `CursorDrivers`. A label's identity is `HudLayout.LabelId(kind, entity)`; kinds are
+  grouped by feature (aim 1-8, vision 10-12, grenades 20-22, intel 30-35).
 
-## Layout
+## Features and breakers
 
-| Path | What it is |
-|---|---|
-| `src/Barohaka.Core` | Pure logic with no game reference: ballistics, aim, targeting, settings, protocols. Unit tested. |
-| `src/Barohaka.Game` | Everything that talks to the game, client and server, checked against the real assemblies by the game tests. |
-| `src/Barohaka.Client`, `src/Barohaka.Server` | The two assemblies built from it. |
-| `content/` | Translations, the visor's sounds, and the headset item (its XML, texts and texture). |
-| `art/visor` | The headset's art: the worn side view on the game's head cell (1024 px = the 128 px cell) and the front view. |
-| `tools/Barohaka.Installer` | Patches the game with the loader, installs, checks and restores. |
-| `tools/sounds` | Generates the visor's sounds. |
-| `tools/art` | Builds the headset's texture (`content/visor/barohaka.png`) from `art/visor`: `python3 tools/art/visor_atlas.py`. |
-| `tests/` | Unit, installer, game binding and in-game scenario tests. |
+A feature derives from `Core/Runtime/Feature`: `Name`, `IsWanted(settings)`, and the hooks `OnEnable`, `OnDisable`,
+`OnRoundChanged` and `OnPaused`. The host runs every call through `Run`/`Ask`; an exception counts against the
+feature's breaker, and a feature that fails repeatedly is turned off with the reason kept in `DisabledReason`. The
+console command `barohaka` lists features, timings and reasons; `barohaka reset` (or the button in the quick options)
+closes the breakers again. The order of `Add` in `ClientRuntime` is the order of the tick, so producers come before
+the features that read them.
 
-## Documents
+## Rules the tests enforce
 
-| Document | Contents |
-|---|---|
-| [01 Vision and requirements](01-vision-and-requirements.md) | Goals, anti-goals, requirements, frame budget |
-| [02 Architecture](02-architecture.md) | Loading, runtime, modules, hooks, resilience |
-| [03 Aim model](03-aim-model.md) | Units, flight model, solver, turret controller, lock rules |
-| [04 Visual language](04-visual-language.md) | Palette, shapes, motion, text |
-| [05 Engineering standards](05-engineering-standards.md) | Rules and review checklist |
-| [06 Testing strategy](06-testing-strategy.md) | Test levels and in-game scenarios |
-| [07 Roadmap](07-roadmap.md) | What is done and what comes next |
-| [Decision records](adr/README.md) | Decisions and their reasons |
+`tests/Barohaka.Tests/Architecture/SourceRules.cs` reads the sources and fails the build on:
 
-The game's own source is published by its developers at
-[FakeFishGames/Barotrauma](https://github.com/FakeFishGames/Barotrauma).
+- a file over 300 lines, `#if`, or a `partial` type;
+- Core citing anything but the BCL;
+- reflection (`BindingFlags`, `AccessTools`, `GetField`) outside `Bindings/` and `Hooks/`; Harmony outside those and
+  `*Runtime.cs`;
+- Platform, Presentation or Core citing a feature, or a feature citing another;
+- `new Color(` outside `Presentation/Theme*` and `Pen*` (colours come from the theme);
+- character or item list scans outside `World/`;
+- a `RegisterHook<` without `Guard(`.
 
-This repository contains no code or assets of the game: building it needs your own copy, and the installer only changes
-your own game files, keeping the originals.
+The game tests (`tests/Barohaka.GameTests`) compile against the game's assemblies and content and check that every
+hook and binding target resolves, that there is no mutable static state (only `ClientRuntime.Current`), that every
+text key the code cites exists in all 13 text packs, and the pieces that copy game physics (throws, the sonar zoom's
+network path) against the game's own code.
+
+## Settings and texts
+
+Settings are the mod's own file, read and written by `Core/Settings/SettingsCodec`; an unknown or broken value falls
+back to its default and is reported, never thrown. The in-game page is the game's own settings menu
+(`Platform/Settings`), and the quick options window (default F4) edits the same values. Texts go into the game's text
+packs (`content/texts`, ADR 0021), so the player's language is the game's language. `tools/texts` converts and checks
+them.
+
+## The journal
+
+The mod keeps one diary of the session (ADR 0020): the game and mod versions, each round, each feature turning on or off
+and why, errors and binding failures, and on the server a breaker opening and a grudge forgiven. The console command
+`barohaka` shows each feature's tick time. The diagnostics written while 3.0.0 was built (each lock's summary, the
+suggestion's costs, relation changes, vision passes, throws against where they landed, the bots' engagements and what
+they cost, each feature's timings once a minute) were taken out for the release; reverting the commit that deleted
+`Client/Features/Aim/AimJournal.cs` brings them back for an investigation.
+
+## Testing and release
+
+```bash
+./barohaka refs      # copy the game's assemblies to .gameref/
+./barohaka test      # unit tests (also on CI)
+./barohaka check     # build with warnings as errors, unit tests, game tests
+./barohaka package   # check, then build/mod and the release zip
+./barohaka install   # copy build/mod to LocalMods/BarohakaMod; refuses while the game or the server runs
+```
+
+Nothing is tested by starting the game from a script: tests run offline, and what only the game can show is listed in
+the changelog as checked in play or not. A release is a version bump in `Directory.Build.props`, a changelog entry,
+`./barohaka package`, and the Workshop upload from the game's own publisher. The Workshop copies the whole mod folder,
+so files outside `filelist.xml` (the sounds) travel with it.

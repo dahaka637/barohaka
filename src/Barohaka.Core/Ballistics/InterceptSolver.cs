@@ -3,31 +3,6 @@ using Barohaka.Core.Mathematics;
 
 namespace Barohaka.Core.Ballistics;
 
-/// <summary>Everything needed to aim one shot at one moving target.</summary>
-/// <param name="Launcher">The weapon.</param>
-/// <param name="Shot">The round.</param>
-/// <param name="Target">The target's predicted motion, starting now.</param>
-/// <param name="TimeOffset">Seconds between "now" and the moment the round leaves the barrel (network latency).</param>
-/// <param name="HorizonSeconds">Longest flight considered.</param>
-/// <param name="SubmergedFraction">1 underwater (outside hulls), 0 in dry air.</param>
-/// <param name="WarmFlightTime">Flight time of the previous solution for this target, or a negative value for none.</param>
-/// <param name="BurstReach">A round with a time fuse (the flak bolt) bursts at the horizon and throws fragments on, this
-/// far beyond the burst point, sim units; 0 for rounds that do not.</param>
-/// <param name="Medium">When the flight passes between water and air: how submerged a round is at a point (world sim
-/// units), 0 in dry air to 1 underwater, as the game decides it each tick (with its one-tick delay,
-/// <see cref="FlightIntegrator.SubmergedOnStep"/>); it replaces <paramref name="SubmergedFraction"/> and the flight is
-/// simulated. Null when the whole flight is in one medium.</param>
-public readonly record struct AimRequest(
-    Launcher Launcher,
-    ShotModel Shot,
-    TargetMotion Target,
-    float TimeOffset,
-    float HorizonSeconds,
-    float SubmergedFraction = 1f,
-    float WarmFlightTime = -1f,
-    float BurstReach = 0f,
-    Func<Vector2, float>? Medium = null);
-
 /// <summary>
 /// Finds the launch angle whose round meets a moving target. Straight underwater flights (the common case) reduce to a
 /// fixed point on flight time over a one-dimensional speed profile; curved flights search the angle with the exact
@@ -79,7 +54,7 @@ public static class InterceptSolver
             ? SolveHitscan(request)
             : request.Medium is null && request.SubmergedFraction >= 1f && request.Shot.IsStraightUnderwater
                 ? SolveStraight(request)
-                : SolveCurved(request);
+                : CurvedIntercept.Solve(request);
         if (solution.Status == AimStatus.OutOfRange && request.BurstReach > 0f && !request.Shot.Hitscan)
         {
             solution = SolveBurst(request);
@@ -183,7 +158,7 @@ public static class InterceptSolver
     /// Launch angle whose round (with the carrier's velocity added, as the game does) moves straight toward
     /// <paramref name="aimPoint"/>. Outputs the muzzle position and the speed the round actually travels at.
     /// </summary>
-    private static bool TryAimThrough(in AimRequest request, Vector2 aimPoint, out float angle, out Vector2 muzzle, out float speed)
+    internal static bool TryAimThrough(in AimRequest request, Vector2 aimPoint, out float angle, out Vector2 muzzle, out float speed)
     {
         Launcher launcher = request.Launcher;
         float ownSpeed = request.Shot.EffectiveLaunchSpeed;
@@ -227,96 +202,5 @@ public static class InterceptSolver
             muzzle = launcher.MuzzleAt(angle);
         }
         return true;
-    }
-
-    private static AimSolution SolveCurved(in AimRequest request)
-    {
-        // Seed with the straight-line answer, then correct the angle by the signed miss of a full simulation.
-        Vector2 aimPoint = request.Target.At(request.TimeOffset
-            + Vector2.Distance(request.Launcher.Pivot, request.Target.Position) / request.Shot.EffectiveLaunchSpeed);
-        if (!TryAimThrough(request, aimPoint, out float angle, out _, out _))
-        {
-            return AimSolution.Fail(AimStatus.Outrun, 1);
-        }
-
-        float previousAngle = float.NaN, previousMiss = float.NaN;
-        const float probeStep = 0.01f;
-        for (int iteration = 1; iteration <= MaxAngleIterations; iteration++)
-        {
-            Approach approach = Simulate(request, angle);
-            if (!approach.Reached)
-            {
-                return AimSolution.Fail(AimStatus.OutOfRange, iteration);
-            }
-            if (MathF.Abs(approach.SignedMiss) < CurvedMissTolerance)
-            {
-                return new AimSolution(AimStatus.Hit, angle, approach.Time, request.Launcher.MuzzleAt(angle), approach.TargetPoint, iteration);
-            }
-            float next;
-            if (float.IsFinite(previousMiss) && MathF.Abs(approach.SignedMiss - previousMiss) > 1e-6f)
-            {
-                next = angle - approach.SignedMiss * Angle.Delta(previousAngle, angle) / (approach.SignedMiss - previousMiss);
-            }
-            else
-            {
-                // First step: the miss subtends roughly miss / distance radians.
-                float distance = MathF.Max(Vector2.Distance(request.Launcher.Pivot, approach.TargetPoint), 1f);
-                next = angle + Math.Clamp(approach.SignedMiss / distance, -probeStep * 10f, probeStep * 10f);
-            }
-            previousAngle = angle;
-            previousMiss = approach.SignedMiss;
-            angle = Angle.Wrap(next);
-        }
-        return AimSolution.Fail(AimStatus.NoConvergence, MaxAngleIterations);
-    }
-
-    private readonly record struct Approach(bool Reached, float Time, float SignedMiss, Vector2 TargetPoint);
-
-    /// <summary>
-    /// Flies a round at <paramref name="angle"/> and finds its closest approach to the target. The miss is signed:
-    /// positive when the target is to the left of the round's path (a larger angle would close it).
-    /// </summary>
-    private static Approach Simulate(in AimRequest request, float angle)
-    {
-        Vector2 direction = Angle.Direction(angle);
-        var state = new FlightState(request.Launcher.MuzzleAt(angle),
-            FlightIntegrator.LaunchVelocity(request.Shot, direction, request.Launcher.CarrierVelocity))
-        {
-            // A rope pulls toward the turret's pivot (Rope.GetSourcePos), which travels with the submarine.
-            Origin = request.Launcher.Pivot,
-            OriginVelocity = request.Launcher.CarrierVelocity,
-        };
-        int maxTicks = (int)MathF.Ceiling(request.HorizonSeconds / GamePhysics.TickSeconds);
-        float flag = request.Medium?.Invoke(state.Position) ?? request.SubmergedFraction;
-        float bestDistance = float.MaxValue;
-        Approach best = default;
-        for (int tick = 1; tick <= maxTicks; tick++)
-        {
-            Vector2 previous = state.Position;
-            FlightIntegrator.Step(ref state, request.Shot,
-                request.Medium is { } medium ? FlightIntegrator.SubmergedOnStep(medium, previous, ref flag) : request.SubmergedFraction);
-            float startTime = (tick - 1) * GamePhysics.TickSeconds;
-            Vector2 targetStart = request.Target.At(startTime + request.TimeOffset);
-            Vector2 targetEnd = request.Target.At(startTime + GamePhysics.TickSeconds + request.TimeOffset);
-            float distance = Vectors.ClosestApproach(previous, state.Position, targetStart, targetEnd, out float fraction);
-            if (distance < bestDistance)
-            {
-                bestDistance = distance;
-                Vector2 round = Vector2.Lerp(previous, state.Position, fraction);
-                Vector2 target = Vector2.Lerp(targetStart, targetEnd, fraction);
-                float side = Vectors.Cross(state.Position - previous, target - round);
-                best = new Approach(true, startTime + fraction * GamePhysics.TickSeconds, MathF.CopySign(distance, side), target);
-            }
-            else if (distance > bestDistance * 1.5f + 1f)
-            {
-                break;
-            }
-            if (!state.IsLive)
-            {
-                break;
-            }
-        }
-        // A closest approach at the very end of a dying flight is not a hit; the round fell short.
-        return best.Reached && MathF.Abs(best.SignedMiss) > 5f && !state.IsLive ? best with { Reached = false } : best;
     }
 }

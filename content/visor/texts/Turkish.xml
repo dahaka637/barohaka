@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<infotexts language="Turkish" nowhitespace="false" translatedname="Türkçe">
-  <entityname.barohaka>Barohaka Taktik Vizörü</entityname.barohaka>
-  <entitydescription.barohaka>Gece görüşü, tehdit takibi, taktik harita ve nişan yardımı sunan akıllı savaş vizörü.</entitydescription.barohaka>
-  <afflictionname.barohaka_enhancedvision>Gelişmiş görüş</afflictionname.barohaka_enhancedvision>
-  <afflictiondescription.barohaka_enhancedvision>Taktik vizör görüşü ve nişanı geliştirir.</afflictiondescription.barohaka_enhancedvision>
-  <disembarkperk.barohakavisors>Barohaka Vizörleri</disembarkperk.barohakavisors>
-  <disembarkperkdescription.barohakavisors>Denizaltıda her mürettebat için bir Barohaka Taktik Vizörü bulunur.</disembarkperkdescription.barohakavisors>
-</infotexts>

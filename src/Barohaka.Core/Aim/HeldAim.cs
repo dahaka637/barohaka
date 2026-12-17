@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace Barohaka.Core.Aim;
 
 /// <summary>
@@ -127,5 +129,24 @@ public static class HeldAim
         }
         float wrapped = radians % TwoPi;
         return wrapped < 0f ? wrapped + TwoPi : wrapped;
+    }
+
+    /// <summary>
+    /// The angle a client sends so the server's rebuilt cursor lies on <paramref name="wanted"/> from where the aim source
+    /// will be: the server rebuilds the cursor <paramref name="serverDistance"/> along the angle from where the source was
+    /// before its physics step, and turns the weapon from where it is after, <paramref name="step"/> later (display units).
+    /// Solves |step + t·d| = distance along the wanted direction d; the wanted angle itself when there is no such point.
+    /// </summary>
+    public static float AngleToSend(float wanted, Vector2 step, float serverDistance)
+    {
+        var direction = new Vector2(MathF.Cos(wanted), MathF.Sin(wanted));
+        float along = Vector2.Dot(step, direction);
+        float reach = along * along - step.LengthSquared() + serverDistance * serverDistance;
+        if (reach <= 0f)
+        {
+            return wanted;
+        }
+        Vector2 sent = step + direction * (MathF.Sqrt(reach) - along);
+        return MathF.Atan2(sent.Y, sent.X);
     }
 }

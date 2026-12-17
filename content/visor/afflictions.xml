@@ -23,6 +23,18 @@
     <Effect minstrength="0" maxstrength="100">
       <!-- 1 + 2.0: a third of the spread on its own. -->
       <StatValue stattype="RangedSpreadReduction" value="2.0" />
+      <!-- Added to the wearer's own weapons skill (Character.GetSkillLevel), as the captain's deputy buff adds +20. A turret
+           takes its spring and top speed from that skill (Turret.Update: degree of success (skill − 50 + 100) / 200 for the
+           vanilla turrets, squared below one half), on the server that fires and the player's game alike: a firmer, faster
+           barrel (weapons 50: a flick overshoots 10 % instead of 14 %, settles in 1.1 s instead of 1.65, turns at 5.4 rad/s
+           instead of 4.5). -->
+      <StatValue stattype="WeaponsSkillBonus" value="25" />
+      <!-- Added to the wearer's own helm skill, as much as the captain's deputy buff adds: the smart sonar's eyes on the helm.
+           Steering answers the stick at 10 / (1 − s)² a second, s = lerp(0.2, 1, skill / 100), and caps the autopilot at
+           lerp(50 %, 100 %, skill / 100) of full speed: a crew member at helm 7.5 reaches full thrust from rest in 3.4 s
+           instead of 5.5, a captain at 45 in 0.8 s instead of 1.9, and the autopilot runs at 64 % and 83 % instead of 54 %
+           and 73 %. Bots at the helm with the visor have it too. -->
+      <StatValue stattype="HelmSkillBonus" value="20" />
     </Effect>
     <icon texture="%ModDir%/visor/enhancedvision.png" sourcerect="0,0,128,128" color="10,193,114,255" origin="0,0" />
   </Affliction>

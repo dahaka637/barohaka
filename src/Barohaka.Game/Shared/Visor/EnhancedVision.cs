@@ -1,34 +1,36 @@
+using Barohaka.Core.Runtime;
 using Barotrauma;
 
 namespace Barohaka.Visor;
 
 /// <summary>
-/// Enhanced vision, the visor's buff (docs/adr/0016): the affliction <see cref="Affliction"/> (content/visor/afflictions.xml)
-/// its wearer has while the special vision is on. Among what the vision gives, it adds to the game's own spread stat,
-/// <c>RangedSpreadReduction</c>: every hand weapon's spread is divided by one plus that stat (<c>RangedWeapon.GetSpread</c>,
-/// after the user's skill), summed with whatever else steadies the aim (talents, other afflictions, worn and held items).
-/// It is given and taken only where the game decides a character's health: the server in multiplayer, the game itself
-/// alone. The rule is read again every tick, so whatever ends it (the vision off, the visor taken off or broken, death, a
-/// player leaving) takes the buff away at once.
+/// The visor in the game (docs/adr/0014, 0016): its frozen identifiers, whether a character wears it, and enhanced vision,
+/// the affliction its wearer has while smart vision is on. Its stat (RangedSpreadReduction) divides every hand weapon's
+/// spread, summed with whatever else steadies the aim. It is given and taken only where the game decides a character's
+/// health: the server in multiplayer, the game itself alone.
 /// </summary>
 internal static class EnhancedVision
 {
-    /// <summary>The visor's item identifier (content/visor/barohaka.xml).</summary>
+    /// <summary>The visor's item identifier (content/visor/barohaka.xml), frozen: saves keep it.</summary>
     public static readonly Identifier VisorItem = "barohaka".ToIdentifier();
 
-    /// <summary>The buff's affliction identifier (content/visor/afflictions.xml).</summary>
+    /// <summary>The buff's affliction identifier (content/visor/afflictions.xml), frozen.</summary>
     public static readonly Identifier Affliction = "barohaka_enhancedvision".ToIdentifier();
 
-    /// <summary>Whether <paramref name="character"/> has enhanced vision: its special vision on, the visor worn unbroken, alive.</summary>
+    /// <summary>True when the game's content has the visor.</summary>
+    public static bool InGame => ItemPrefab.Prefabs.ContainsKey(VisorItem);
+
+    /// <summary>True when <paramref name="character"/> wears an unbroken visor in an equipped slot (not just carried).</summary>
+    public static bool Worn(Character? character) => character?.HasEquippedItem(VisorItem, allowBroken: false) == true;
+
+    /// <summary>Whether <paramref name="character"/> has enhanced vision with its smart vision <paramref name="sightOn"/> (a bot: the visor worn).</summary>
     public static bool Holds(Character character, bool sightOn) =>
-        sightOn && !character.IsDead && !character.Removed && character.HasEquippedItem(VisorItem, allowBroken: false);
+        !character.Removed && VisorRules.EnhancedVision(sightOn, Worn(character), alive: !character.IsDead, bot: character.IsBot);
 
     /// <summary>
-    /// Gives <paramref name="character"/> the buff, or takes it away, so it matches <paramref name="on"/>; its health is
-    /// touched only on a change. Any strength gives the whole stat (a flat value over the effect's whole range), so the
-    /// buff is only ever there or not: the game scales what it adds by the character's vitality, which changes nothing
-    /// here. True when it changed; false when nothing did, when the game refused it (god mode), or when the content has no
-    /// such buff (a game without the mod's content).
+    /// Gives <paramref name="character"/> the buff or takes it away to match <paramref name="on"/>, touching its health only
+    /// on a change. Any strength gives the whole stat, so the buff is only ever there or not. True when it changed; false
+    /// when nothing did, when the game refused it (god mode), or when the content has no such buff.
     /// </summary>
     public static bool Reconcile(Character character, bool on)
     {
@@ -40,6 +42,10 @@ internal static class EnhancedVision
         if (on == present)
         {
             return false;
+        }
+        if (on && character.GodMode)
+        {
+            return false; // the game refuses every affliction in god mode: no new one each tick for nothing
         }
         if (on)
         {

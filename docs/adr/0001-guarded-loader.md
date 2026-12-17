@@ -1,6 +1,6 @@
 # ADR-0001 — Load through a guarded loader injected into the pristine game
 
-- **Status:** Accepted (2026-12-14).
+- **Status:** Superseded by ADR-0019 (2026-12-17): the mod list's plugin is the only way in; the installer went to Dahaka Utilities.
 - **Context:** Barohaka must run without being enabled in the mod list. The legacy mod injected a direct call into its own
   assembly and added it to `Barotrauma.deps.json`: a missing or broken DLL then stopped the game, and the manifest edits
   had to be tracked and reverted. The official plugin system requires a content package in the mod list.

@@ -1,6 +1,6 @@
 # ADR-0011 — Own console commands for the F3 menu
 
-- **Status:** Accepted (0.4.46; loadouts 0.4.52). Supersedes [ADR-0009](0009-spawn-through-the-game-command.md).
+- **Status:** Moved to Dahaka Utilities with the special edition (ADR-0019, 2026-12-17).
 - **Context:** The game's `spawnitem` is a cheat: a server refuses it until `enablecheats`, which also ends Steam
   achievements for the session, so the menu did nothing on a normal server. A loadout is a whole item tree, too large
   for one game command's arguments and too many items for one request per item (the server accepts at most 50 console

@@ -1,5 +1,145 @@
 # Changelog
 
+## 3.0.0 (2026-12-17)
+
+A rewrite. Everything 2.0.1 did, on a new foundation, with these changes for the player:
+
+- Hostility is decided where the game decides it. The server (or, alone, your own game) reads the game's own verdicts,
+  each NPC's combat objective and the blows the game confirms, and sends each player what it sees. An NPC that only
+  aims at you is no longer marked hostile; one that comes at you is. A grudge from blows is certain with a weapon in
+  hand and only presumed from a turret's round or a blast, so one stray hit is forgiven. Forgive in the quick options
+  clears it, also on a server.
+- What a creature is after comes from the same place. One after you or your submarine counts in the target suggestion as
+  coming in at full speed even while it circles, its threat arrow is drawn at full strength, and smart vision puts a
+  small chevron over it; one after something else no longer outranks it just by swimming your way.
+- Every text on the HUD is laid out once per frame: none covers another or a panel. Labels that say the same thing close
+  together join into one ("×4", distances as a span); the others step aside with a thin line to what they mark.
+- The aimlock leads creatures as tracking filters do. A latched creature (stuck on a hull or a wall) is led by what it
+  clings to, read from the game's own weld, so its flailing no longer swings the lead. A free creature is led at the
+  velocity its own AI drives its body at, so the swing of its limbs as it swims no longer shakes the lead (replayed on 31
+  recorded creatures, the error half a second ahead fell from 0.24 to 0.14 m at the median); where it is comes from two
+  models at once, swimming and thrashing, so flailing is aimed at its middle, and an animal's acceleration is not
+  extrapolated over the flight. Submarines are led as before.
+- Sinking rounds (coilgun, railgun, flak) are solved more steadily: each tick's search starts from the last answer, keeps
+  the target bracketed until it closes, and says out of range when no angle reaches it instead of giving up. The turret
+  rides through a moment without a solution on the last lead and waits at the edge of its arc for a lead that left it,
+  instead of stopping wherever the blink found it.
+- Turrets handle better with smart vision on. The "Enhanced vision" buff also adds 25 to your weapons skill, as the
+  captain's Deputy adds 20, and a turret takes its spring and top speed from that skill, on the server that fires as on
+  your screen. At weapons 50 a flick overshoots 10 % instead of 14 %, settles in 1.1 s instead of 1.65 and turns at
+  5.4 rad/s instead of 4.5; a starting crew member at 25 turns more than twice as fast. Like the Deputy's, the skill
+  counts wherever the game reads it. The aimlock pulls the barrel onto the lead more firmly: a 20° correction settles in
+  0.17 s instead of 0.27, still without overshooting.
+- The same buff adds 20 to the helm skill, as the Deputy does: the smart sonar's eyes on the helm. The helm answers the
+  stick faster (a crew member at helm 7.5 reaches full thrust from rest in 3.4 s instead of 5.5, a captain at 45 in
+  0.8 s instead of 1.9) and the autopilot runs faster (64 % of full speed instead of 54 %, 83 % instead of 73 %).
+- Bots use the visor. A bot wearing it has enhanced vision (it has no vision to switch on: worn is on), so it spreads
+  less with hand weapons and handles turrets better. At a turret its aim becomes the aimlock's: the game's AI still
+  chooses the target, the ammunition and when to fire, but the bot leads with the round's real flight and the
+  submarine's motion, aims at weak points, reaches half again the turret's range and holds back a shot that would miss.
+  The game's own turret AI leads linearly, capped at 10 m and scaled by skill (a crew member at weapons 20 applies 35 %
+  of it), and guesses a heavy round's speed far too low. In a simulation of the game's own order with real rounds, a
+  coilgun bot hit a creature crossing at 30 m with none of its rounds without the visor and with all of them with it.
+  With a hand weapon it leads its enemy and aims at weak points too. Nothing of the game's AI is replaced, so mods that
+  change it keep working.
+- Arrows at the screen's edge toward hostiles off screen join into one with how many where they would cover one
+  another: a pack off to one side was a smear of chevrons.
+- Reloading between shots reads RELOADING 0.8 s. A shot blocked by an outpost, a wreck or another structure names it,
+  instead of OWN HULL; a hand weapon blocked by a wall inside your own submarine just reads Blocked.
+- The quick options gain a button that restarts modules stopped after errors (what `barohaka reset` does in the
+  console), for players without a console on a server. Restarting now takes effect at once.
+- Escape closes the quick options without opening the pause menu; a key being set on the settings page is cancelled by
+  Escape without closing the Settings menu.
+- The Mod settings page is built with the game's own widgets and is saved the moment you apply it, also from the main
+  menu.
+- The map panel and the aimlock's strip shrink to fit a short screen at the largest overlay size.
+- Smart vision starts off with every new life and nothing of it is written to disk; the switch sounds travel with the
+  mod as files. Turning it off in multiplayer puts back the server's line of sight, not your own setting.
+- Quitting to the main menu mid-round turns everything off as a round end does: nothing of the vision or the HUD stays
+  over the editors.
+- The sonar's widening writes the game's zoom only for the moment it draws and always puts it back, so the server always
+  gets the real zoom.
+- The `barohaka` console command reports each module's state and timing. One journal file replaces the separate aim and
+  throw logs and keeps only what a bug report needs: the versions, each round, modules turning on or off, and errors.
+
+For developers: one plugin with no editions (the special edition's tools moved out), a pure core with 301 tests,
+33 tests against the game's own assemblies and content, every game member the mod reads bound in one place and checked
+on start, and features that never cite each other. See [the developer notes](docs/README.md).
+
+## 2.0.1 (2026-12-16)
+
+- The Barohaka headset lying on the floor looks as it does when worn (side view, earcup and visor), as the game's own
+  headset does, not like its inventory icon.
+- The map draws structures as floor plans: walls at their real thickness and slant in the colour of what the structure
+  is to you, platforms and stairs as fine lines, dark rooms with the water in them, and every door and hatch by its state
+  (closed as a light bar, open as a faint frame, broken in orange). Outposts, ruins, wrecks and other ships get theirs too,
+  not just your submarine; zoomed out, each is its outline. Everything stays put on the submarine as it moves (it was
+  redrawn ten times a second and trembled).
+- Creatures and people on the map and the sonar show their real shape and pose, limb by limb with a thin edge in their
+  colour, when they are big enough on screen to read; smaller ones keep their ring or dot.
+- Zones on the sonar and the map: contamination and gas have spores drifting up inside them, currents have ripples
+  running with the flow over their whole area, and webs are drawn hanging where the web is, as strands that sway a
+  little (they were a small circle away from it). A current was drawn twice (the game gives it one zone for the
+  submarine and one for divers).
+- Faded colours on the sonar no longer come out brighter and paler than on the map.
+- Damage on your submarine's map is drawn clean: each damaged wall section is painted over the wall from yellow through
+  a strong orange to a burnt, almost black orange when it is gone, and a hole is a dark gap in that colour (the orange
+  marks with blue crosses are gone). The doorless passages between rooms are no longer marked as breaches: only holes
+  that damage opened are.
+- Beings show their shape from much farther away; a small one keeps more of its colour so it still reads at a glance.
+- On the fire-control map, the suggested or locked target's frame is four short, faint corners instead of a box.
+- While dragging the map, the wheel zooms it wherever the mouse is.
+- Closed doors (smart vision) and the map's doors leave out duct blocks and the sealed doors of outpost modules left
+  unjoined, inside their walls: they are not doors you can pass.
+- The target the aim guide suggests is chosen, not just the nearest to the cursor. With the cursor on no target it
+  weighs how long a shot takes (turning the weapon onto it, the round's flight), how soon it reaches your submarine (or
+  you, with a hand weapon) at the speed it comes, a blocked line of fire, how hurt it is and whether it is inside your
+  submarine. A target you just let go is passed over for a few seconds, and the suggestion only moves to one clearly
+  better. With the cursor on a target, the guide shows that one, as before: it is what the lock takes.
+- With a round that ignores armor (Enhanced Armaments' depleted uranium railgun shell) the aimlock went for a
+  mudraptor's tail. Its plates then count like the rest of the body and cover the head, so every point on it did the
+  same damage, and the first one found won: the tip of the tail, the part a moving body is missed by first. Points
+  that score alike now go to the middle of the body.
+- The weapon's reload between shots reads as such: RELOADING (it said RELOAD, which reads as an order to reload, as if
+  the weapon were empty), and the same in the languages where it was as ambiguous.
+- At a turret, a round that explodes only on contact (the explosive coilgun bolt, the railgun's shells, the pulse laser)
+  is no longer aimed between two monsters side by side to catch both in its blast: it passed between them and met
+  nothing. It goes into the target's body, and the blast still takes those near it. The flak, which bursts by itself,
+  is still aimed at the group's centre.
+- Fewer marks on top of each other with smart vision on. The threat mark over a hostile's head (a triangle, a diamond
+  for people) is no longer drawn there: the vision's brackets already mark every hostile in view, and the mark landed
+  on a mission target's label. A mission target's label now keeps clear of the aimlock's words by the target (its
+  state, distance, flight time, why it cannot be hit). The crosshair on a mission target has its fourth arm.
+- Smart vision marks closed doors and hatches: a faint steel fill and a thin edge over the part of the panel that
+  blocks, shrinking as it opens and gone when open, so a closed one is no longer mistaken for an open one. A broken door
+  gets none. Off by default: Closed doors, in the quick options (F4) and the settings.
+- The warning that a blast reaches you no longer speaks of your submarine: it shows inside any structure (an outpost,
+  a wreck), so it now says the blast can damage the structure you are in.
+- The aimlock holds a hand weapon steady. It aimed from where the muzzle was at each moment, and the game moves a held
+  weapon by the hand, which trails and swings while the weapon turns: up close the aim chased that swing and the weapon
+  kept going back and forth. It now aims the way you would with the mouse, from where the game measures your aim
+  straight through the point, so it no longer jumps between the waist and the feet at one distance, or points at the
+  feet with a shotgun.
+- Up close it no longer jumps between parts of the body with you and the target standing still.
+- It goes for the head whenever a round there does at least four fifths of the best part's damage (a helmet halves it):
+  before, a bare waist won by a tenth. A head armor makes far worse still gives way to what is unprotected.
+- It keeps the target through a burst. Someone your burst knocks down stays the target while you keep firing, until
+  dead: before, the aimlock let go the moment they went down and jumped to someone else. At arm's length the wall
+  behind the target no longer reads as blocking it. A moment without a shot, or the aim key reading as released, no
+  longer lets it go.
+- It no longer lets go of a target standing still while you hold the aim on it. It measured how far you pulled the mouse
+  away by summing its movement every tick, less its own pull on the cursor, and what was left over added up into a
+  release. Now it lets go only when you keep the cursor well off the target (about the width of a body away), never
+  while you fire.
+- The aim log says why a lock was lost: blocked, no shot, dead, down, removed or no longer seen.
+- Every change of point is written to aim-log.txt with the damage on each part.
+- In multiplayer the aimlock no longer switches itself off and on during automatic fire (the AIMLOCK ON strip blinking,
+  the target let go), with a target or without. Weapons whose magazine makes each round as you fire (the assault rifle,
+  SMG and HMG, the SCP mod's rifles) hold no round on your side between shots until the server sends the next one, and
+  the aimlock took that for an empty weapon. It now reads the round from the magazine meanwhile. Single player never
+  had it.
+- The aim log says when the mode waits (switched off until it can work again) and why.
+
 ## 2.0.0 (2026-12-16)
 
 - The Barohaka Tactical Visor: a smart combat visor worn in the headset slot. The vision and everything on F4 work only

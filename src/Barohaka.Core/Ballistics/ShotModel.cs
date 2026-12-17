@@ -7,7 +7,6 @@ namespace Barohaka.Core.Ballistics;
 /// <param name="InheritsCarrierVelocity">True for turrets: <c>Turret.Launch</c> adds the submarine's velocity.</param>
 /// <param name="Hitscan">Instant ray instead of a physical body.</param>
 /// <param name="HitscanRange">Ray length for hitscan rounds, sim units.</param>
-/// <param name="SpreadRadians">Total random spread (launcher plus round), radians; 0 for a perfect weapon.</param>
 /// <param name="RopePull">Harpoons: the rope's <c>ProjectilePullForce</c> over the round's mass, sim/s², pulling it back
 /// toward the launcher every tick (<c>Rope.Update</c>); 0 without a rope.</param>
 /// <param name="RopeLength">The rope's <c>MaxLength</c>, sim units: past it the rope snaps and the pull ends.</param>
@@ -21,7 +20,6 @@ public readonly record struct ShotModel(
     bool InheritsCarrierVelocity = true,
     bool Hitscan = false,
     float HitscanRange = GamePhysics.MaxHitscanRange,
-    float SpreadRadians = 0f,
     float RopePull = 0f,
     float RopeLength = 0f,
     float LinearDamping = GamePhysics.DefaultLinearDamping,

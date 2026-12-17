@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Xml.Linq;
 using Barohaka.Tests.Fixtures;
 using Barohaka.Tests.Runner;
@@ -125,7 +126,7 @@ public static class VisorContentTests
         XElement vanilla = GameFile("disembarkperks.xml");
         XElement root = XDocument.Load(Repo.Path("content", "visor", "perks.xml")).Root!;
         Check.Equal(vanilla.Name.LocalName, root.Name.LocalName);
-        var game = GameContext.Baseline.Load("Barotrauma.dll");
+        var game = GameContext.Instance.Load("Barotrauma.dll");
         Check.True(game.GetType("Barotrauma.DisembarkPerkFile") is not null, "the game's DisembarkPerk content type");
         XElement perk = root.Elements("DisembarkPerk").Single();
         Check.Equal("barohakavisors", perk.Attribute("identifier")?.Value, "the identifier its texts name");
@@ -229,7 +230,7 @@ public static class VisorContentTests
             .Select(file => XDocument.Load(file).Root!.Attribute("language")!.Value)
             .Order(StringComparer.Ordinal)
             .ToArray();
-        XElement[] ours = Directory.EnumerateFiles(Repo.Path("content", "visor", "texts"), "*.xml")
+        XElement[] ours = Directory.EnumerateFiles(Repo.Path("content", "texts"), "*.xml")
             .Select(file => XDocument.Load(file).Root!)
             .ToArray();
         Check.Equal(string.Join("|", game), string.Join("|", ours.Select(t => t.Attribute("language")!.Value).Order(StringComparer.Ordinal)));
@@ -269,19 +270,37 @@ public static class VisorContentTests
         Check.Equal(0f, float.Parse(effect.Attribute("minstrength")!.Value, System.Globalization.CultureInfo.InvariantCulture));
         Check.Equal(max, float.Parse(effect.Attribute("maxstrength")!.Value, System.Globalization.CultureInfo.InvariantCulture));
         Check.True(effect.Attribute("strengthchange") is null, "it never decays: the mod takes it away");
-        XElement stat = effect.Elements("StatValue").Single();
-        // The stat RangedWeapon.GetSpread divides by, as the game's own enum names it.
-        Type statTypes = GameContext.Baseline.Load("Barotrauma.dll").GetType("Barotrauma.StatTypes", throwOnError: true)!;
-        Check.True(Enum.TryParse(statTypes, stat.Attribute("stattype")!.Value, ignoreCase: true, out object? parsed)
-            && parsed!.ToString() == "RangedSpreadReduction", "the game's spread stat");
-        Check.AtLeast(0.1f, float.Parse(stat.Attribute("value")!.Value, System.Globalization.CultureInfo.InvariantCulture));
-        Check.True(stat.Attribute("minvalue") is null && stat.Attribute("maxvalue") is null, "a flat value");
+        // Each stat as the game's own enum names it, flat over the whole strength.
+        Type statTypes = GameContext.Instance.Load("Barotrauma.dll").GetType("Barotrauma.StatTypes", throwOnError: true)!;
+        var stats = new Dictionary<string, float>();
+        foreach (XElement stat in effect.Elements("StatValue"))
+        {
+            Check.True(Enum.TryParse(statTypes, stat.Attribute("stattype")!.Value, ignoreCase: true, out object? parsed), $"{stat.Attribute("stattype")!.Value} is the game's stat");
+            Check.True(stat.Attribute("minvalue") is null && stat.Attribute("maxvalue") is null, "a flat value");
+            stats.Add(parsed!.ToString()!, float.Parse(stat.Attribute("value")!.Value, System.Globalization.CultureInfo.InvariantCulture));
+        }
+        Check.Equal(3, stats.Count);
+        // The stat RangedWeapon.GetSpread divides by.
+        Check.AtLeast(0.1f, stats["RangedSpreadReduction"], "the game's spread stat");
+        // Added to the character's own weapons skill (Character.GetSkillLevel), which sets a turret's spring and top speed;
+        // on the game's own scale for a buff (the captain's deputy gives +20).
+        Check.Equal(25f, stats["WeaponsSkillBonus"], "the weapons skill the visor adds");
+        Type identifier = GameContext.Instance.Load("BarotraumaCore.dll").GetType("Barotrauma.Identifier", throwOnError: true)!;
+        MethodInfo skillStat = GameContext.Instance.Load("Barotrauma.dll").GetType("Barotrauma.Character", throwOnError: true)!
+            .GetMethod("GetSkillStatType", BindingFlags.NonPublic | BindingFlags.Static, [identifier])!;
+        Check.Equal("WeaponsSkillBonus", skillStat.Invoke(null, [Activator.CreateInstance(identifier, "weapons")])!.ToString(),
+            "the stat GetSkillLevel adds to the weapons skill");
+        // Added to the helm skill, which sets how fast the helm answers the stick and the autopilot's top speed (Steering),
+        // as much as the captain's deputy adds.
+        Check.Equal(20f, stats["HelmSkillBonus"], "the helm skill the visor adds");
+        Check.Equal("HelmSkillBonus", skillStat.Invoke(null, [Activator.CreateInstance(identifier, "helm")])!.ToString(),
+            "the stat GetSkillLevel adds to the helm skill");
 
         // Shown to its player alone, by the health bar: the player's own threshold is the game's (no attribute); the
         // health window places such an affliction on its indicator limb, which "None" is not (the window leaves it out);
         // others, the health scanner and the clinic wait for thresholds above its strength.
         Check.True(buff.Attribute("showiconthreshold") is null, "its player sees its icon");
-        Type limbTypes = GameContext.Baseline.Load("Barotrauma.dll").GetType("Barotrauma.LimbType", throwOnError: true)!;
+        Type limbTypes = GameContext.Instance.Load("Barotrauma.dll").GetType("Barotrauma.LimbType", throwOnError: true)!;
         Check.True(Enum.TryParse(limbTypes, buff.Attribute("indicatorlimb")!.Value, ignoreCase: false, out object? limb) && limb!.ToString() == "None",
             "on no body part in the health window");
         foreach (string threshold in new[] { "showicontoothersthreshold", "showinhealthscannerthreshold" })
@@ -297,9 +316,26 @@ public static class VisorContentTests
         Check.True(rect[0] >= 0 && rect[1] >= 0 && rect[0] + rect[2] <= width && rect[1] + rect[3] <= height, "the icon lies inside its texture");
         Check.AtLeast(0.4f, opaque, "and is a shield filling its cell");
         Check.True(icon.Attribute("color") is not null, "tinted, as the game's own icons are");
+    }
 
-        // The mod gives and takes the same identifier.
-        Type rules = GameContext.Baseline.Load("Barohaka.Client.dll").GetType("Barohaka.Visor.EnhancedVision", throwOnError: true)!;
-        Check.Equal("barohaka_enhancedvision", rules.GetField("Affliction")!.GetValue(null)!.ToString());
+    [Test]
+    public static void OnlyTheDuctBlock_IsADoorHiddenFromTheStatusMonitor()
+    {
+        foreach (XElement item in GameFile("Items", "Door", "doors.xml").Elements().Where(e => e.Element("Door") is not null))
+        {
+            string id = item.Attribute("identifier")!.Value;
+            bool shown = !string.Equals(item.Attribute("showinstatusmonitor")?.Value, "false", StringComparison.OrdinalIgnoreCase);
+            Check.Equal(!id.Contains("ductblock", StringComparison.Ordinal), shown, $"{id}: a door to a player is on the status monitor");
+        }
+    }
+
+    [Test]
+    public static void TheSettingsPage_UsesStylesTheGameHas()
+    {
+        XElement style = GameFile("UI", "style.xml");
+        foreach (string name in new[] { "GUISlider", "GUITextBoxNoIcon" })
+        {
+            Check.True(style.Descendants().Any(e => e.Name.LocalName == name), $"{name} is a style of the game's own");
+        }
     }
 }

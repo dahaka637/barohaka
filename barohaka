@@ -1,41 +1,29 @@
 #!/usr/bin/env bash
-# Barohaka developer entry point. Run from anywhere.
-#   ./barohaka test               unit tests (Core, architecture, translations)
-#   ./barohaka build [Special|Public]   client and server assemblies (Release) of one edition (docs/adr/0015)
-#   ./barohaka stage              both editions: build, patch the baseline, game tests (ends staged as Special)
-#   ./barohaka install            the special edition: stage, then install into the game (game must be closed)
-#   ./barohaka package            the public edition: stage, then the mod-list package: build/mod, release zip, LocalMods/BarohakaMod
-#   ./barohaka smoke server|client start the installed game briefly and show Barohaka's start-up lines
-#   ./barohaka scenario          scripted in-game scenario (aim, settings tab, free camera, F3), JSON report
-#   ./barohaka scenario-mp       the same lock and fire over a real connection to a local dedicated server
-#   ./barohaka status|baseline|check|restore   installer commands
+# Barohaka developer entry point. Run from anywhere. Nothing here starts the game.
+#   ./barohaka refs      copy the game's assemblies the mod compiles against into .gameref/ (game unmodified)
+#   ./barohaka test      unit and architecture tests (no game needed)
+#   ./barohaka build     client and server assemblies (Release)
+#   ./barohaka check     test, build, then the tests against the game's assemblies
+#   ./barohaka package   check, then the mod-list package in build/mod/Barohaka and its zip in build/release
+#   ./barohaka install   copy the package into LocalMods/BarohakaMod (refused while the game or its server runs)
 set -euo pipefail
 root="$(cd "$(dirname "$0")" && pwd)"
 version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$root/Directory.Build.props" | head -1)"
-installer() { dotnet run --project "$root/tools/Barohaka.Installer" -c Release -- "$@"; }
+packager() { dotnet run --project "$root/tools/Barohaka.Packager" -c Release -- "$1" "$root" "${@:2}"; }
 tests() { dotnet run --project "$root/tests/Barohaka.Tests" -c Release; }
 gametests() { dotnet run --project "$root/tests/Barohaka.GameTests" -c Release; }
-installertests() { dotnet run --project "$root/tests/Barohaka.InstallerTests" -c Release; }
-# The mod compiles against a pristine copy of the game's assemblies: capture it the first time.
-ensure_baseline() { [ -f "$root/.baseline/baseline.json" ] || installer baseline; }
 build() {
-  case "$1" in Special|Public) ;; *) echo "edition must be Special or Public, not '$1'" >&2; exit 2 ;; esac
-  ensure_baseline
-  echo "edition: $1"
-  dotnet build "$root/src/Barohaka.Client" -c Release --nologo -v quiet -p:Edition="$1"
-  dotnet build "$root/src/Barohaka.Server" -c Release --nologo -v quiet -p:Edition="$1"
+  packager verify
+  dotnet build "$root/src/Barohaka.Client" -c Release --nologo -v quiet
+  dotnet build "$root/src/Barohaka.Server" -c Release --nologo -v quiet
 }
-# One edition built, staged and tested against the game.
-edition() { build "$1"; installer stage "$version"; gametests; }
+check() { tests; build; gametests; }
 case "${1:-}" in
-  test) tests; installertests ;;
-  build) build "${2:-Special}" ;;
-  stage) tests; installertests; edition Public; edition Special ;;
-  install) tests; installertests; edition Special; installer install ;;
-  package) tests; installertests; edition Public; installer package "$version" ;;
-  smoke) "$root/tools/smoke.sh" "${2:-server}" "${3:-150}" ;;
-  scenario) "$root/tools/scenario.sh" "${2:-300}" "${3:-}" "${4:-}" ;;
-  scenario-mp) "$root/tools/scenario-mp.sh" "${2:-420}" "${3:-1}" ;;
-  status|baseline|check|restore) installer "$1" ;;
-  *) sed -n '2,11p' "$0"; exit 2 ;;
+  refs) packager refs ;;
+  test) tests ;;
+  build) build ;;
+  check) check ;;
+  package) check; packager package "$version" ;;
+  install) packager install ;;
+  *) sed -n '2,8p' "$0"; exit 2 ;;
 esac

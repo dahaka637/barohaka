@@ -47,26 +47,4 @@ public static class KeyChordTests
         Check.True(new KeyChord(KeyModifiers.None, "l").Answers(KeyModifiers.None, [ctrlL]), "keys compare without case");
         Check.False(new KeyChord(KeyModifiers.None, "l").Answers(KeyModifiers.Ctrl, [ctrlL]));
     }
-
-    [Test]
-    public static void Settings_KeepValidKeysAndRepairOthers()
-    {
-        var settings = new BarohakaSettings();
-        foreach (KeyBinding binding in KeyBindings.All)
-        {
-            Check.Equal(binding.Default, binding.Get(settings), $"{binding.Id} starts at its default");
-            Check.True(KeyChord.TryParse(binding.Default, out _), $"{binding.Id}'s default reads");
-        }
-        Check.Equal(KeyBindings.All.Length, KeyBindings.All.Select(b => b.Id).Distinct().Count(), "ids are distinct");
-
-        settings.Camera.CycleBinding = "shift+ctrl+K";
-        settings.Map.ToggleBinding = "Ctrl+";
-        settings.Spawn.MenuBinding = null!;
-        IReadOnlyList<string> changed = settings.Normalize();
-        Check.Equal("Ctrl+Shift+K", settings.Camera.CycleBinding);
-        Check.Equal("M", settings.Map.ToggleBinding, "an unreadable key goes back to the default");
-        Check.Equal("F3", settings.Spawn.MenuBinding);
-        Check.True(changed.Contains("Keys.map") && changed.Contains("Keys.spawn") && !changed.Contains("Keys.cycle"));
-        Check.False(settings.General.FreeCamera, "the free camera is off by default");
-    }
 }

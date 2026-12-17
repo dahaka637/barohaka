@@ -1,0 +1,160 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace Barohaka.Core.Settings;
+
+/// <summary>Prediction and the aimlock (it works only with smart vision on; the network delay and weak points always count).</summary>
+public sealed class AimSettings
+{
+    /// <summary>Zoom-out factors offered while operating a turret (1 = the game's own limit).</summary>
+    public static readonly float[] WeaponZoomSteps = [1f, 1.25f, 1.5f, 2f, 4f];
+
+    /// <summary>Factors offered for <see cref="HandZoom"/> (1 = the game's own).</summary>
+    public static readonly float[] HandZoomSteps = [1f, 1.25f, 1.5f, 2f, 2.5f];
+
+    /// <summary>The <see cref="HandZoom"/> a new profile starts with.</summary>
+    public const float DefaultHandZoom = 1.5f;
+
+    /// <summary>Shows lead markers and the trajectory while operating a weapon.</summary>
+    public bool Predict { get; set; } = true;
+
+    /// <summary>
+    /// The lock is on by itself whenever it can work (smart vision on, a weapon it guides in hand); its key then does
+    /// nothing. Off by default: the key switches it on and off.
+    /// </summary>
+    public bool LockAlwaysOn { get; set; }
+
+    /// <summary>Key or mouse button that toggles the lock.</summary>
+    public string LockBinding { get; set; } = "Mouse4";
+
+    /// <summary>Draws the barrel's current trajectory.</summary>
+    public bool ShowTrajectory { get; set; } = true;
+
+    /// <summary>A plain handheld weapon's faint dashed line along the barrel without smart vision. Off by default.</summary>
+    public bool HandLine { get; set; }
+
+    /// <summary>How much farther the camera may zoom out while operating a turret, over the game's own (upgrades included).</summary>
+    public float WeaponZoom { get; set; } = 1f;
+
+    /// <summary>How much farther the view reaches while aiming a hand weapon: the game's aim offset for it times this.</summary>
+    public float HandZoom { get; set; } = DefaultHandZoom;
+
+    /// <summary>Who the aim marks, guides and follows.</summary>
+    public TargetFilter Targets { get; set; } = TargetFilter.Hostile;
+
+    /// <summary>Keys this version does not read, written back as they were.</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Extra { get; set; }
+}
+
+/// <summary>Overlay look and marks.</summary>
+public sealed class HudSettings
+{
+    /// <summary>Limits of <see cref="Scale"/> and <see cref="Opacity"/>.</summary>
+    public const float MinScale = 0.6f, MaxScale = 2f, MinOpacity = 0.2f;
+
+    /// <summary>Size of overlay marks relative to the game's UI scale.</summary>
+    public float Scale { get; set; } = 1f;
+
+    /// <summary>Opacity of overlay marks.</summary>
+    public float Opacity { get; set; } = 1f;
+
+    /// <summary>Edge arrows toward nearby threats outside the screen.</summary>
+    public bool ThreatArrows { get; set; } = true;
+
+    /// <summary>Short fading trails of the rounds in flight, in their shooter's colour.</summary>
+    public bool Tracers { get; set; } = true;
+
+    /// <summary>Warnings over armed grenades (time left, blast reach) and the predicted path of a throw being aimed.</summary>
+    public bool Grenades { get; set; } = true;
+
+    /// <summary>With smart vision on, a faint mark over the closed part of every door and hatch in view. Off by default.</summary>
+    public bool Doors { get; set; }
+
+    /// <summary>Keys this version does not read, written back as they were.</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Extra { get; set; }
+}
+
+/// <summary>Sonar overlay.</summary>
+public sealed class SonarSettings
+{
+    /// <summary>Draws contacts, terrain and hazards over the sonar display.</summary>
+    public bool Enhanced { get; set; } = true;
+
+    /// <summary>How far the wheel widens the sonar past the instrument's own range, metres (100-2000).</summary>
+    public float RangeMeters { get; set; } = 1000f;
+
+    /// <summary>Keys this version does not read, written back as they were.</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Extra { get; set; }
+}
+
+/// <summary>Tactical map.</summary>
+public sealed class MapSettings
+{
+    /// <summary>Radii the map cycles through, metres.</summary>
+    public static readonly float[] RangesMeters = [15f, 40f, 120f, 400f];
+
+    /// <summary>Open or closed (remembered between sessions).</summary>
+    public bool Visible { get; set; }
+
+    /// <summary>Index into <see cref="RangesMeters"/>.</summary>
+    public int RangeIndex { get; set; } = 1;
+
+    /// <summary>Where it sits.</summary>
+    public ScreenCorner Corner { get; set; } = ScreenCorner.TopRight;
+
+    /// <summary>Key that opens and closes the map.</summary>
+    public string ToggleBinding { get; set; } = "M";
+
+    /// <summary>Key that cycles the map's range.</summary>
+    public string RangeBinding { get; set; } = "N";
+
+    /// <summary>Keys this version does not read, written back as they were.</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Extra { get; set; }
+}
+
+/// <summary>The 2.0.x kept two of its keys in its free camera's section; they stay there so either version reads the other's file.</summary>
+public sealed class CameraSettings
+{
+    /// <summary>Key that opens the quick options (F4).</summary>
+    public string ToggleBinding { get; set; } = "F4";
+
+    /// <summary>Key that turns smart vision on and off (F: free in the game's own bindings; B opens the chat box).</summary>
+    public string SightBinding { get; set; } = "F";
+
+    /// <summary>Keys this version does not read (the free camera's own), written back as they were.</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Extra { get; set; }
+}
+
+/// <summary>Who the aim takes as a target.</summary>
+public enum TargetFilter
+{
+    /// <summary>Hostiles only.</summary>
+    Hostile,
+
+    /// <summary>Hostiles and neutrals (outpost people, traders, passive creatures), never the own crew or allies.</summary>
+    HostileAndNeutral,
+
+    /// <summary>Everyone but the player (allies too: for testing, sparring).</summary>
+    All,
+}
+
+/// <summary>Corners of the screen.</summary>
+public enum ScreenCorner
+{
+    /// <summary>Top left.</summary>
+    TopLeft,
+
+    /// <summary>Top right.</summary>
+    TopRight,
+
+    /// <summary>Bottom left.</summary>
+    BottomLeft,
+
+    /// <summary>Bottom right.</summary>
+    BottomRight,
+}

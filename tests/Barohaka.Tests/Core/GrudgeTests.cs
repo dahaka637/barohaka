@@ -1,4 +1,4 @@
-using Barohaka.Core.Targeting;
+using Barohaka.Core.Relations;
 using Barohaka.Tests.Runner;
 
 namespace Barohaka.Tests.Core;

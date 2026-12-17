@@ -5,8 +5,9 @@ namespace Barohaka.Core.Aim;
 
 /// <summary>
 /// Follows how fast a target's solution angle turns, so the barrel can lead the lead. Smoothed; limited to the turret's
-/// top speed; reset when there is no solution or when the solution jumps (the lead flipped side, the target crossed behind
-/// something) rather than reading the jump as motion. Time is passed in.
+/// top speed; reset when the solution jumps (the lead flipped side, the target crossed behind something) rather than
+/// reading the jump as motion. A blink without a solution keeps the last lead and lets the rate fade, as a director's
+/// regenerative tracking rides through a brief loss; past <see cref="Grace"/> it is forgotten. Time is passed in.
 /// </summary>
 public sealed class LeadTracker
 {
@@ -16,8 +17,20 @@ public sealed class LeadTracker
     /// <summary>Largest change of the solution angle between solves still read as motion, radians.</summary>
     public const float MaxStep = 0.15f;
 
+    /// <summary>How long a blink is ridden through, seconds: as long as the lock waits for a solution.</summary>
+    public const double Grace = Targeting.AimAssist.LostGrace;
+
+    /// <summary>Time constant of the rate's fade during a blink, seconds.</summary>
+    public const float GraceFade = 0.2f;
+
     private float lastAngle;
-    private double lastTime = double.NaN;
+    private double lastTime = double.NaN, fadedAt;
+
+    /// <summary>The last solution's angle that hit, radians.</summary>
+    public float LastAngle => lastAngle;
+
+    /// <summary>When it was solved, NaN with none (or forgotten).</summary>
+    public double LastHitAt => lastTime;
 
     /// <summary>Smoothed angular rate of the solution, rad/s.</summary>
     public float Rate { get; private set; }
@@ -27,7 +40,15 @@ public sealed class LeadTracker
     {
         if (!solution.IsHit)
         {
-            Reset();
+            if (double.IsNaN(lastTime) || now - lastTime > Grace)
+            {
+                Reset();
+            }
+            else if (now > fadedAt)
+            {
+                Rate *= MathF.Exp(-(float)(now - fadedAt) / GraceFade);
+                fadedAt = now;
+            }
             return;
         }
         if (!double.IsNaN(lastTime) && now > lastTime)
@@ -45,7 +66,7 @@ public sealed class LeadTracker
             }
         }
         lastAngle = solution.Angle;
-        lastTime = now;
+        lastTime = fadedAt = now;
     }
 
     /// <summary>Forgets the history.</summary>
