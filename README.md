@@ -1,6 +1,7 @@
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/ad696ee0-46e6-4c22-b702-6d8f7acf05c6" alt="Barohaka" width="800">
+  <img src="[https://github.com/user-attachments/assets/ad696ee0-46e6-4c22-b702-6d8f7acf05c6](https://github.com/user-attachments/assets/53eabffa-7815-435f-aa97-d54faaee8a22)" alt="Barohaka" width="800">
 </p>
+
 
 [Português](README.pt-BR.md)
 
