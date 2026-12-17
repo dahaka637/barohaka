@@ -30,6 +30,20 @@ public static class Angle
     /// <summary>Signed shortest rotation from <paramref name="from"/> to <paramref name="to"/>, in [-π, π].</summary>
     public static float Delta(float from, float to) => Wrap(to - from);
 
+    /// <summary>
+    /// The turn from <paramref name="from"/> to the shorter arc between <paramref name="a"/> and <paramref name="b"/>: 0 on
+    /// it, else the signed <see cref="Delta"/> to its nearer end.
+    /// </summary>
+    public static float ToSpan(float from, float a, float b)
+    {
+        float toA = Delta(from, a), toB = Delta(from, b);
+        if (MathF.Sign(toA) != MathF.Sign(toB) && MathF.Abs(toA) + MathF.Abs(toB) <= MathF.PI)
+        {
+            return 0f; // between them, on the shorter arc
+        }
+        return MathF.Abs(toA) <= MathF.Abs(toB) ? toA : toB;
+    }
+
     /// <summary>Angle of a direction vector (Y up), in [-π, π].</summary>
     public static float Of(Vector2 direction) => MathF.Atan2(direction.Y, direction.X);
 

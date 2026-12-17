@@ -50,9 +50,9 @@ internal sealed class ContactMarks(AimWords words)
                     Vector2 size = hud.Texts.Number(words.Metres, (int)MathF.Round(mark.Distance)).Size;
                     AimLabels.Ask(hud, AimLabels.EdgeDistance, mark.Id, tip - toward * (20f * s), size, -size.Y / 2f, below: false);
                 }
-                else
+                else if (mark.Hostile)
                 {
-                    // The others off screen join where their chevrons would cover one another, drawn as the nearest that a shot reaches.
+                    // The other hostiles off screen (no red chevron points at an ally) join where their chevrons would cover one another, drawn as the nearest that a shot reaches.
                     edgeOf[mark.Id] = arrows.Add(mark.Id, new NumVector2(tip.X, tip.Y), 11f * s, (mark.Shootable ? 1000f : 0f) - mark.Distance);
                     edges.Add((mark.Id, tip, toward));
                 }
@@ -90,23 +90,24 @@ internal sealed class ContactMarks(AimWords words)
         }
     }
 
-    public void Draw(SpriteBatch sb, AimFrame aim, HudFrame hud)
+    /// <param name="brackets">The player's switch for the plain brackets (AimRules.ShowsBrackets).</param>
+    public void Draw(SpriteBatch sb, AimFrame aim, HudFrame hud, bool brackets)
     {
         Vector2 mouse = PlayerInput.MousePosition;
         foreach (ContactMark mark in aim.Marks)
         {
             if (mark.Id != aim.LockedId)
             {
-                DrawOne(sb, aim, hud, mark, mouse, locked: false);
+                DrawOne(sb, aim, hud, mark, mouse, locked: false, brackets);
             }
         }
         if (aim.TryGet(aim.LockedId, out ContactMark followed))
         {
-            DrawOne(sb, aim, hud, followed, mouse, locked: true);
+            DrawOne(sb, aim, hud, followed, mouse, locked: true, brackets);
         }
     }
 
-    private void DrawOne(SpriteBatch sb, AimFrame aim, HudFrame hud, in ContactMark mark, Vector2 mouse, bool locked)
+    private void DrawOne(SpriteBatch sb, AimFrame aim, HudFrame hud, in ContactMark mark, Vector2 mouse, bool locked, bool brackets)
     {
         Pen pen = hud.Pen;
         float s = hud.Scale, width = MathF.Max(1f, Theme.Stroke * s);
@@ -122,7 +123,7 @@ internal sealed class ContactMarks(AimWords words)
         float hit = 1f - (float)((hud.Now - mark.HitAt) / HitFlashSeconds);
         if (hit > 0f)
         {
-            // A hit: the brackets flash to ink and snap in, fading back (the killing shot too, on the plain brackets).
+            // A hit: the brackets, where drawn, flash to ink and snap in, fading back (the killing shot too).
             color = Color.Lerp(color, Theme.Ink, hit);
             half *= 1f - 0.12f * hit;
         }
@@ -131,7 +132,10 @@ internal sealed class ContactMarks(AimWords words)
             half *= 1f + 0.8f * (1f - Pen.EaseOut((float)((hud.Now - aim.AcquiredAt) / AcquireSeconds)));
         }
         float corner = Math.Clamp(MathF.Min(half.X, half.Y) * 0.45f, 6f * s, 22f * s);
-        pen.Brackets(sb, center - half, center + half, corner, color, locked ? width * 1.25f : width);
+        if (AimRules.ShowsBrackets(locked, mark.Hostile, aim.SmartVision && mark.VisionBoxes, brackets))
+        {
+            pen.Brackets(sb, center - half, center + half, corner, color, locked ? width * 1.25f : width);
+        }
         if (mark.InArea && !locked)
         {
             pen.Ring(sb, center, MathF.Max(MathF.Min(half.X, half.Y) * 0.55f, 5f * s), Theme.Lock * 0.75f, width, 16); // taken by the focus's blast too
@@ -140,7 +144,7 @@ internal sealed class ContactMarks(AimWords words)
         {
             return;
         }
-        DrawGhost(sb, aim, hud, mark, (locked ? Theme.Lock : Theme.Hostile) * 0.5f, width);
+        DrawGhost(sb, aim, hud, mark, (locked ? Theme.Lock : RelationColor(mark)) * 0.5f, width);
         Vector2 pipper = hud.Camera.WorldToScreen(mark.Mark), point = hud.Camera.WorldToScreen(mark.Point);
         if (mark.HasWeakPoint)
         {
@@ -171,8 +175,10 @@ internal sealed class ContactMarks(AimWords words)
         if (mark.Blocked)
         {
             Vector2 d = new(radius * 0.7f);
-            pen.Line(sb, pipper - d, pipper + d, Theme.Hostile * 0.6f, width);
-            pen.Line(sb, pipper + new Vector2(d.X, -d.Y), pipper + new Vector2(-d.X, d.Y), Theme.Hostile * 0.6f, width);
+            // The shot is blocked: a cross in the contact's colour, so a crewmate behind a wall is not taken for an enemy.
+            Color blocked = RelationColor(mark) * 0.6f;
+            pen.Line(sb, pipper - d, pipper + d, blocked, width);
+            pen.Line(sb, pipper + new Vector2(d.X, -d.Y), pipper + new Vector2(-d.X, d.Y), blocked, width);
             return;
         }
         pen.Ring(sb, pipper, radius, ink, width, 20);
@@ -187,6 +193,9 @@ internal sealed class ContactMarks(AimWords words)
             pen.Text(sb, GUIStyle.SmallFont, text, labelAt, Theme.Ink * 0.75f, Vector2.Zero, size);
         }
     }
+
+    /// <summary>A contact's own colour on the aim's marks: red when hostile, blue for anyone else (an ally, a neutral).</summary>
+    private static Color RelationColor(in ContactMark mark) => mark.Hostile ? Theme.Hostile : Theme.Neutral;
 
     private bool Hovered(HudFrame hud, in ContactMark mark, Vector2 pipper, Vector2 mouse)
     {

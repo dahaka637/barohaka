@@ -10,9 +10,10 @@ using NumVector2 = System.Numerics.Vector2;
 namespace Barohaka.Client.Features.Aim;
 
 /// <summary>
-/// Which target the lock may take and which the guide shows: the candidates measured from the cursor to each target's
-/// marker (GuideMarker, the HUD's own rule) or body; the cursor's target with a margin (Focus.Cursor); else the suggestion
-/// by cost (Focus.Suggest); else the nearest. A hit on the focus is noted for the HUD's flash.
+/// Which target the lock may take and which the guide shows: the candidates measured from the cursor to the path from each
+/// target's body to its lead mark, also to its marker off screen (GuideMarker, the HUD's own rule) and, with a hand weapon,
+/// to the body's box; the cursor's target with a margin (Focus.Cursor); else the suggestion by cost (Focus.Suggest); else
+/// the nearest. A hit on the focus is noted for the HUD's flash.
 /// </summary>
 internal sealed class AimSelection(AimState aim)
 {
@@ -48,25 +49,28 @@ internal sealed class AimSelection(AimState aim)
         {
             Vector2 world = new(contact.Position.X * 100f, contact.Position.Y * 100f);
             Vector2 mark = contact.Solution.IsHit ? contact.AimMarkDisplay : world;
-            float distance = MathF.Min(Vector2.Distance(cam.WorldToScreen(world), mouse), Vector2.Distance(cam.WorldToScreen(mark), mouse)) / scale;
+            // To the path from the body to the lead mark: aiming where the prediction says is aiming at it, and so is the body.
+            Vector2 body = cam.WorldToScreen(world), lead = cam.WorldToScreen(mark);
+            float distance = Vectors.DistanceToSegment(new NumVector2(mouse.X, mouse.Y), new NumVector2(body.X, body.Y), new NumVector2(lead.X, lead.Y));
             if (aim.Guided && contact.Solution.IsHit && Marker(cam, contact, drawScale) is { } guide)
             {
                 // A target off screen is taken from its marker: the lock reaches anything a shot reaches, seen or not.
-                distance = MathF.Min(distance, Vector2.Distance(guide, mouse) / scale);
+                distance = MathF.Min(distance, Vector2.Distance(guide, mouse));
             }
-            float delta = Angle.Delta(cursorAngle, aim.Guided && contact.Solution.IsHit ? contact.Solution.Angle : MathF.Atan2(world.Y - pivot.Y, world.X - pivot.X));
+            float bodyAngle = MathF.Atan2(world.Y - pivot.Y, world.X - pivot.X);
+            float delta = Angle.ToSpan(cursorAngle, bodyAngle, aim.Guided && contact.Solution.IsHit ? contact.Solution.Angle : bodyAngle);
             if (aim.Weapon.Kind == WeaponKind.Handheld && contact.Character is not null)
             {
                 // A body close by fills a wide angle: measured to its point nearest the cursor (zero with the cursor on it).
                 Vector2 a = cam.WorldToScreen(contact.BoundsMin), b = cam.WorldToScreen(contact.BoundsMax);
                 Vector2 onBody = Vector2.Clamp(mouse, Vector2.Min(a, b), Vector2.Max(a, b));
-                distance = MathF.Min(distance, Vector2.Distance(onBody, mouse) / scale);
+                distance = MathF.Min(distance, Vector2.Distance(onBody, mouse));
                 Vector2 onBodyWorld = cam.ScreenToWorld(onBody);
                 float bodyDelta = Angle.Delta(cursorAngle, MathF.Atan2(onBodyWorld.Y - pivot.Y, onBodyWorld.X - pivot.X));
                 delta = MathF.Abs(bodyDelta) < MathF.Abs(delta) ? bodyDelta : delta;
             }
-            aim.Candidates[aim.CandidateCount++] = new LockCandidate(contact.Id, distance, delta, contact.Shootable);
-            scores[count++] = (contact.Id, distance);
+            aim.Candidates[aim.CandidateCount++] = new LockCandidate(contact.Id, distance / scale, delta, contact.Shootable);
+            scores[count++] = (contact.Id, distance / scale);
         }
         // A held weapon's focus: the nearest by pixels, kept until another is clearly nearer.
         aim.HandheldFocus = aim.Weapon.Kind == WeaponKind.Handheld ? Focus.Cursor(scores.AsSpan(0, count), aim.HandheldFocus, Focus.MarginPixels) : -1;
@@ -132,7 +136,7 @@ internal sealed class AimSelection(AimState aim)
         int count = 0;
         for (int i = 0; i < aim.CandidateCount; i++)
         {
-            scores[count++] = (aim.Candidates[i].Id, AimAssist.Score(aim.Candidates[i]));
+            scores[count++] = (aim.Candidates[i].Id, aim.Assist.Score(aim.Candidates[i]));
         }
         int current = aim.Guide is { } guide && aim.Assist.TargetId < 0 ? guide.Id : -1;
         int id = Focus.Cursor(scores.AsSpan(0, count), current, margin: 0f);
@@ -145,7 +149,7 @@ internal sealed class AimSelection(AimState aim)
         {
             if (aim.Candidates[i].Id == id)
             {
-                return AimAssist.Score(aim.Candidates[i]);
+                return aim.Assist.Score(aim.Candidates[i]);
             }
         }
         return float.PositiveInfinity;
@@ -157,7 +161,7 @@ internal sealed class AimSelection(AimState aim)
         {
             if (aim.Candidates[i].Id == id)
             {
-                return aim.Candidates[i].CursorDistance <= AimAssist.CaptureRadius;
+                return aim.Candidates[i].CursorDistance <= aim.Assist.CaptureRadius;
             }
         }
         return false;

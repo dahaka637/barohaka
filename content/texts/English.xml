@@ -55,6 +55,15 @@
   <barohaka.settings.corner.BottomRight>Bottom right</barohaka.settings.corner.BottomRight>
   <barohaka.settings.aim.zoom>Turret zoom</barohaka.settings.aim.zoom>
   <barohaka.settings.aim.handZoom>Hand weapon zoom</barohaka.settings.aim.handZoom>
+  <barohaka.settings.aim.lockRadius>Area: hand weapons</barohaka.settings.aim.lockRadius>
+  <barohaka.settings.aim.lockRadius.tooltip>The aimlock's area around the cursor: a target inside it is locked, one that leaves it is let go. The cursor on a body, or on the path from it to its lead mark, counts as inside. Drag the slider, or click to step it.</barohaka.settings.aim.lockRadius.tooltip>
+  <barohaka.settings.aim.turretLockRadius>Area: turrets</barohaka.settings.aim.turretLockRadius>
+  <barohaka.settings.aim.turretLockRadius.tooltip>The aimlock's area around the cursor: a target inside it is locked, one that leaves it is let go. The cursor on a body, or on the path from it to its lead mark, counts as inside. Drag the slider, or click to step it.</barohaka.settings.aim.turretLockRadius.tooltip>
+  <barohaka.settings.aim.reach>Prediction reach</barohaka.settings.aim.reach>
+  <barohaka.settings.aim.reach.tooltip>How far the aim predicts and locks. Round's reach: every target a shot can reach, off screen through its marker at the screen's edge. Sight limit: only targets on screen.</barohaka.settings.aim.reach.tooltip>
+  <barohaka.settings.aim.reach.Projectile>Round's reach</barohaka.settings.aim.reach.Projectile>
+  <barohaka.settings.aim.reach.Sight>Sight limit</barohaka.settings.aim.reach.Sight>
+  <barohaka.quick.lock.key>Key</barohaka.quick.lock.key>
   <barohaka.settings.aim.zoom.default>Game default</barohaka.settings.aim.zoom.default>
   <barohaka.aim.lock.released>Released</barohaka.aim.lock.released>
   <barohaka.settings.aim.targets>Aim targets</barohaka.settings.aim.targets>
@@ -91,6 +100,8 @@
   <barohaka.aim.status.ownHull>OWN HULL</barohaka.aim.status.ownHull>
   <barohaka.settings.aim.handLine>Hand weapon line</barohaka.settings.aim.handLine>
   <barohaka.settings.aim.handLine.tooltip>A faint dashed line along a hand weapon's barrel without smart vision (with it, the infrared laser shows the line of fire). Turrets and predicted weapons keep their own path.</barohaka.settings.aim.handLine.tooltip>
+  <barohaka.settings.aim.brackets>Enemy brackets</barohaka.settings.aim.brackets>
+  <barohaka.settings.aim.brackets.tooltip>Red corner brackets on hostile contacts while aiming. With smart vision on, only on submarines: the vision marks the rest. The followed target keeps its amber brackets.</barohaka.settings.aim.brackets.tooltip>
   <barohaka.hostility.reset>Reset deliberate hostility</barohaka.hostility.reset>
   <barohaka.hostility.reset.button>Forgive ({0})</barohaka.hostility.reset.button>
   <barohaka.hostility.lasting>{0} is hostile: they keep attacking you</barohaka.hostility.lasting>

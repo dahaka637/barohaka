@@ -2,11 +2,13 @@ using Barohaka.World.Contacts;
 using Barohaka.Client.Platform;
 using Barohaka.World.Weapon;
 using Barohaka.Core.Aim;
+using Barohaka.Core.Relations;
 using Barohaka.Core.Settings;
 using Barohaka.Core.Targeting;
 using Barohaka.World;
 using Barotrauma;
 using Microsoft.Xna.Framework;
+using NumVector2 = System.Numerics.Vector2;
 
 namespace Barohaka.Client.World.Contacts;
 
@@ -27,6 +29,12 @@ internal sealed class ContactBook(WorldFrame frame, RelationsView relations)
 
     /// <summary>Who counts as a target (the settings' choice).</summary>
     public TargetFilter Filter { get; set; }
+
+    /// <summary>
+    /// Only targets in sight (some of them on screen) are seen: the aim then predicts and locks nothing off screen. One that
+    /// leaves the screen is let go as anyone unseen is (ContactRules.ForgetAfter), so one skimming the edge keeps the lock.
+    /// </summary>
+    public bool SightOnly { get; set; }
 
     /// <summary>The one kept while down in the critical stage (the player firing at it with the lock on it), or -1.</summary>
     public int KeepWhileDown { get; set; } = -1;
@@ -137,8 +145,49 @@ internal sealed class ContactBook(WorldFrame frame, RelationsView relations)
         character != me && !character.IsDead && character.Enabled && !character.Removed
         && !ContactRules.Down(character.Vitality, character.ID, KeepWhileDown) && ContactRules.Accepts(relations.Of(character).Relation, Filter);
 
+    /// <summary>
+    /// Whether any of <paramref name="entity"/> is on screen: its bounds as last read when it is known, else a submarine's
+    /// hull or a character's limbs.
+    /// </summary>
+    private static bool InSight(Entity entity, Contact? known)
+    {
+        Rectangle view = GameMain.GameScreen.Cam.WorldView; // world Y up: Y is the view's top
+        var (viewMin, viewMax) = (new NumVector2(view.X, view.Y - view.Height), new NumVector2(view.Right, view.Y));
+        Vector2 min, max;
+        if (known is { } contact && contact.BoundsMax.X > contact.BoundsMin.X)
+        {
+            (min, max) = (contact.BoundsMin, contact.BoundsMax);
+        }
+        else if (entity is Submarine sub)
+        {
+            Rectangle borders = sub.Borders;
+            min = sub.WorldPosition + new Vector2(borders.X, borders.Y - borders.Height);
+            max = min + new Vector2(borders.Width, borders.Height);
+        }
+        else if (entity is Character character)
+        {
+            (min, max) = (character.WorldPosition, character.WorldPosition);
+            foreach (Limb limb in character.AnimController.Limbs)
+            {
+                if (limb is { Removed: false, IsSevered: false })
+                {
+                    (min, max) = (Vector2.Min(min, limb.WorldPosition), Vector2.Max(max, limb.WorldPosition));
+                }
+            }
+        }
+        else
+        {
+            (min, max) = (entity.WorldPosition, entity.WorldPosition);
+        }
+        return ContactRules.InView(new NumVector2(min.X, min.Y), new NumVector2(max.X, max.Y), viewMin, viewMax);
+    }
+
     private void Touch(int id, ContactKind kind, Entity entity, double now)
     {
+        if (SightOnly && !InSight(entity, contacts.GetValueOrDefault(id)))
+        {
+            return;
+        }
         if (!contacts.TryGetValue(id, out Contact? contact) || contact.Entity != entity)
         {
             if (contact is not null)
@@ -150,5 +199,6 @@ internal sealed class ContactBook(WorldFrame frame, RelationsView relations)
             list.Add(contact);
         }
         contact.LastSeen = now;
+        contact.Hostile = (entity is Submarine sub ? relations.Of(sub).Relation : relations.Of((Character)entity).Relation) == Relation.Hostile;
     }
 }

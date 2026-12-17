@@ -149,4 +149,21 @@ public static class HeldAim
         Vector2 sent = step + direction * (MathF.Sqrt(reach) - along);
         return MathF.Atan2(sent.Y, sent.X);
     }
+
+    /// <summary>
+    /// The game draws a held weapon between the last two physics steps (<c>PhysicsBody.UpdateDrawPosition</c>), up to a
+    /// tick behind the pose the aim read; <paramref name="point"/> of a line built from that pose (body at
+    /// <paramref name="from"/>, rotation <paramref name="fromAngle"/>) carried rigidly to where the body is drawn, so the
+    /// line stays on the barrel at any frame rate. Left as it is across a turn of a radian or more (the facing flipped) or a
+    /// jump of a metre (a teleport, the server's correction), where the drawn pose is no small step of the body's.
+    /// </summary>
+    public static Vector2 Carry(Vector2 point, Vector2 from, float fromAngle, Vector2 to, float toAngle)
+    {
+        float turn = Mathematics.Angle.Delta(fromAngle, toAngle);
+        if (MathF.Abs(turn) >= 1f || Vector2.DistanceSquared(from, to) >= 100f * 100f)
+        {
+            return point;
+        }
+        return to + Mathematics.Angle.Rotate(point - from, turn);
+    }
 }

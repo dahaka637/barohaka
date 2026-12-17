@@ -47,6 +47,9 @@ public sealed class ModSettings
 
         Aim.WeaponZoom = Step(Aim.WeaponZoom, AimSettings.WeaponZoomSteps, 1f, "Aim.WeaponZoom", changed);
         Aim.HandZoom = Step(Aim.HandZoom, AimSettings.HandZoomSteps, AimSettings.DefaultHandZoom, "Aim.HandZoom", changed);
+        Aim.LockRadius = Step(Aim.LockRadius, AimSettings.LockRadiusSteps, AimSettings.DefaultLockRadius, "Aim.LockRadius", changed);
+        Aim.TurretLockRadius = Step(Aim.TurretLockRadius, AimSettings.LockRadiusSteps, AimSettings.DefaultLockRadius, "Aim.TurretLockRadius", changed);
+        Aim.Reach = Enum.IsDefined(Aim.Reach) ? Aim.Reach : Changed(PredictionReach.Projectile, "Aim.Reach", changed);
         Aim.Targets = Enum.IsDefined(Aim.Targets) ? Aim.Targets : Changed(TargetFilter.Hostile, "Aim.Targets", changed);
         Hud.Scale = Clamp(Hud.Scale, HudSettings.MinScale, HudSettings.MaxScale, 1f, "Hud.Scale", changed);
         Hud.Opacity = Clamp(Hud.Opacity, HudSettings.MinOpacity, 1f, 1f, "Hud.Opacity", changed);

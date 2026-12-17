@@ -23,9 +23,11 @@ namespace Barohaka.Client.Platform;
 /// <param name="HitAt">When it last lost vitality (the hit flash).</param>
 /// <param name="Submarine">The submarine it is, for its hull's ghost.</param>
 /// <param name="Velocity">How it moves, display units a second (the fire-control map's arrow).</param>
+/// <param name="Hostile">Hostile to the player (only those get the plain brackets).</param>
+/// <param name="VisionBoxes">One the smart vision boxes when on (a person or a creature it shows), so the plain brackets give way.</param>
 internal readonly record struct ContactMark(int Id, Vector2 Min, Vector2 Max, Vector2 Point, Vector2 Mark, Vector2 Origin,
     AimSolution Solution, float Distance, float HitRadius, bool Blocked, StructureKind? BlockedBy, bool InArea, int AreaCount,
-    bool HasWeakPoint, bool WeakIsHead, float HitChance, double HitAt, Submarine? Submarine, Vector2 Velocity)
+    bool HasWeakPoint, bool WeakIsHead, float HitChance, double HitAt, Submarine? Submarine, Vector2 Velocity, bool Hostile, bool VisionBoxes)
 {
     /// <summary>True when a shot reaches it and nothing blocks it.</summary>
     public bool Shootable => Solution.IsHit && !Blocked;
@@ -110,6 +112,14 @@ internal sealed class AimFrame
     /// <summary>The structure the weapon stands in and how it moves (display units a second).</summary>
     public Submarine? OwnSubmarine;
     public Vector2 OwnVelocity;
+
+    /// <summary>
+    /// A held weapon's body and its pose this tick (world display units, its rotation), from which its lines are carried to
+    /// where the game draws it each frame (HeldAim.Carry). Null at a turret.
+    /// </summary>
+    public Barotrauma.PhysicsBody? HeldBody;
+    public Vector2 HeldAt;
+    public float HeldAngle;
     public WeaponKind Kind;
     public bool ShotKnown;
 
@@ -122,6 +132,9 @@ internal sealed class AimFrame
     /// <summary>The lock: smart vision on, the mode on, its phase, the followed target (-1 none), the guide's target (-1 none).</summary>
     public bool SmartVision, LockOn;
     public AssistPhase Phase;
+
+    /// <summary>The lock's capture zone around the cursor, reference pixels (the HUD rings it while the lock searches).</summary>
+    public float CaptureRadius;
     public int LockedId = -1, GuideId = -1;
 
     /// <summary>The lock's last event and when; when it last took a target (the acquisition animation).</summary>

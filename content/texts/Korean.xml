@@ -55,6 +55,15 @@
   <barohaka.settings.corner.BottomRight>오른쪽 아래</barohaka.settings.corner.BottomRight>
   <barohaka.settings.aim.zoom>포탑 시야 확장</barohaka.settings.aim.zoom>
   <barohaka.settings.aim.handZoom>휴대 무기 시야 확장</barohaka.settings.aim.handZoom>
+  <barohaka.settings.aim.lockRadius>영역: 휴대 무기</barohaka.settings.aim.lockRadius>
+  <barohaka.settings.aim.lockRadius.tooltip>커서 주변의 고정 영역: 영역 안의 대상은 고정되고, 영역을 벗어나면 풀립니다. 커서가 몸 위에 있거나 몸에서 예측 표시까지의 경로 위에 있으면 안으로 칩니다. 슬라이더를 끌거나 클릭해 단계를 바꾸세요.</barohaka.settings.aim.lockRadius.tooltip>
+  <barohaka.settings.aim.turretLockRadius>영역: 포탑</barohaka.settings.aim.turretLockRadius>
+  <barohaka.settings.aim.turretLockRadius.tooltip>커서 주변의 고정 영역: 영역 안의 대상은 고정되고, 영역을 벗어나면 풀립니다. 커서가 몸 위에 있거나 몸에서 예측 표시까지의 경로 위에 있으면 안으로 칩니다. 슬라이더를 끌거나 클릭해 단계를 바꾸세요.</barohaka.settings.aim.turretLockRadius.tooltip>
+  <barohaka.settings.aim.reach>예측 범위</barohaka.settings.aim.reach>
+  <barohaka.settings.aim.reach.tooltip>조준이 어디까지 예측하고 고정하는지. 탄환 사거리: 사격이 닿는 모든 대상, 화면 밖은 가장자리 표시로. 시야 한계: 화면에 있는 대상만.</barohaka.settings.aim.reach.tooltip>
+  <barohaka.settings.aim.reach.Projectile>탄환 사거리</barohaka.settings.aim.reach.Projectile>
+  <barohaka.settings.aim.reach.Sight>시야 한계</barohaka.settings.aim.reach.Sight>
+  <barohaka.quick.lock.key>키</barohaka.quick.lock.key>
   <barohaka.settings.aim.zoom.default>게임 기본값</barohaka.settings.aim.zoom.default>
   <barohaka.aim.lock.released>해제</barohaka.aim.lock.released>
   <barohaka.settings.aim.targets>조준 대상</barohaka.settings.aim.targets>
@@ -91,6 +100,8 @@
   <barohaka.aim.status.ownHull>아군 선체</barohaka.aim.status.ownHull>
   <barohaka.settings.aim.handLine>휴대 무기 선</barohaka.settings.aim.handLine>
   <barohaka.settings.aim.handLine.tooltip>특수 시야가 꺼져 있을 때 휴대 무기의 총열을 따라 흐린 점선을 표시합니다(켜져 있으면 적외선 레이저가 사선을 보여 줍니다). 포탑과 예측 무기는 자체 궤적을 유지합니다.</barohaka.settings.aim.handLine.tooltip>
+  <barohaka.settings.aim.brackets>적 테두리</barohaka.settings.aim.brackets>
+  <barohaka.settings.aim.brackets.tooltip>조준할 때 적대 대상에 빨간 모서리 테두리를 표시합니다. 특수 시야가 켜져 있으면 잠수함에만 표시합니다(나머지는 시야가 직접 표시합니다). 추적 중인 대상은 호박색 테두리를 유지합니다.</barohaka.settings.aim.brackets.tooltip>
   <barohaka.hostility.reset>고의적 적대 초기화</barohaka.hostility.reset>
   <barohaka.hostility.reset.button>용서 ({0})</barohaka.hostility.reset.button>
   <barohaka.hostility.lasting>{0} 적대: 계속 공격하고 있습니다</barohaka.hostility.lasting>

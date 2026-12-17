@@ -13,8 +13,9 @@ namespace Barohaka.Client.Features.Interface;
 /// <summary>
 /// The quick options (G1): the menu's key (F4) opens a window drawn by the mod, in its own look, with the options changed
 /// in play by section in two columns: a click flips a switch or steps a value forward, a right click steps it back, a
-/// hint shows when the mouse rests. The key, Escape, the close button or a click outside close it. The character neither
-/// moves nor uses its hands while it is open (the mod's keys are held too); the game goes on, it never pauses. Built once.
+/// hint shows when the mouse rests. The key, Escape, the close button or a click outside close it; while a key is being
+/// set, the next key is that key's and Escape or a click outside gives it up. The character neither moves nor uses its
+/// hands while it is open (the mod's keys are held too); the game goes on, it never pauses. Built once.
 /// </summary>
 internal sealed class QuickWindowFeature(ClientContext context) : Feature, ITicked, IGuiLayer
 {
@@ -69,7 +70,7 @@ internal sealed class QuickWindowFeature(ClientContext context) : Feature, ITick
             }
             Open();
         }
-        else if (!playing || Level.Loaded != openedIn || pressed || PlayerInput.KeyHit(Keys.Escape))
+        else if (!playing || Level.Loaded != openedIn || options.Keys.Capturing is null && (pressed || PlayerInput.KeyHit(Keys.Escape)))
         {
             Close();
             return;
@@ -119,6 +120,7 @@ internal sealed class QuickWindowFeature(ClientContext context) : Feature, ITick
 
     private void Close()
     {
+        options.Keys.Stop();
         if (root is not null)
         {
             root.Visible = false;
@@ -196,18 +198,46 @@ internal sealed class QuickWindowFeature(ClientContext context) : Feature, ITick
         {
             return false;
         }
+        if (options.Keys.Capturing is { } waiting)
+        {
+            // A key is awaited: the next key sets it, Escape or a click elsewhere gives up, a click on it again too.
+            Box row = rows.Find(r => r.Option == waiting).Box;
+            if (options.Keys.Read(row) && ui.Clicked(row))
+            {
+                options.Keys.Stop();
+            }
+            ui.Clicked(new Box(0f, 0f, GameMain.GraphicsWidth, GameMain.GraphicsHeight)); // the click is the capture's, nobody else's
+            return true;
+        }
         bool back = PlayerInput.SecondaryMouseButtonClicked();
         foreach (var (box, option) in rows)
         {
-            if (ui.Clicked(box))
+            bool onTrack = false;
+            if (option.Steps is not null)
+            {
+                // A slider: a press on its track sets it and a drag moves it; a click on its label steps it.
+                var track = options.Track(option, box.Right - 8f * ui.S, ui.S);
+                var grip = new Box(track.From - 10f * ui.S, box.Y, track.To - track.From + 20f * ui.S, box.H);
+                if (ui.Dragging(grip))
+                {
+                    options.SlideTo(option, ui.Mouse.X, track);
+                }
+                onTrack = ui.PressedIn(grip);
+            }
+            if (onTrack)
+            {
+                ui.Clicked(box); // the press that set it is no step as well
+            }
+            else if (ui.Clicked(box))
             {
                 options.Click(option, 1);
             }
-            else if (back && ui.Over(box))
+            if (back && ui.Over(box))
             {
                 options.Click(option, -1);
             }
-            if (ui.Over(box) && context.Texts.Get(option.Key + ".tooltip") is var tooltip && tooltip != option.Key + ".tooltip")
+            string tip = option.Binding is not null ? "settings.keys.tooltip" : option.Key + ".tooltip";
+            if (ui.Over(box) && context.Texts.Get(tip) is var tooltip && tooltip != tip)
             {
                 hint = tooltip;
             }
@@ -216,7 +246,8 @@ internal sealed class QuickWindowFeature(ClientContext context) : Feature, ITick
         {
             (hintShown, hintSince) = (hint, Timing.TotalTime);
         }
-        return !ui.Clicked(new Box(0f, 0f, GameMain.GraphicsWidth, GameMain.GraphicsHeight)) || f.Window.Contains(ui.Mouse);
+        // A click outside is a press outside: a drag that started in the window (a slider) may end anywhere.
+        return !ui.Clicked(new Box(0f, 0f, GameMain.GraphicsWidth, GameMain.GraphicsHeight)) || ui.PressedIn(f.Window);
     }
 
     private void Paint(SpriteBatch sb)

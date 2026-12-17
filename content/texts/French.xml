@@ -55,6 +55,15 @@
   <barohaka.settings.corner.BottomRight>En bas à droite</barohaka.settings.corner.BottomRight>
   <barohaka.settings.aim.zoom>Recul de vue des tourelles</barohaka.settings.aim.zoom>
   <barohaka.settings.aim.handZoom>Recul de vue des armes de poing</barohaka.settings.aim.handZoom>
+  <barohaka.settings.aim.lockRadius>Zone : armes de poing</barohaka.settings.aim.lockRadius>
+  <barohaka.settings.aim.lockRadius.tooltip>La zone du verrouillage autour du curseur : une cible à l’intérieur est verrouillée, et lâchée quand elle en sort. Le curseur sur un corps, ou sur le chemin jusqu’à sa marque d’anticipation, compte comme à l’intérieur. Faites glisser le curseur ou cliquez pour changer de cran.</barohaka.settings.aim.lockRadius.tooltip>
+  <barohaka.settings.aim.turretLockRadius>Zone : tourelles</barohaka.settings.aim.turretLockRadius>
+  <barohaka.settings.aim.turretLockRadius.tooltip>La zone du verrouillage autour du curseur : une cible à l’intérieur est verrouillée, et lâchée quand elle en sort. Le curseur sur un corps, ou sur le chemin jusqu’à sa marque d’anticipation, compte comme à l’intérieur. Faites glisser le curseur ou cliquez pour changer de cran.</barohaka.settings.aim.turretLockRadius.tooltip>
+  <barohaka.settings.aim.reach>Portée de la prédiction</barohaka.settings.aim.reach>
+  <barohaka.settings.aim.reach.tooltip>Jusqu’où la visée prédit et verrouille. Portée du projectile : toute cible qu’un tir atteint, hors écran par son marqueur au bord. Limite de la vue : seulement les cibles à l’écran.</barohaka.settings.aim.reach.tooltip>
+  <barohaka.settings.aim.reach.Projectile>Portée du projectile</barohaka.settings.aim.reach.Projectile>
+  <barohaka.settings.aim.reach.Sight>Limite de la vue</barohaka.settings.aim.reach.Sight>
+  <barohaka.quick.lock.key>Touche</barohaka.quick.lock.key>
   <barohaka.settings.aim.zoom.default>Valeur du jeu</barohaka.settings.aim.zoom.default>
   <barohaka.aim.lock.released>Relâché</barohaka.aim.lock.released>
   <barohaka.settings.aim.targets>Cibles de la visée</barohaka.settings.aim.targets>
@@ -91,6 +100,8 @@
   <barohaka.aim.status.ownHull>PROPRE COQUE</barohaka.aim.status.ownHull>
   <barohaka.settings.aim.handLine>Ligne de l’arme de poing</barohaka.settings.aim.handLine>
   <barohaka.settings.aim.handLine.tooltip>Une ligne pointillée discrète le long du canon de l’arme de poing sans la vision spéciale (avec elle, le laser IR montre la ligne de tir). Les tourelles et les armes à prédiction gardent leur trajectoire.</barohaka.settings.aim.handLine.tooltip>
+  <barohaka.settings.aim.brackets>Cadres ennemis</barohaka.settings.aim.brackets>
+  <barohaka.settings.aim.brackets.tooltip>Coins rouges autour des contacts hostiles en visant. Avec la vision spéciale, seulement sur les sous-marins : la vision marque le reste. La cible suivie garde ses coins ambre.</barohaka.settings.aim.brackets.tooltip>
   <barohaka.hostility.reset>Réinitialiser l’hostilité délibérée</barohaka.hostility.reset>
   <barohaka.hostility.reset.button>Pardonner ({0})</barohaka.hostility.reset.button>
   <barohaka.hostility.lasting>{0} est hostile : continue de vous attaquer</barohaka.hostility.lasting>

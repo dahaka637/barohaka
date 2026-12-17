@@ -55,6 +55,15 @@
   <barohaka.settings.corner.BottomRight>Na dole po prawej</barohaka.settings.corner.BottomRight>
   <barohaka.settings.aim.zoom>Oddalenie przy działkach</barohaka.settings.aim.zoom>
   <barohaka.settings.aim.handZoom>Oddalenie przy broni ręcznej</barohaka.settings.aim.handZoom>
+  <barohaka.settings.aim.lockRadius>Obszar: broń ręczna</barohaka.settings.aim.lockRadius>
+  <barohaka.settings.aim.lockRadius.tooltip>Obszar namierzania wokół kursora: cel w nim jest namierzany, a gdy go opuści — puszczany. Kursor na ciele lub na drodze do jego znacznika wyprzedzenia liczy się jako w środku. Przeciągnij suwak lub kliknij, aby zmienić krok.</barohaka.settings.aim.lockRadius.tooltip>
+  <barohaka.settings.aim.turretLockRadius>Obszar: wieżyczki</barohaka.settings.aim.turretLockRadius>
+  <barohaka.settings.aim.turretLockRadius.tooltip>Obszar namierzania wokół kursora: cel w nim jest namierzany, a gdy go opuści — puszczany. Kursor na ciele lub na drodze do jego znacznika wyprzedzenia liczy się jako w środku. Przeciągnij suwak lub kliknij, aby zmienić krok.</barohaka.settings.aim.turretLockRadius.tooltip>
+  <barohaka.settings.aim.reach>Zasięg przewidywania</barohaka.settings.aim.reach>
+  <barohaka.settings.aim.reach.tooltip>Jak daleko celownik przewiduje i namierza. Zasięg pocisku: każdy cel, do którego sięga strzał, poza ekranem przez znacznik przy krawędzi. Granica widoczności: tylko cele na ekranie.</barohaka.settings.aim.reach.tooltip>
+  <barohaka.settings.aim.reach.Projectile>Zasięg pocisku</barohaka.settings.aim.reach.Projectile>
+  <barohaka.settings.aim.reach.Sight>Granica widoczności</barohaka.settings.aim.reach.Sight>
+  <barohaka.quick.lock.key>Klawisz</barohaka.quick.lock.key>
   <barohaka.settings.aim.zoom.default>Domyślne gry</barohaka.settings.aim.zoom.default>
   <barohaka.aim.lock.released>Puszczony</barohaka.aim.lock.released>
   <barohaka.settings.aim.targets>Cele celowania</barohaka.settings.aim.targets>
@@ -91,6 +100,8 @@
   <barohaka.aim.status.ownHull>WŁASNY KADŁUB</barohaka.aim.status.ownHull>
   <barohaka.settings.aim.handLine>Linia broni ręcznej</barohaka.settings.aim.handLine>
   <barohaka.settings.aim.handLine.tooltip>Dyskretna przerywana linia wzdłuż lufy broni ręcznej bez specjalnego widzenia (z nim linię strzału pokazuje laser IR). Wieżyczki i broń z przewidywaniem zachowują swój tor.</barohaka.settings.aim.handLine.tooltip>
+  <barohaka.settings.aim.brackets>Ramki wrogów</barohaka.settings.aim.brackets>
+  <barohaka.settings.aim.brackets.tooltip>Czerwone narożniki wokół wrogich celów podczas celowania. Ze specjalnym widzeniem tylko na okrętach podwodnych: resztę oznacza samo widzenie. Śledzony cel zachowuje bursztynowe narożniki.</barohaka.settings.aim.brackets.tooltip>
   <barohaka.hostility.reset>Wyzeruj celową wrogość</barohaka.hostility.reset>
   <barohaka.hostility.reset.button>Przebacz ({0})</barohaka.hostility.reset.button>
   <barohaka.hostility.lasting>{0} jest wrogi: wciąż cię atakuje</barohaka.hostility.lasting>

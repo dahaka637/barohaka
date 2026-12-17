@@ -59,6 +59,9 @@ internal sealed class Contact
     public double SolvedAt { get; set; } = double.NegativeInfinity;
     public bool Blocked { get; set; }
 
+    /// <summary>Hostile to the player when last seen (the aim's red brackets mark only those).</summary>
+    public bool Hostile { get; set; }
+
     /// <summary>
     /// The structure whose wall or door blocks the shot (the own submarine, an outpost, a wreck…, by the one definition), or
     /// null when what blocks it is no structure (terrain, a body) or nothing does.

@@ -1,7 +1,6 @@
 using Barohaka.Core.Settings;
 using Barotrauma;
 using Microsoft.Xna.Framework;
-using XnaKeys = Microsoft.Xna.Framework.Input.Keys;
 
 namespace Barohaka.Client.Platform.Settings;
 
@@ -13,9 +12,8 @@ namespace Barohaka.Client.Platform.Settings;
 internal sealed class SettingsForm(ModSettings pending, Texts texts)
 {
     private readonly List<(GUIButton Button, KeyBinding Binding)> keyButtons = [];
+    private readonly Input.KeyCapture capture = new();
     private (GUIButton Button, KeyBinding Binding)? capturing;
-    private bool captureFresh;
-    private XnaKeys? loneModifier;
 
     /// <summary>True while a key button waits for a key.</summary>
     public bool Capturing => capturing is not null;
@@ -89,7 +87,7 @@ internal sealed class SettingsForm(ModSettings pending, Texts texts)
             current.Button.Text = Shown(current.Binding);
         }
         capturing = null;
-        loneModifier = null;
+        capture.Stop();
     }
 
     private static RectTransform Row(GUILayoutGroup parent) => new(new Vector2(1f, 0.06f), parent.RectTransform, Anchor.CenterLeft);
@@ -113,60 +111,33 @@ internal sealed class SettingsForm(ModSettings pending, Texts texts)
         {
             return; // a second click on the same button gives up
         }
-        (capturing, captureFresh, loneModifier) = ((button, binding), true, null);
+        capturing = (button, binding);
+        capture.Start();
         button.Selected = true;
         button.Text = texts.Get("settings.keys.press");
     }
 
-    /// <summary>
-    /// The next key while a button waits: a key with the modifiers held ("Ctrl+L"), a modifier alone once released
-    /// ("LeftAlt"), or the middle, fourth or fifth mouse button. Escape, or a left or right click elsewhere, gives up.
-    /// </summary>
+    /// <summary>The next key while a button waits (<see cref="Input.KeyCapture"/>); a click on the waiting button is its own.</summary>
     private void Capture()
     {
         if (capturing is not { } current)
         {
             return;
         }
-        if (captureFresh)
-        {
-            captureFresh = false; // the click that started it
-            return;
-        }
-        XnaKeys[] pressed = PlayerInput.GetKeyboardState.GetPressedKeys();
-        if (pressed.Contains(XnaKeys.Escape))
+        string? chord = capture.Read(point => current.Button.Rect.Contains(point), out bool cancelled);
+        if (cancelled)
         {
             StopCapture();
             return;
         }
-        KeyModifiers held = Input.Binding.Held();
-        string? key = pressed.Where(k => !IsModifier(k) && k != XnaKeys.None).Select(k => k.ToString()).FirstOrDefault()
-            ?? (PlayerInput.MidButtonClicked() ? "MiddleMouse" : PlayerInput.Mouse4ButtonClicked() ? "Mouse4" : PlayerInput.Mouse5ButtonClicked() ? "Mouse5" : null);
-        if (key is null && pressed.FirstOrDefault(IsModifier) is var modifier && IsModifier(modifier))
+        if (chord is null)
         {
-            loneModifier = modifier;
             return;
         }
-        if (key is null && loneModifier is { } lone)
-        {
-            (key, held) = (lone.ToString(), KeyModifiers.None); // a modifier pressed and let go alone: the modifier itself
-        }
-        if (key is null)
-        {
-            // A click elsewhere gives up; a click on the waiting button is its own (a second click gives up there).
-            if ((PlayerInput.PrimaryMouseButtonClicked() || PlayerInput.SecondaryMouseButtonClicked()) && !current.Button.Rect.Contains(PlayerInput.MousePosition))
-            {
-                StopCapture();
-            }
-            return;
-        }
-        current.Binding.Set(pending, new KeyChord(held, key).ToString());
+        current.Binding.Set(pending, chord);
         StopCapture();
         MarkRepeatedKeys();
     }
-
-    private static bool IsModifier(XnaKeys key) => key is XnaKeys.LeftControl or XnaKeys.RightControl or XnaKeys.LeftShift or XnaKeys.RightShift
-        or XnaKeys.LeftAlt or XnaKeys.RightAlt;
 
     /// <summary>A key given to two of the mod's actions shows in red on both (both would act on it).</summary>
     private void MarkRepeatedKeys()

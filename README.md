@@ -1,8 +1,6 @@
-
 <p align="center">
   <img src="https://github.com/user-attachments/assets/036eb2f8-eb08-48eb-84c0-d489eee89509" alt="Barohaka" width="800">
 </p>
-
 
 [Português](README.pt-BR.md)
 
@@ -15,8 +13,8 @@ and hand weapons, and a tactical map. It is a C# plugin for the game's own plugi
 The Barohaka Tactical Visor is an item worn in the headset slot, radio included. Everything the mod does belongs to it:
 take it off and nothing runs.
 
-- Smart vision (F): the dark amplified like a night-vision tube, anything alive outlined through it in the colour of
-  its relation, hazards, minerals and eggs marked.
+- Smart vision (F): night vision, anything alive outlined through it in the colour of its relation, hazards, minerals
+  and eggs marked.
 - With smart vision on:
   - enhanced vision, a buff that cuts hand weapons' spread to a third, adds 25 to the weapons skill, which steadies and
     quickens turrets, and 20 to the helm skill, which quickens the helm and the autopilot

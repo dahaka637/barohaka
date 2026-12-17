@@ -1,6 +1,5 @@
 using Barohaka.Platform.Bindings;
 using Barohaka.Client.Platform.Bindings;
-using Barohaka.Client.Platform.Input;
 using Barohaka.Client.World.Contacts;
 using Barohaka.World.Contacts;
 using Barohaka.World.Weapon;
@@ -18,21 +17,17 @@ namespace Barohaka.Client.Features.Aim;
 /// The lock's hand on the weapon, through the game's own aim input (ADR-0003): after the game sets the cursor from the
 /// mouse, the lock replaces it with its command while it steers. A turret's barrel is led onto the lead through its
 /// spring (BarrelController); a held weapon is pointed so its next round leaves along the solved angle (HeldAim). The
-/// player's own cursor only eases toward the followed target, and the player's movement always wins.
+/// player's mouse is never moved: the lock keeps the target while it stays in the lock's area (AimAssist).
 /// </summary>
-internal sealed class AimSteering(AimState aim, AimSelection selection)
+internal sealed class AimSteering(AimState aim)
 {
     /// <summary>How far from the pivot a turret's synthetic cursor sits, display units (at least on the target).</summary>
     private const float CommandCursorDistance = 600f;
-
-    /// <summary>How fast the cursor eases toward the followed target's marker, per second, and the most it moves a tick at 60 fps, pixels.</summary>
-    private const float CursorPullRate = 3f, CursorPullMax = 4f;
 
     private double commandTime = double.NaN;
     private Vector2 commandCursor;
     private float pendingNative;
     private bool pendingValid;
-    private Vector2 pullRemainder;
 
     /// <summary>Character.UpdateLocalCursor postfix: the lock's command replaces the aim while it steers.</summary>
     public void AfterCursor(Character character)
@@ -91,7 +86,6 @@ internal sealed class AimSteering(AimState aim, AimSelection selection)
     {
         pendingValid = false;
         commandTime = double.NaN;
-        pullRemainder = Vector2.Zero;
     }
 
     /// <summary>
@@ -103,37 +97,6 @@ internal sealed class AimSteering(AimState aim, AimSelection selection)
         if (HeldPointing.Cursor(character, aim.Weapon.Item, aimed.Solution.Angle, sentToServer: GameMain.Client is not null, overdrive: true) is { } point)
         {
             character.CursorPosition = character.Submarine is null ? point : point - character.Submarine.Position;
-        }
-    }
-
-    /// <summary>
-    /// While the lock follows a target, the player's cursor (not the barrel, already steered) eases gently toward the
-    /// target's marker so it keeps up and is not pulled off it by accident; the player's own movement always wins.
-    /// </summary>
-    public void PullCursor(float deltaTime, float drawScale)
-    {
-        if (!aim.Assist.Steering || aim.Suspended || InputGuard.MenuOrUnfocused
-            || !aim.Contacts.TryGet(aim.Assist.TargetId, out Contact followed) || !followed.Solution.IsHit
-            || selection.Marker(GameMain.GameScreen.Cam, followed, drawScale) is not { } marker)
-        {
-            pullRemainder = Vector2.Zero;
-            return;
-        }
-        Vector2 mouse = PlayerInput.MousePosition;
-        Vector2 toward = marker - mouse;
-        float distance = toward.Length();
-        if (distance < 3f)
-        {
-            pullRemainder = Vector2.Zero;
-            return;
-        }
-        float step = MathF.Min(distance * MathF.Min(1f, deltaTime * CursorPullRate), CursorPullMax * MathF.Max(GUI.Scale, 0.1f) * deltaTime * 60f);
-        Vector2 move = toward / distance * step + pullRemainder;
-        var whole = new Point((int)MathF.Round(move.X), (int)MathF.Round(move.Y));
-        pullRemainder = move - whole.ToVector2();
-        if (whole != Point.Zero)
-        {
-            Microsoft.Xna.Framework.Input.Mouse.SetPosition((int)mouse.X + whole.X, (int)mouse.Y + whole.Y);
         }
     }
 

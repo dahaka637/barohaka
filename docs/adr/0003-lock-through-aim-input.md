@@ -21,5 +21,11 @@
 - **Amendment (2026-12-16, recording 0.4.13):** the first amendment's waiting on the best reachable angle no longer
   holds. With no shot at the followed target the barrel is the player's again, and the target is dropped after 0.25 s
   (`AimAssist.LostGrace`, 03 §6).
+- **Amendment (2026-12-17, at the player's request):** the 0.4.16 ease is gone: nothing moves the mouse while the lock
+  follows. The lock has one area around the cursor, the player's setting (quick options, a slider): a target inside it
+  is taken, one out of it for 0.15 s is let go (never while firing; a 10 % margin keeps its edge from flickering). The
+  area is measured to the target's body or anywhere on the path from it to its lead mark, and its angle to the arc
+  between the two, so aiming where the prediction says keeps the target. A switch to another target needs the player's
+  hand to move: one passing a resting cursor takes nothing.
 - **Consequences:** (+) works against a vanilla server: the server sees ordinary aim input; (+) precise by design;
   (−) the player's crosshair and the barrel diverge while locked — the HUD shows the barrel line and the lock state.

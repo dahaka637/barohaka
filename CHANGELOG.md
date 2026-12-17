@@ -1,5 +1,25 @@
 # Changelog
 
+## 3.1.0 (2026-12-17)
+
+- The aim's red corner brackets and edge chevrons mark only hostiles, also with the aim set to all targets: a crewmate
+  no longer looks like an enemy. With smart vision on the brackets give way to the vision's own boxes on people and
+  creatures (a hostile submarine keeps them), and Enemy brackets in the quick options (F4) turns them off. The followed
+  target keeps its amber brackets. The cross on a contact whose shot is blocked, and a submarine's hull ghost, are red
+  only on hostiles and blue on anyone else.
+- The infrared laser (and a held weapon's other lines) stays on the barrel through a fast turn. The game draws a held
+  weapon between its last two physics steps and the laser stood at the newest, up to a tick ahead and stepping at 60 Hz
+  on a faster screen; it is now carried each frame to where the weapon is drawn.
+- The aimlock no longer moves your mouse: it steers only the weapon or the turret. It has one area around the cursor,
+  set with a slider in the quick options (F4): a target inside it is locked, and let go when it leaves it (never while
+  you fire). The area reaches the target's body and the whole path to its lead mark, so aiming ahead where the prediction
+  says keeps the lock. While a target is followed, another passing under a still cursor does not take the lock; moving
+  the mouse onto it does. A faint ring around the cursor shows the area while the lock searches.
+- The quick options (F4) gain an Aimlock section: its key, set there as on the Mod settings page (the same setting),
+  Aimlock always on, and the lock area apart for hand weapons and for turrets. A new Prediction reach choice sets how far
+  the aim predicts and locks: the round's reach (as before, targets off screen through their marker at the edge) or the
+  sight limit (only targets on screen; one that leaves it is let go after a moment).
+
 ## 3.0.0 (2026-12-17)
 
 A rewrite. Everything 2.0.1 did, on a new foundation, with these changes for the player:

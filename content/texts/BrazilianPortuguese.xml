@@ -55,6 +55,15 @@
   <barohaka.settings.corner.BottomRight>Inferior direito</barohaka.settings.corner.BottomRight>
   <barohaka.settings.aim.zoom>Afastamento nas torretas</barohaka.settings.aim.zoom>
   <barohaka.settings.aim.handZoom>Afastamento nas armas de mão</barohaka.settings.aim.handZoom>
+  <barohaka.settings.aim.lockRadius>Área: armas de mão</barohaka.settings.aim.lockRadius>
+  <barohaka.settings.aim.lockRadius.tooltip>A área da trava em volta do cursor: um alvo dentro dela é travado, e quando sai dela é solto. O cursor em cima do corpo, ou no caminho até a marca de antecipação, conta como dentro. Arraste o controle, ou clique para mudar de passo.</barohaka.settings.aim.lockRadius.tooltip>
+  <barohaka.settings.aim.turretLockRadius>Área: torretas</barohaka.settings.aim.turretLockRadius>
+  <barohaka.settings.aim.turretLockRadius.tooltip>A área da trava em volta do cursor: um alvo dentro dela é travado, e quando sai dela é solto. O cursor em cima do corpo, ou no caminho até a marca de antecipação, conta como dentro. Arraste o controle, ou clique para mudar de passo.</barohaka.settings.aim.turretLockRadius.tooltip>
+  <barohaka.settings.aim.reach>Alcance da predição</barohaka.settings.aim.reach>
+  <barohaka.settings.aim.reach.tooltip>Até onde a mira prevê e trava. Alcance do projétil: todo alvo que o tiro alcança, fora da tela pelo marcador na borda. Limite da visão: só alvos na tela.</barohaka.settings.aim.reach.tooltip>
+  <barohaka.settings.aim.reach.Projectile>Alcance do projétil</barohaka.settings.aim.reach.Projectile>
+  <barohaka.settings.aim.reach.Sight>Limite da visão</barohaka.settings.aim.reach.Sight>
+  <barohaka.quick.lock.key>Tecla</barohaka.quick.lock.key>
   <barohaka.settings.aim.zoom.default>Padrão do jogo</barohaka.settings.aim.zoom.default>
   <barohaka.aim.lock.released>Alvo solto</barohaka.aim.lock.released>
   <barohaka.settings.aim.targets>Alvos da mira</barohaka.settings.aim.targets>
@@ -91,6 +100,8 @@
   <barohaka.aim.status.ownHull>CASCO PRÓPRIO</barohaka.aim.status.ownHull>
   <barohaka.settings.aim.handLine>Linha da arma de mão</barohaka.settings.aim.handLine>
   <barohaka.settings.aim.handLine.tooltip>Uma linha tracejada discreta no cano da arma de mão sem a visão especial (com ela, o laser IR mostra a linha de tiro). Torretas e armas com previsão mantêm a trajetória delas.</barohaka.settings.aim.handLine.tooltip>
+  <barohaka.settings.aim.brackets>Caixas nos inimigos</barohaka.settings.aim.brackets>
+  <barohaka.settings.aim.brackets.tooltip>Cantoneiras vermelhas nos contatos hostis ao mirar. Com a visão especial ligada, só nos submarinos: a própria visão marca o resto. O alvo travado mantém as cantoneiras âmbar.</barohaka.settings.aim.brackets.tooltip>
   <barohaka.hostility.reset>Zerar hostilidade deliberada</barohaka.hostility.reset>
   <barohaka.hostility.reset.button>Perdoar ({0})</barohaka.hostility.reset.button>
   <barohaka.hostility.lasting>{0} está hostil: continua te atacando</barohaka.hostility.lasting>

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/ad696ee0-46e6-4c22-b702-6d8f7acf05c6" alt="Barohaka" width="800">
+  <img src="https://github.com/user-attachments/assets/036eb2f8-eb08-48eb-84c0-d489eee89509" alt="Barohaka" width="800">
 </p>
 
 [English](README.md)
@@ -13,8 +13,8 @@ jogo, feito para o Barotrauma 1.15.40.0, no Linux e no Windows, no singleplayer 
 O visor tático Barohaka é um item vestido no slot do fone, com o rádio incluído. Tudo o que o mod faz é dele: tirou o
 visor, nada roda.
 
-- Visão inteligente (F): o escuro amplificado como num tubo de visão noturna, tudo que é vivo contornado através dele
-  na cor da relação, perigos, minérios e ovos marcados.
+- Visão inteligente (F): visão noturna, tudo que é vivo contornado através dela na cor da relação, perigos, minérios e
+  ovos marcados.
 - Com a visão inteligente ligada:
   - visão aprimorada, um efeito que reduz a dispersão das armas de mão a um terço, soma 25 à perícia em Armas, o que
     firma e acelera as torretas, e 20 à perícia em Pilotagem, o que agiliza o leme e o piloto automático

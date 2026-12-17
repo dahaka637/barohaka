@@ -55,6 +55,15 @@
   <barohaka.settings.corner.BottomRight>Abajo a la derecha</barohaka.settings.corner.BottomRight>
   <barohaka.settings.aim.zoom>Alejamiento en torretas</barohaka.settings.aim.zoom>
   <barohaka.settings.aim.handZoom>Alejamiento en armas de mano</barohaka.settings.aim.handZoom>
+  <barohaka.settings.aim.lockRadius>Área: armas de mano</barohaka.settings.aim.lockRadius>
+  <barohaka.settings.aim.lockRadius.tooltip>El área del fijado alrededor del cursor: un objetivo dentro de ella se fija, y al salir se suelta. El cursor sobre un cuerpo, o en el camino hasta su marca de anticipación, cuenta como dentro. Arrastra el control o haz clic para cambiar de paso.</barohaka.settings.aim.lockRadius.tooltip>
+  <barohaka.settings.aim.turretLockRadius>Área: torretas</barohaka.settings.aim.turretLockRadius>
+  <barohaka.settings.aim.turretLockRadius.tooltip>El área del fijado alrededor del cursor: un objetivo dentro de ella se fija, y al salir se suelta. El cursor sobre un cuerpo, o en el camino hasta su marca de anticipación, cuenta como dentro. Arrastra el control o haz clic para cambiar de paso.</barohaka.settings.aim.turretLockRadius.tooltip>
+  <barohaka.settings.aim.reach>Alcance de la predicción</barohaka.settings.aim.reach>
+  <barohaka.settings.aim.reach.tooltip>Hasta dónde la mira predice y fija. Alcance del proyectil: todo objetivo que el disparo alcanza, fuera de la pantalla por su marcador en el borde. Límite de la visión: solo objetivos en pantalla.</barohaka.settings.aim.reach.tooltip>
+  <barohaka.settings.aim.reach.Projectile>Alcance del proyectil</barohaka.settings.aim.reach.Projectile>
+  <barohaka.settings.aim.reach.Sight>Límite de la visión</barohaka.settings.aim.reach.Sight>
+  <barohaka.quick.lock.key>Tecla</barohaka.quick.lock.key>
   <barohaka.settings.aim.zoom.default>Valor del juego</barohaka.settings.aim.zoom.default>
   <barohaka.aim.lock.released>Soltado</barohaka.aim.lock.released>
   <barohaka.settings.aim.targets>Objetivos de la mira</barohaka.settings.aim.targets>
@@ -91,6 +100,8 @@
   <barohaka.aim.status.ownHull>CASCO PROPIO</barohaka.aim.status.ownHull>
   <barohaka.settings.aim.handLine>Línea del arma de mano</barohaka.settings.aim.handLine>
   <barohaka.settings.aim.handLine.tooltip>Una línea discontinua tenue en el cañón del arma de mano sin la visión especial (con ella, el láser IR muestra la línea de tiro). Las torretas y las armas con predicción mantienen su trayectoria.</barohaka.settings.aim.handLine.tooltip>
+  <barohaka.settings.aim.brackets>Recuadros enemigos</barohaka.settings.aim.brackets>
+  <barohaka.settings.aim.brackets.tooltip>Esquinas rojas en los contactos hostiles al apuntar. Con la visión especial, solo en los submarinos: la propia visión marca el resto. El objetivo fijado mantiene sus esquinas ámbar.</barohaka.settings.aim.brackets.tooltip>
   <barohaka.hostility.reset>Restablecer hostilidad deliberada</barohaka.hostility.reset>
   <barohaka.hostility.reset.button>Perdonar ({0})</barohaka.hostility.reset.button>
   <barohaka.hostility.lasting>{0} es hostil: sigue atacándote</barohaka.hostility.lasting>

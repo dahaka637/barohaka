@@ -45,7 +45,7 @@ internal sealed class AimFeature : Feature, ITicked, ICursorDriver, IHudDrawer
         weakPoints = new WeakPoints(aim.Control);
         solving = new AimSolving(aim, new ContactSolver(aim.Control, weakPoints));
         selection = new AimSelection(aim);
-        steering = new AimSteering(aim, selection);
+        steering = new AimSteering(aim);
         paths = new AimPaths(aim, solving);
         words = new AimWords(context.Texts);
         contactMarks = new ContactMarks(words);
@@ -119,7 +119,7 @@ internal sealed class AimFeature : Feature, ITicked, ICursorDriver, IHudDrawer
         if (settings.Predict)
         {
             barrelLine.Draw(sb, frame, hud, settings.ShowTrajectory, settings.HandLine);
-            contactMarks.Draw(sb, frame, hud);
+            contactMarks.Draw(sb, frame, hud, settings.Brackets);
             guideMarks.Draw(sb, frame, hud);
         }
         lockReadout.Draw(sb, frame, hud, settings.Predict);
@@ -154,6 +154,7 @@ internal sealed class AimFeature : Feature, ITicked, ICursorDriver, IHudDrawer
         aim.LatencySeconds = GameMain.Client?.Ping.TryUnwrap(out int ping) == true ? Math.Clamp(ping, 0, 1000) / 1000f : 0f;
 
         aim.Contacts.Filter = context.Settings.Aim.Targets;
+        aim.Contacts.SightOnly = context.Settings.Aim.Reach == PredictionReach.Sight;
         // Firing at the followed target keeps it through a knock-down (the critical stage) until it is dead.
         aim.Contacts.KeepWhileDown = me.IsKeyDown(InputType.Shoot) ? aim.Assist.TargetId : -1;
         aim.Contacts.Update(me, weapon, now, throughBreach);
@@ -168,7 +169,6 @@ internal sealed class AimFeature : Feature, ITicked, ICursorDriver, IHudDrawer
         // The guide belongs to the fire-control picture: at a turret, or a flying round's weapon in open water.
         bool picture = weapon.Kind == WeaponKind.Turret || weapon.Frame is null && weapon.ShotKnown && !weapon.Shot.Hitscan;
         aim.Guide = picture ? selection.ChooseGuide(me, now) : null;
-        steering.PullCursor(deltaTime, drawScale);
         paths.BuildPath(me, context.Aim.Path, now);
         paths.BuildHand(me, context.Aim.Hand, context.SmartVisionOn);
         AimPublishing.Publish(aim, context.Aim, context.SmartVisionOn);
@@ -181,15 +181,19 @@ internal sealed class AimFeature : Feature, ITicked, ICursorDriver, IHudDrawer
         bool pressed = context.Keys.Pressed(KeyBindings.Lock);
         bool usable = aim.Guided && context.SmartVisionOn;
         bool toggle = pressed && !settings.LockAlwaysOn && !aim.Suspended && usable;
+        aim.Assist.CaptureRadius = aim.Weapon.Kind == WeaponKind.Turret ? settings.TurretLockRadius : settings.LockRadius;
+        // The mouse in reference pixels, as the candidates measure it: its movement is the player's hand.
+        Microsoft.Xna.Framework.Vector2 mouse = PlayerInput.MousePosition / MathF.Max(GUI.Scale, 0.1f);
+        var cursor = new System.Numerics.Vector2(mouse.X, mouse.Y);
         ReadOnlySpan<LockCandidate> candidates = aim.Candidates.AsSpan(0, aim.CandidateCount);
         int shown = aim.Guide?.Id ?? aim.HandheldFocus; // inside a submarine a held weapon has no picture: its focus is what the player sees
         if (AimRules.Resumes(usable, aim.AssistWasOn, settings.LockAlwaysOn, aim.Assist.Active))
         {
-            aim.Assist.Update(true, candidates, now, shown: shown); // resuming is no new take: no acquisition shown, as in the 2.0.x
+            aim.Assist.Update(true, candidates, now, shown: shown, cursor: cursor); // resuming is no new take: no acquisition shown, as in the 2.0.x
             aim.AssistWasOn = false;
         }
         int followed = aim.Assist.TargetId;
-        AssistEvent lockEvent = aim.Assist.Update(toggle, candidates, now, me.IsKeyDown(InputType.Shoot) || aim.Suspended, shown);
+        AssistEvent lockEvent = aim.Assist.Update(toggle, candidates, now, me.IsKeyDown(InputType.Shoot) || aim.Suspended, shown, cursor);
         context.Aim.Note(lockEvent, now);
         if (lockEvent == AssistEvent.Released)
         {

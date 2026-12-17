@@ -57,6 +57,12 @@ internal sealed class UiKit(Pen pen, TextCache text)
 
     public bool Over(Box box) => box.Contains(Mouse);
 
+    /// <summary>True while the button is held after a press made inside <paramref name="box"/> (a drag that started there).</summary>
+    public bool Dragging(Box box) => Mouse != Nowhere && PlayerInput.PrimaryMouseButtonHeld() && box.Contains(pressedAt);
+
+    /// <summary>True when the last press was made inside <paramref name="box"/>.</summary>
+    public bool PressedIn(Box box) => box.Contains(pressedAt);
+
     /// <summary>True once per click inside <paramref name="box"/>; the click is then taken.</summary>
     public bool Clicked(Box box)
     {

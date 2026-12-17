@@ -76,6 +76,11 @@ internal sealed class LockReadout(AimWords words, ClientContext context)
         {
             Followed(sb, aim, hud, target);
         }
+        if (aim.SmartVision && aim.Phase == AssistPhase.Searching)
+        {
+            // On and looking: a faint ring around the cursor where a target is taken (the lock radius setting).
+            hud.Pen.Ring(sb, PlayerInput.MousePosition, aim.CaptureRadius * MathF.Max(GUI.Scale, 0.1f), Theme.Lock * 0.16f, MathF.Max(1f, Theme.Stroke * hud.Scale), 64);
+        }
         if (Readiness(aim, hud) is var (word, size) && word is not null && AimLabels.Where(hud, AimLabels.Readiness, 0, out Vector2 readinessAt))
         {
             Color color = aim.Readiness == WeaponReadiness.Reloading ? Theme.Ink * 0.7f : Theme.Hostile * 0.9f;

@@ -111,6 +111,30 @@ public static class SettingsTests
     }
 
     [Test]
+    public static void LockRadius_StepsToTheNearest_AndStartsAtTheLocksOwnDefault()
+    {
+        SettingsCodec.Read("""{"Aim":{"LockRadius":1000,"TurretLockRadius":70}}""", out var read, out var normalized, out _);
+        Check.Equal(320f, read.Aim.LockRadius, "the widest step");
+        Check.Equal(60f, read.Aim.TurretLockRadius, "each weapon kind its own");
+        Check.True(normalized.Contains("Aim.LockRadius") && normalized.Contains("Aim.TurretLockRadius"));
+        var fresh = new ModSettings().Aim;
+        Check.Equal(Barohaka.Core.Targeting.AimAssist.DefaultCaptureRadius, fresh.LockRadius, "a new profile locks as before");
+        Check.Equal(Barohaka.Core.Targeting.AimAssist.DefaultCaptureRadius, fresh.TurretLockRadius);
+        Check.True(Array.IndexOf(AimSettings.LockRadiusSteps, fresh.LockRadius) >= 0, "the default is a step the slider shows");
+    }
+
+    [Test]
+    public static void PredictionReach_ReadsByName_AndAnUnknownOneIsTheProjectile()
+    {
+        SettingsCodec.Read("""{"Aim":{"Reach":"Sight"}}""", out var read, out _, out _);
+        Check.Equal(PredictionReach.Sight, read.Aim.Reach);
+        SettingsCodec.Read("""{"Aim":{"Reach":"Telepathy"}}""", out var odd, out var normalized, out _);
+        Check.Equal(PredictionReach.Projectile, odd.Aim.Reach, "as before: as far as the round reaches");
+        Check.True(normalized.Contains("Aim.Reach"));
+        Check.Equal(PredictionReach.Projectile, new ModSettings().Aim.Reach);
+    }
+
+    [Test]
     public static void Keys_KeepValidOnes_AndRepairOthers()
     {
         var settings = new ModSettings();

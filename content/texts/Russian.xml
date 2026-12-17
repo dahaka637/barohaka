@@ -55,6 +55,15 @@
   <barohaka.settings.corner.BottomRight>Внизу справа</barohaka.settings.corner.BottomRight>
   <barohaka.settings.aim.zoom>Отдаление у турелей</barohaka.settings.aim.zoom>
   <barohaka.settings.aim.handZoom>Отдаление у ручного оружия</barohaka.settings.aim.handZoom>
+  <barohaka.settings.aim.lockRadius>Зона: ручное оружие</barohaka.settings.aim.lockRadius>
+  <barohaka.settings.aim.lockRadius.tooltip>Зона захвата вокруг курсора: цель внутри неё захватывается, а покинувшая её — отпускается. Курсор на теле или на пути к его метке упреждения считается внутри. Перетащите ползунок или щёлкните, чтобы сменить шаг.</barohaka.settings.aim.lockRadius.tooltip>
+  <barohaka.settings.aim.turretLockRadius>Зона: турели</barohaka.settings.aim.turretLockRadius>
+  <barohaka.settings.aim.turretLockRadius.tooltip>Зона захвата вокруг курсора: цель внутри неё захватывается, а покинувшая её — отпускается. Курсор на теле или на пути к его метке упреждения считается внутри. Перетащите ползунок или щёлкните, чтобы сменить шаг.</barohaka.settings.aim.turretLockRadius.tooltip>
+  <barohaka.settings.aim.reach>Дальность прогноза</barohaka.settings.aim.reach>
+  <barohaka.settings.aim.reach.tooltip>Насколько далеко прицел прогнозирует и захватывает. Дальность снаряда: любая цель, до которой достаёт выстрел, за экраном — по метке у края. Предел видимости: только цели на экране.</barohaka.settings.aim.reach.tooltip>
+  <barohaka.settings.aim.reach.Projectile>Дальность снаряда</barohaka.settings.aim.reach.Projectile>
+  <barohaka.settings.aim.reach.Sight>Предел видимости</barohaka.settings.aim.reach.Sight>
+  <barohaka.quick.lock.key>Клавиша</barohaka.quick.lock.key>
   <barohaka.settings.aim.zoom.default>Как в игре</barohaka.settings.aim.zoom.default>
   <barohaka.aim.lock.released>Отпущено</barohaka.aim.lock.released>
   <barohaka.settings.aim.targets>Цели прицела</barohaka.settings.aim.targets>
@@ -91,6 +100,8 @@
   <barohaka.aim.status.ownHull>СВОЙ КОРПУС</barohaka.aim.status.ownHull>
   <barohaka.settings.aim.handLine>Линия ручного оружия</barohaka.settings.aim.handLine>
   <barohaka.settings.aim.handLine.tooltip>Тонкая пунктирная линия вдоль ствола ручного оружия без особого зрения (с ним линию огня показывает ИК-лазер). Турели и оружие с прогнозом сохраняют свою траекторию.</barohaka.settings.aim.handLine.tooltip>
+  <barohaka.settings.aim.brackets>Рамки врагов</barohaka.settings.aim.brackets>
+  <barohaka.settings.aim.brackets.tooltip>Красные угловые рамки на враждебных целях при прицеливании. С особым зрением — только на подлодках: остальное отмечает само зрение. Отслеживаемая цель сохраняет янтарную рамку.</barohaka.settings.aim.brackets.tooltip>
   <barohaka.hostility.reset>Сбросить намеренную враждебность</barohaka.hostility.reset>
   <barohaka.hostility.reset.button>Простить ({0})</barohaka.hostility.reset.button>
   <barohaka.hostility.lasting>{0} враждебен: продолжает нападать на вас</barohaka.hostility.lasting>

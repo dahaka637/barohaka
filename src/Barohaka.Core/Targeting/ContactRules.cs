@@ -18,6 +18,10 @@ public static class ContactRules
     /// <summary>Range considered for a held weapon, metres.</summary>
     public const float HandheldRange = 80f;
 
+    /// <summary>True when any of the box from <paramref name="min"/> to <paramref name="max"/> is inside the view from <paramref name="viewMin"/> to <paramref name="viewMax"/>.</summary>
+    public static bool InView(System.Numerics.Vector2 min, System.Numerics.Vector2 max, System.Numerics.Vector2 viewMin, System.Numerics.Vector2 viewMax) =>
+        max.X >= viewMin.X && min.X <= viewMax.X && max.Y >= viewMin.Y && min.Y <= viewMax.Y;
+
     /// <summary>Smallest hit radius for a creature, metres (keeps tiny fish shootable on paper).</summary>
     public const float MinHitRadius = 0.25f;
 

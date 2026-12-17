@@ -55,6 +55,15 @@
   <barohaka.settings.corner.BottomRight>Sağ alt</barohaka.settings.corner.BottomRight>
   <barohaka.settings.aim.zoom>Taret uzaklaştırması</barohaka.settings.aim.zoom>
   <barohaka.settings.aim.handZoom>El silahı uzaklaştırması</barohaka.settings.aim.handZoom>
+  <barohaka.settings.aim.lockRadius>Alan: el silahları</barohaka.settings.aim.lockRadius>
+  <barohaka.settings.aim.lockRadius.tooltip>Kilitlemenin imleç çevresindeki alanı: içindeki hedef kilitlenir, alandan çıkan bırakılır. İmlecin bir gövdenin üzerinde ya da öngörü işaretine giden yolda olması içeride sayılır. Kaydırıcıyı sürükleyin ya da adım değiştirmek için tıklayın.</barohaka.settings.aim.lockRadius.tooltip>
+  <barohaka.settings.aim.turretLockRadius>Alan: taretler</barohaka.settings.aim.turretLockRadius>
+  <barohaka.settings.aim.turretLockRadius.tooltip>Kilitlemenin imleç çevresindeki alanı: içindeki hedef kilitlenir, alandan çıkan bırakılır. İmlecin bir gövdenin üzerinde ya da öngörü işaretine giden yolda olması içeride sayılır. Kaydırıcıyı sürükleyin ya da adım değiştirmek için tıklayın.</barohaka.settings.aim.turretLockRadius.tooltip>
+  <barohaka.settings.aim.reach>Öngörü menzili</barohaka.settings.aim.reach>
+  <barohaka.settings.aim.reach.tooltip>Nişanın ne kadar uzağı öngördüğü ve kilitlediği. Mermi menzili: atışın ulaştığı her hedef, ekran dışındakiler kenardaki işaretleriyle. Görüş sınırı: yalnızca ekrandaki hedefler.</barohaka.settings.aim.reach.tooltip>
+  <barohaka.settings.aim.reach.Projectile>Mermi menzili</barohaka.settings.aim.reach.Projectile>
+  <barohaka.settings.aim.reach.Sight>Görüş sınırı</barohaka.settings.aim.reach.Sight>
+  <barohaka.quick.lock.key>Tuş</barohaka.quick.lock.key>
   <barohaka.settings.aim.zoom.default>Oyun varsayılanı</barohaka.settings.aim.zoom.default>
   <barohaka.aim.lock.released>Bırakıldı</barohaka.aim.lock.released>
   <barohaka.settings.aim.targets>Nişan hedefleri</barohaka.settings.aim.targets>
@@ -91,6 +100,8 @@
   <barohaka.aim.status.ownHull>KENDİ GÖVDEN</barohaka.aim.status.ownHull>
   <barohaka.settings.aim.handLine>El silahı çizgisi</barohaka.settings.aim.handLine>
   <barohaka.settings.aim.handLine.tooltip>Özel görüş kapalıyken el silahının namlusu boyunca soluk kesikli bir çizgi (açıkken atış hattını kızılötesi lazer gösterir). Taretler ve tahminli silahlar kendi yörüngelerini korur.</barohaka.settings.aim.handLine.tooltip>
+  <barohaka.settings.aim.brackets>Düşman çerçeveleri</barohaka.settings.aim.brackets>
+  <barohaka.settings.aim.brackets.tooltip>Nişan alırken düşman hedeflerde kırmızı köşe çerçeveleri. Özel görüş açıkken yalnızca denizaltılarda: gerisini görüş işaretler. Takip edilen hedef kehribar çerçevesini korur.</barohaka.settings.aim.brackets.tooltip>
   <barohaka.hostility.reset>Kasıtlı düşmanlığı sıfırla</barohaka.hostility.reset>
   <barohaka.hostility.reset.button>Affet ({0})</barohaka.hostility.reset.button>
   <barohaka.hostility.lasting>{0} düşman: sana saldırmaya devam ediyor</barohaka.hostility.lasting>

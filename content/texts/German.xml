@@ -55,6 +55,15 @@
   <barohaka.settings.corner.BottomRight>Unten rechts</barohaka.settings.corner.BottomRight>
   <barohaka.settings.aim.zoom>Geschützzoom</barohaka.settings.aim.zoom>
   <barohaka.settings.aim.handZoom>Handwaffenzoom</barohaka.settings.aim.handZoom>
+  <barohaka.settings.aim.lockRadius>Bereich: Handwaffen</barohaka.settings.aim.lockRadius>
+  <barohaka.settings.aim.lockRadius.tooltip>Der Bereich der Zielerfassung um den Cursor: Ein Ziel darin wird erfasst, verlässt es ihn, wird es losgelassen. Der Cursor auf einem Körper oder auf dem Weg zu seiner Vorhaltemarke zählt als darin. Den Regler ziehen oder klicken, um einen Schritt zu wechseln.</barohaka.settings.aim.lockRadius.tooltip>
+  <barohaka.settings.aim.turretLockRadius>Bereich: Geschütze</barohaka.settings.aim.turretLockRadius>
+  <barohaka.settings.aim.turretLockRadius.tooltip>Der Bereich der Zielerfassung um den Cursor: Ein Ziel darin wird erfasst, verlässt es ihn, wird es losgelassen. Der Cursor auf einem Körper oder auf dem Weg zu seiner Vorhaltemarke zählt als darin. Den Regler ziehen oder klicken, um einen Schritt zu wechseln.</barohaka.settings.aim.turretLockRadius.tooltip>
+  <barohaka.settings.aim.reach>Vorhersagereichweite</barohaka.settings.aim.reach>
+  <barohaka.settings.aim.reach.tooltip>Wie weit die Zielhilfe vorhersagt und erfasst. Reichweite des Geschosses: jedes Ziel, das ein Schuss erreicht, außerhalb des Bildschirms über seine Markierung am Rand. Sichtgrenze: nur Ziele auf dem Bildschirm.</barohaka.settings.aim.reach.tooltip>
+  <barohaka.settings.aim.reach.Projectile>Reichweite des Geschosses</barohaka.settings.aim.reach.Projectile>
+  <barohaka.settings.aim.reach.Sight>Sichtgrenze</barohaka.settings.aim.reach.Sight>
+  <barohaka.quick.lock.key>Taste</barohaka.quick.lock.key>
   <barohaka.settings.aim.zoom.default>Spielstandard</barohaka.settings.aim.zoom.default>
   <barohaka.aim.lock.released>Losgelassen</barohaka.aim.lock.released>
   <barohaka.settings.aim.targets>Zielauswahl</barohaka.settings.aim.targets>
@@ -91,6 +100,8 @@
   <barohaka.aim.status.ownHull>EIGENER RUMPF</barohaka.aim.status.ownHull>
   <barohaka.settings.aim.handLine>Linie der Handwaffe</barohaka.settings.aim.handLine>
   <barohaka.settings.aim.handLine.tooltip>Eine dezente gestrichelte Linie am Lauf der Handwaffe ohne Spezialsicht (mit ihr zeigt der IR-Laser die Schusslinie). Geschütze und Waffen mit Vorhersage behalten ihre Flugbahn.</barohaka.settings.aim.handLine.tooltip>
+  <barohaka.settings.aim.brackets>Feindmarkierungen</barohaka.settings.aim.brackets>
+  <barohaka.settings.aim.brackets.tooltip>Rote Eckklammern um feindliche Kontakte beim Zielen. Mit Spezialsicht nur um U-Boote: den Rest markiert die Sicht selbst. Das verfolgte Ziel behält seine gelben Klammern.</barohaka.settings.aim.brackets.tooltip>
   <barohaka.hostility.reset>Absichtliche Feindseligkeit zurücksetzen</barohaka.hostility.reset>
   <barohaka.hostility.reset.button>Vergeben ({0})</barohaka.hostility.reset.button>
   <barohaka.hostility.lasting>{0} ist feindlich: greift dich weiter an</barohaka.hostility.lasting>

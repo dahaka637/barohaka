@@ -15,6 +15,12 @@ public sealed class AimSettings
     /// <summary>The <see cref="HandZoom"/> a new profile starts with.</summary>
     public const float DefaultHandZoom = 1.5f;
 
+    /// <summary>Radii offered for <see cref="LockRadius"/>, reference pixels.</summary>
+    public static readonly float[] LockRadiusSteps = [60f, 90f, 120f, 160f, 200f, 260f, 320f];
+
+    /// <summary>The lock area a setting starts at (and falls back to), reference pixels.</summary>
+    public const float DefaultLockRadius = 120f;
+
     /// <summary>Shows lead markers and the trajectory while operating a weapon.</summary>
     public bool Predict { get; set; } = true;
 
@@ -33,11 +39,26 @@ public sealed class AimSettings
     /// <summary>A plain handheld weapon's faint dashed line along the barrel without smart vision. Off by default.</summary>
     public bool HandLine { get; set; }
 
+    /// <summary>Corner brackets on hostile contacts while aiming without smart vision.</summary>
+    public bool Brackets { get; set; } = true;
+
     /// <summary>How much farther the camera may zoom out while operating a turret, over the game's own (upgrades included).</summary>
     public float WeaponZoom { get; set; } = 1f;
 
     /// <summary>How much farther the view reaches while aiming a hand weapon: the game's aim offset for it times this.</summary>
     public float HandZoom { get; set; } = DefaultHandZoom;
+
+    /// <summary>
+    /// The lock's area around the cursor with a hand weapon, reference pixels (1080p): a target inside it is taken, one out
+    /// of it let go. The cursor on a body, or on the path from it to its lead, is always inside.
+    /// </summary>
+    public float LockRadius { get; set; } = DefaultLockRadius;
+
+    /// <summary>The lock's area at a turret, as <see cref="LockRadius"/>.</summary>
+    public float TurretLockRadius { get; set; } = DefaultLockRadius;
+
+    /// <summary>How far the aim predicts and locks: as far as the round reaches, or only targets in sight (on screen).</summary>
+    public PredictionReach Reach { get; set; }
 
     /// <summary>Who the aim marks, guides and follows.</summary>
     public TargetFilter Targets { get; set; } = TargetFilter.Hostile;
@@ -128,6 +149,16 @@ public sealed class CameraSettings
     /// <summary>Keys this version does not read (the free camera's own), written back as they were.</summary>
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Extra { get; set; }
+}
+
+/// <summary>How far the aim predicts and locks.</summary>
+public enum PredictionReach
+{
+    /// <summary>Every target a round reaches, on screen or not (off screen through its marker at the screen's edge).</summary>
+    Projectile,
+
+    /// <summary>Only targets in sight: some of them on screen.</summary>
+    Sight,
 }
 
 /// <summary>Who the aim takes as a target.</summary>

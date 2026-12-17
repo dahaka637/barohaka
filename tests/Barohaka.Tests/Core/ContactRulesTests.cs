@@ -34,4 +34,15 @@ public static class ContactRulesTests
         Check.True(ContactRules.Forget(10.0, 10.0, gone: false, dead: true, down: false));
         Check.True(ContactRules.Forget(10.0, 10.0, gone: false, dead: false, down: true));
     }
+
+    [Test]
+    public static void InView_AnyPartOnScreenCounts()
+    {
+        System.Numerics.Vector2 lo = new(0f, 0f), hi = new(1920f, 1080f);
+        Check.True(ContactRules.InView(new(100f, 100f), new(200f, 200f), lo, hi), "inside");
+        Check.True(ContactRules.InView(new(-500f, 100f), new(20f, 900f), lo, hi), "a big body reaching in from the left");
+        Check.False(ContactRules.InView(new(-500f, 100f), new(-10f, 900f), lo, hi), "wholly off the left");
+        Check.False(ContactRules.InView(new(100f, 1100f), new(300f, 1300f), lo, hi), "wholly past the far edge");
+        Check.True(ContactRules.InView(new(1900f, 1070f), new(1900f, 1070f), lo, hi), "a point inside");
+    }
 }

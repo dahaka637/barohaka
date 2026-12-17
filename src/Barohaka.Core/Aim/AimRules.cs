@@ -80,6 +80,14 @@ public static class AimRules
         }
         return false;
     }
+
+    /// <summary>
+    /// A contact's corner brackets: the followed one always (the lock); the others only when hostile, with the brackets
+    /// on, and not already boxed by the smart vision (<paramref name="boxedByVision"/>: it is on and boxes this one, a
+    /// person or a creature it shows; a submarine it never boxes).
+    /// </summary>
+    public static bool ShowsBrackets(bool locked, bool hostile, bool boxedByVision, bool enabled = true) =>
+        locked || enabled && hostile && !boxedByVision;
 }
 
 /// <summary>Away from the weapon, the time the lock keeps its target before it turns off (<see cref="AimRules.PauseGrace"/>).</summary>

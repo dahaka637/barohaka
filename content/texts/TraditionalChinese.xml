@@ -55,6 +55,15 @@
   <barohaka.settings.corner.BottomRight>右下</barohaka.settings.corner.BottomRight>
   <barohaka.settings.aim.zoom>砲塔視野拉遠</barohaka.settings.aim.zoom>
   <barohaka.settings.aim.handZoom>手持武器視野拉遠</barohaka.settings.aim.handZoom>
+  <barohaka.settings.aim.lockRadius>範圍：手持武器</barohaka.settings.aim.lockRadius>
+  <barohaka.settings.aim.lockRadius.tooltip>游標周圍的鎖定範圍：範圍內的目標會被鎖定，離開範圍即解除。游標在身體上，或在身體到預判標記的路徑上，都算在範圍內。拖動滑桿，或點擊切換檔位。</barohaka.settings.aim.lockRadius.tooltip>
+  <barohaka.settings.aim.turretLockRadius>範圍：砲塔</barohaka.settings.aim.turretLockRadius>
+  <barohaka.settings.aim.turretLockRadius.tooltip>游標周圍的鎖定範圍：範圍內的目標會被鎖定，離開範圍即解除。游標在身體上，或在身體到預判標記的路徑上，都算在範圍內。拖動滑桿，或點擊切換檔位。</barohaka.settings.aim.turretLockRadius.tooltip>
+  <barohaka.settings.aim.reach>預判範圍</barohaka.settings.aim.reach>
+  <barohaka.settings.aim.reach.tooltip>瞄準預判和鎖定的距離。彈丸射程：射擊能到達的所有目標，螢幕外的透過邊緣標記。視野極限：僅螢幕內的目標。</barohaka.settings.aim.reach.tooltip>
+  <barohaka.settings.aim.reach.Projectile>彈丸射程</barohaka.settings.aim.reach.Projectile>
+  <barohaka.settings.aim.reach.Sight>視野極限</barohaka.settings.aim.reach.Sight>
+  <barohaka.quick.lock.key>按鍵</barohaka.quick.lock.key>
   <barohaka.settings.aim.zoom.default>遊戲預設</barohaka.settings.aim.zoom.default>
   <barohaka.aim.lock.released>已鬆開</barohaka.aim.lock.released>
   <barohaka.settings.aim.targets>瞄準目標</barohaka.settings.aim.targets>
@@ -91,6 +100,8 @@
   <barohaka.aim.status.ownHull>本艇船體</barohaka.aim.status.ownHull>
   <barohaka.settings.aim.handLine>手持武器線</barohaka.settings.aim.handLine>
   <barohaka.settings.aim.handLine.tooltip>未開啟特殊視覺時，沿手持武器槍管顯示一條淡淡的虛線（開啟時由紅外線雷射顯示射線）。砲塔與帶預測的武器保留各自的彈道。</barohaka.settings.aim.handLine.tooltip>
+  <barohaka.settings.aim.brackets>敵人框</barohaka.settings.aim.brackets>
+  <barohaka.settings.aim.brackets.tooltip>瞄準時在敵對目標上顯示紅色角框。開啟特殊視覺時僅顯示於潛艇（其餘由視覺自行標記）。追蹤中的目標保留琥珀色角框。</barohaka.settings.aim.brackets.tooltip>
   <barohaka.hostility.reset>重置蓄意敵對</barohaka.hostility.reset>
   <barohaka.hostility.reset.button>原諒（{0}）</barohaka.hostility.reset.button>
   <barohaka.hostility.lasting>{0} 已敵對：一直在攻擊你</barohaka.hostility.lasting>

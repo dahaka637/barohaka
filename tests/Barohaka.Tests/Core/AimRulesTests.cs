@@ -74,6 +74,29 @@ public static class AimRulesTests
     }
 
     [Test]
+    public static void Laser_RidesTheDrawnWeapon()
+    {
+        // The tick's body at (100, 0) angle 0; drawn a quarter of a tick behind: at (90, 0), turned back 0.1 rad.
+        Vector2 muzzle = new(150f, 0f);
+        Vector2 carried = HeldAim.Carry(muzzle, new Vector2(100f, 0f), 0f, new Vector2(90f, 0f), -0.1f);
+        Check.Near(90f + 50f * MathF.Cos(-0.1f), carried.X, 1e-3f, "moved with the body and turned about it");
+        Check.Near(50f * MathF.Sin(-0.1f), carried.Y, 1e-3f, "turned about the body");
+        Check.Near(muzzle.X, HeldAim.Carry(muzzle, new Vector2(100f, 0f), 0f, new Vector2(90f, 0f), 2f).X, 1e-6f,
+            "a turn about (the facing flipped between ticks): left where the tick put it");
+        Check.Near(muzzle.X, HeldAim.Carry(muzzle, new Vector2(100f, 0f), 0f, new Vector2(400f, 0f), 0f).X, 1e-6f,
+            "a jump (a teleport, a correction from the server): left where the tick put it");
+    }
+
+    [Test]
+    public static void Brackets_OnlyHostiles_AndNotUnderTheVision()
+    {
+        Check.True(AimRules.ShowsBrackets(locked: false, hostile: true, boxedByVision: false), "a hostile the vision does not box (off, or a submarine): brackets");
+        Check.False(AimRules.ShowsBrackets(locked: false, hostile: false, boxedByVision: false), "an ally or a neutral: none");
+        Check.False(AimRules.ShowsBrackets(locked: false, hostile: true, boxedByVision: true), "the vision boxes it already");
+        Check.True(AimRules.ShowsBrackets(locked: true, hostile: false, boxedByVision: true), "the followed one keeps its amber brackets");
+    }
+
+    [Test]
     public static void TheRules_DoNotAllocate()
     {
         var box = (Min: new Vector2(0f, 0f), Max: new Vector2(10f, 5f));
