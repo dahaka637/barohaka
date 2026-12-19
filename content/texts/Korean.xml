@@ -125,7 +125,6 @@
   <barohaka.settings.aim.lockAlways>고정 항상 켜기</barohaka.settings.aim.lockAlways>
   <barohaka.settings.aim.lockAlways.tooltip>고정이 작동할 수 있을 때(스마트 비전 켜짐, 유도할 수 있는 무기를 들고 있음) 저절로 켜지며, 그때 키는 아무것도 하지 않습니다. 끄면 키로 켜고 끕니다.</barohaka.settings.aim.lockAlways.tooltip>
   <barohaka.aim.lockstate.vision>고정은 스마트 비전에서만</barohaka.aim.lockstate.vision>
-  <barohaka.visor.needed>시야 기능을 쓰려면 Barohaka 전술 바이저를 착용하세요.</barohaka.visor.needed>
   <barohaka.aim.reloading.seconds>재장전 중 {0}초</barohaka.aim.reloading.seconds>
   <barohaka.aim.status.blockedby>가로막힘: {0}</barohaka.aim.status.blockedby>
   <barohaka.structure.own>자기 선체</barohaka.structure.own>

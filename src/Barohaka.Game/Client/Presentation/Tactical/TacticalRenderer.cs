@@ -25,6 +25,7 @@ internal sealed class TacticalRenderer
     private readonly HazardRenderer hazards;
     private readonly StructureRenderer structures;
     private readonly MarkPainter marks;
+    private readonly PingPainter pings;
 
     public TacticalRenderer(Pen pen, Texts texts)
     {
@@ -34,6 +35,7 @@ internal sealed class TacticalRenderer
         hazards = new HazardRenderer(pen, texts);
         structures = new StructureRenderer(pen);
         marks = new MarkPainter(pen, new Silhouettes(pen));
+        pings = new PingPainter(pen);
     }
 
     /// <param name="labels">Text cache for hover labels.</param>
@@ -42,6 +44,7 @@ internal sealed class TacticalRenderer
     {
         float s = pen.Scale;
         float width = MathF.Max(1f, 1.25f * s);
+        int hovered = layers.Contacts ? MarkPainter.Hovered(scene, view, s) : -1;
         if (layers.Terrain)
         {
             if (layers.TerrainFill)
@@ -68,7 +71,10 @@ internal sealed class TacticalRenderer
             {
                 DrawHostileSubmarines(sb, scene, view, width, s, labels, metres);
             }
-            DrawHoveredLabel(sb, scene, view, s, labels, metres, layers.HostileLabels);
+            if (hovered < 0)
+            {
+                DrawHoveredLabel(sb, scene, view, s, labels, metres, layers.HostileLabels); // a being hovered names itself instead
+            }
         }
         if (layers.Corpses)
         {
@@ -81,10 +87,18 @@ internal sealed class TacticalRenderer
         if (layers.Contacts)
         {
             marks.Contacts(sb, scene, view, width, s, layers.SelfMarker);
+            if (hovered >= 0)
+            {
+                marks.Name(sb, scene.Contacts[hovered], view, s, labels);
+            }
         }
         if (layers.Trails)
         {
             trails.Draw(sb, rounds, view, width, s);
+        }
+        if (layers.Pings)
+        {
+            pings.Draw(sb, rounds.Pings, view, width);
         }
     }
 

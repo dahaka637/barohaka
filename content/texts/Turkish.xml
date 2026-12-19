@@ -125,7 +125,6 @@
   <barohaka.settings.aim.lockAlways>Kilitleme her zaman açık</barohaka.settings.aim.lockAlways>
   <barohaka.settings.aim.lockAlways.tooltip>Kilitleme, çalışabildiği her an kendiliğinden açılır (akıllı görüş açık, elde yönlendirdiği bir silah); o zaman tuşu bir şey yapmaz. Kapalıyken tuş onu açıp kapatır.</barohaka.settings.aim.lockAlways.tooltip>
   <barohaka.aim.lockstate.vision>KİLİTLEME YALNIZCA AKILLI GÖRÜŞLE</barohaka.aim.lockstate.vision>
-  <barohaka.visor.needed>Görüşü kullanmak için Barohaka Taktik Vizörü'nü tak.</barohaka.visor.needed>
   <barohaka.aim.reloading.seconds>DOLDURULUYOR {0} sn</barohaka.aim.reloading.seconds>
   <barohaka.aim.status.blockedby>Engellendi: {0}</barohaka.aim.status.blockedby>
   <barohaka.structure.own>kendi gövdesi</barohaka.structure.own>

@@ -28,6 +28,8 @@ visor, nada roda.
   torreta vira um mapa de tiro com a trajetória prevista. Com ele aberto, setas na borda da tela apontam ameaças por
   perto; setas que se cobririam viram uma só, com quantas são.
 - Sonar: o mesmo quadro, mais largo que o do jogo, sem ping.
+- Com o mod Real Sonar, os pings dele aparecem no mapa como uma onda fraca que contorna os cômodos que não alcançam
+  e acende a água onde machucam.
 - Os bots também o usam: um bot com o visor recebe o efeito e, numa torreta, mira com a previsão da trava (antecipação
   com o voo real do projétil, pontos fracos, metade a mais do alcance da torreta, nenhum tiro que vá errar), enquanto a
   IA do jogo continua escolhendo o alvo e a hora de atirar.

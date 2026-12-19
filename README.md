@@ -28,6 +28,8 @@ take it off and nothing runs.
   it becomes a fire-control map with the round's predicted flight. With it open, arrows at the screen edge point to
   nearby threats; arrows that would cover one another join into one with how many.
 - Sonar: the same picture, wider than the game's, without pinging.
+- With the Real Sonar mod, its pings show on the map as a faint wave that passes around the rooms they cannot reach
+  and lights the water they hurt in.
 - Bots use it too: a bot wearing the visor has the buff, and at a turret aims with the aimlock's prediction (lead with
   the round's real flight, weak points, half again the turret's range, no shot that would miss), while the game's AI
   still chooses the target and when to fire.

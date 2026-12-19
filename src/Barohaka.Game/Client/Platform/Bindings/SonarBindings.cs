@@ -25,6 +25,8 @@ internal static class SonarBindings
     private static readonly FieldInfo? RangeField = Sonar is null ? null : AccessTools.Field(Sonar, "range");
     private static readonly FieldInfo? ScaleField = Sonar is null ? null : AccessTools.Field(Sonar, "<DisplayScale>k__BackingField");
     private static readonly FieldInfo? SliderField = Sonar is null ? null : AccessTools.Field(Sonar, "zoomSlider");
+    private static readonly MethodInfo? DirectionalGetter = Sonar is null ? null : AccessTools.PropertyGetter(Sonar, "UseDirectionalPing");
+    private static readonly FieldInfo? DirectionField = Sonar is null ? null : AccessTools.Field(Sonar, "pingDirection");
 
     /// <summary>The display pass and the navigation terminal's reads of the sonar: what the hooks patch.</summary>
     public static readonly MethodInfo? DrawSonar = Sonar is null ? null : AccessTools.Method(Sonar, "DrawSonar", [typeof(Microsoft.Xna.Framework.Graphics.SpriteBatch), typeof(Rectangle)]);
@@ -38,6 +40,8 @@ internal static class SonarBindings
     private static readonly Func<object, float>? GetRange = Try(() => Accessors.Field<float>(RangeField!));
     private static readonly Action<object, float>? SetScale = Try(() => Accessors.SetField<float>(ScaleField!));
     private static readonly Func<object, GUIScrollBar>? Slider = Try(() => Accessors.Field<GUIScrollBar>(SliderField!));
+    private static readonly Func<object, bool>? Directional = Try(() => Accessors.Call<bool>(DirectionalGetter!));
+    private static readonly Func<object, Vector2>? Direction = Try(() => Accessors.Field<Vector2>(DirectionField!));
 
     /// <summary>The members bound, for the game tests.</summary>
     internal static IEnumerable<(string Name, MemberInfo? Target)> Targets()
@@ -52,6 +56,8 @@ internal static class SonarBindings
         yield return ("Sonar.range", RangeField);
         yield return ("Sonar.DisplayScale backing field", ScaleField);
         yield return ("Sonar.zoomSlider", SliderField);
+        yield return ("Sonar.UseDirectionalPing", DirectionalGetter);
+        yield return ("Sonar.pingDirection", DirectionField);
     }
 
     /// <summary>True when every member the overlay needs is bound.</summary>
@@ -75,11 +81,25 @@ internal static class SonarBindings
         return null;
     }
 
+    /// <summary>A directional ping's direction in the world (unit, Y up), or null when it pings all around or it cannot be read.</summary>
+    public static Vector2? PingDirection(object sonar)
+    {
+        if (Directional is null || Direction is null || !Directional(sonar))
+        {
+            return null;
+        }
+        Vector2 shown = Direction(sonar); // the display's: Y down
+        return shown.LengthSquared() > 1e-6f ? Vector2.Normalize(new Vector2(shown.X, -shown.Y)) : null;
+    }
+
     /// <summary>The sonar's zoom (1 to 4: the display shows 1/zoom of its range).</summary>
     public static float Zoom(object sonar) => GetZoom!(sonar);
 
     /// <summary>The sonar's range, world display units.</summary>
     public static float Range(object sonar) => GetRange!(sonar);
+
+    /// <summary>The sonar's range, or null when it cannot be read.</summary>
+    public static float? RangeOf(object sonar) => GetRange?.Invoke(sonar);
 
     /// <summary>Sets the zoom field without the game's 1-4 clamp, for one display pass (DrawSonar derives its scale from it).</summary>
     public static void SetDrawZoom(object sonar, float value) => SetZoom!(sonar, value);

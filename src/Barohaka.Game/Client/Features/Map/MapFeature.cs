@@ -205,7 +205,7 @@ internal sealed class MapFeature(ClientContext context) : Feature, ITicked, IHud
         renderer ??= new TacticalRenderer(hud.Pen, context.Texts);
         renderer.Draw(sb, context.Tactical, context.Rounds, context.Hazards, view,
             new TacticalLayers(Terrain: true, Rooms: true, Outlines: true, Contacts: true, Objectives: true, SelfMarker: !fireMode || context.Aim.Kind == Core.Aim.WeaponKind.Handheld,
-                HostileLabels: true, Damage: true, Trails: true, TerrainFill: true, Corpses: true),
+                HostileLabels: true, Damage: true, Trails: true, TerrainFill: true, Corpses: true, Pings: true),
             hud.Texts, metres);
         float width = MathF.Max(1f, Theme.Stroke * s);
         if (fireMode)

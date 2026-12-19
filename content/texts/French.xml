@@ -125,7 +125,6 @@
   <barohaka.settings.aim.lockAlways>Verrouillage toujours actif</barohaka.settings.aim.lockAlways>
   <barohaka.settings.aim.lockAlways.tooltip>Le verrouillage s'active tout seul dès qu'il peut fonctionner (vision intelligente active, une arme qu'il guide en main) ; sa touche ne fait alors rien. Désactivé : la touche l'active et le désactive.</barohaka.settings.aim.lockAlways.tooltip>
   <barohaka.aim.lockstate.vision>VERROUILLAGE : VISION INTELLIGENTE REQUISE</barohaka.aim.lockstate.vision>
-  <barohaka.visor.needed>Équipez la visière tactique Barohaka pour utiliser la vision.</barohaka.visor.needed>
   <barohaka.aim.reloading.seconds>RECHARGEMENT {0} s</barohaka.aim.reloading.seconds>
   <barohaka.aim.status.blockedby>Obstrué : {0}</barohaka.aim.status.blockedby>
   <barohaka.structure.own>propre coque</barohaka.structure.own>

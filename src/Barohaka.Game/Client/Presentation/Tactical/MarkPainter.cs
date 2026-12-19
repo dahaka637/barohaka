@@ -161,6 +161,46 @@ internal sealed class MarkPainter(Pen pen, Silhouettes silhouettes)
         }
     }
 
+    /// <summary>The being under the mouse, other than the player: the nearest whose body or mark it is over; -1 for none.</summary>
+    public static int Hovered(TacticalScene scene, in Viewport view, float s)
+    {
+        Vector2 mouse = Barotrauma.PlayerInput.MousePosition;
+        if (!view.Contains(mouse))
+        {
+            return -1;
+        }
+        int found = -1;
+        float best = float.MaxValue;
+        for (int i = 0; i < scene.Contacts.Count; i++)
+        {
+            Contact contact = scene.Contacts[i];
+            if (contact.IsSelf || contact.Who.Removed)
+            {
+                continue;
+            }
+            Vector2 point = view.ToScreen(contact.Who.DrawPosition);
+            float reach = MathF.Max(contact.Extent * view.Scale, 6f * s), distance = Vector2.DistanceSquared(point, mouse);
+            if (view.Contains(point) && distance <= reach * reach && distance < best) // only beings drawn: Contacts skips those outside
+            {
+                (found, best) = (i, distance);
+            }
+        }
+        return found;
+    }
+
+    /// <summary>A hovered being's name (a creature's kind, a person's name) just over it, small and faint in its relation's colour.</summary>
+    public void Name(SpriteBatch sb, in Contact contact, in Viewport view, float s, TextCache labels)
+    {
+        if (contact.Who.Removed || contact.Who.DisplayName is not { Length: > 0 } name)
+        {
+            return;
+        }
+        Vector2 point = view.ToScreen(contact.Who.DrawPosition);
+        float reach = MathF.Max(contact.Extent * view.Scale, 4f * s);
+        pen.Text(sb, Barotrauma.GUIStyle.SmallFont, name, point - new Vector2(0f, reach + 3f * s), TacticalRenderer.ColorOf(contact.Relation) * 0.75f,
+            new Vector2(0.5f, 1f), labels.Measure(name));
+    }
+
     private void Line(SpriteBatch sb, in Viewport view, Vector2 a, Vector2 b, Color color, float width)
     {
         if (view.ClipSegment(ref a, ref b))

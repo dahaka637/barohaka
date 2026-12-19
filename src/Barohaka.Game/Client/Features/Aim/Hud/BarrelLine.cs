@@ -62,7 +62,7 @@ internal sealed class BarrelLine(AimWords words)
         }
         if (aim.Hand.Valid)
         {
-            Laser(sb, aim.Hand, hud, aim.Phase == Core.Targeting.AssistPhase.Following, width);
+            Laser(sb, aim.Hand, Barrel(aim), hud, aim.Phase == Core.Targeting.AssistPhase.Following, width);
             return;
         }
         if (!handLine)
@@ -71,7 +71,7 @@ internal sealed class BarrelLine(AimWords words)
         }
         float length = aim.TryGet(aim.LockedId, out ContactMark locked) && locked.Solution.IsHit
             ? MathF.Min(PlainLineMetres, locked.Distance * 1.1f) : PlainLineMetres;
-        Vector2 start = hud.Camera.WorldToScreen(Drawn(aim.Muzzle));
+        Vector2 start = hud.Camera.WorldToScreen(Barrel(aim));
         Vector2 end = hud.Camera.WorldToScreen(Drawn(aim.Muzzle + new Vector2(MathF.Cos(aim.BarrelAngle), MathF.Sin(aim.BarrelAngle)) * length * 100f));
         hud.Pen.Dashed(sb, start, end, Theme.Ink * 0.22f, MathF.Max(1f, width * 0.75f), 10f * s, 8f * s);
     }
@@ -99,6 +99,12 @@ internal sealed class BarrelLine(AimWords words)
         return new Vector2(p.X, p.Y);
     }
 
+    /// <summary>
+    /// Where a line along the barrel starts, as drawn this frame: a held weapon's real muzzle (where the game spawns its
+    /// round), not the aim's muzzle, which sits on the line from the arm's aim source and a few centimetres off the barrel.
+    /// </summary>
+    private Vector2 Barrel(AimFrame aim) => Drawn(carry ? aim.Pivot : aim.Muzzle);
+
     /// <summary>A point of the fire path where it is drawn this frame: turned with the barrel, carried with a held weapon.</summary>
     private Vector2 Shown(AimFrame aim, Vector2 point) => Drawn(Follow(aim, point));
 
@@ -121,10 +127,15 @@ internal sealed class BarrelLine(AimWords words)
         float s = hud.Scale, lineWidth = MathF.Max(1f, width * 0.9f), phase = 0f;
         Color color = ColorOf(path.End);
         bool handheld = aim.Kind == WeaponKind.Handheld;
-        Vector2 previous = hud.Camera.WorldToScreen(Shown(aim, path.Points[0]));
+        // A held weapon's dots leave from its real muzzle too, as its laser does.
+        Vector2 shift = handheld ? Barrel(aim) - Shown(aim, path.Points[0]) : Vector2.Zero;
+        float total = Length(path.Points, path.Count), along = 0f;
+        Vector2 previous = hud.Camera.WorldToScreen(Shown(aim, path.Points[0]) + shift), stops = previous;
         for (int i = 1; i < path.Count; i++)
         {
-            Vector2 next = hud.Camera.WorldToScreen(Shown(aim, path.Points[i]));
+            along += Vector2.Distance(path.Points[i - 1], path.Points[i]);
+            Vector2 next = hud.Camera.WorldToScreen(Shown(aim, path.Points[i]) + Converging(shift, along, total));
+            stops = i == path.ReachIndex ? next : stops;
             float harmless = i > path.ReachIndex ? 0.4f : 1f; // past deactivation the round flies on, harmless
             if (handheld)
             {
@@ -156,16 +167,17 @@ internal sealed class BarrelLine(AimWords words)
         }
         if (path.ReachIndex < path.Count - 1)
         {
-            pen.Ring(sb, hud.Camera.WorldToScreen(Shown(aim, path.Points[path.ReachIndex])), 4f * s, color * 0.7f, width, 12); // where it stops harming
+            pen.Ring(sb, stops, 4f * s, color * 0.7f, width, 12); // where it stops harming, on the dots as drawn
         }
     }
 
     /// <summary>
     /// The smart vision's infrared aiming laser: a bright beam with a soft glow from the muzzle to where the shot lands
     /// and its spot there; full on an enemy (spot ringed), red on the own side or a neutral (hold fire), dimmer short of
-    /// them (spot crossed), fading out with nothing met. A falling round's curve is a line of dots.
+    /// them (spot crossed), fading out with nothing met. A falling round's curve is a line of dots. It leaves from the
+    /// barrel's real muzzle (<paramref name="muzzle"/>, as drawn) and meets the shot's line where it lands, as a zeroed laser.
     /// </summary>
-    private void Laser(SpriteBatch sb, HandLine shot, HudFrame hud, bool locked, float width)
+    private void Laser(SpriteBatch sb, HandLine shot, Vector2 muzzle, HudFrame hud, bool locked, float width)
     {
         Pen pen = hud.Pen;
         float s = hud.Scale;
@@ -174,10 +186,13 @@ internal sealed class BarrelLine(AimWords words)
         Color color = friend ? Theme.Hostile : locked ? Theme.LaserLocked : Theme.Laser;
         float strength = enemy || friend ? 1f : shot.End == PathEnd.Horizon ? 0.4f : 0.7f;
         float core = MathF.Max(1f, width * 0.8f), phase = 0f;
-        Vector2 previous = hud.Camera.WorldToScreen(Drawn(shot.Points[0]));
+        Vector2 shift = muzzle - Drawn(shot.Points[0]);
+        float total = Length(shot.Points, shot.Count), along = 0f;
+        Vector2 previous = hud.Camera.WorldToScreen(muzzle);
         for (int i = 1; i < shot.Count; i++)
         {
-            Vector2 next = hud.Camera.WorldToScreen(Drawn(shot.Points[i]));
+            along += Vector2.Distance(shot.Points[i - 1], shot.Points[i]);
+            Vector2 next = hud.Camera.WorldToScreen(Drawn(shot.Points[i]) + Converging(shift, along, total));
             if (shot.Curved)
             {
                 pen.Dashed(sb, previous, next, color * (0.9f * strength), core * 1.8f, 1.5f * s, 6f * s, phase); // dots
@@ -210,6 +225,22 @@ internal sealed class BarrelLine(AimWords words)
             Vector2 edge = hud.Camera.WorldToScreen(Drawn(shot.Points[shot.Count - 1]) + new Vector2(shot.BlastRadius, 0f));
             pen.Ring(sb, previous, MathF.Max(Vector2.Distance(edge, previous), 4f * s), (shot.Danger ? Theme.Hostile : color) * 0.45f, width, 32);
         }
+    }
+
+    /// <summary>
+    /// The move that puts a line's start on the real muzzle, shrinking along it to none where it ends: the line leaves
+    /// the barrel and meets the shot where it lands.
+    /// </summary>
+    private static Vector2 Converging(Vector2 shift, float along, float total) => total > 0f ? shift * MathF.Max(0f, 1f - along / total) : Vector2.Zero;
+
+    private static float Length(Vector2[] points, int count)
+    {
+        float length = 0f;
+        for (int i = 1; i < count; i++)
+        {
+            length += Vector2.Distance(points[i - 1], points[i]);
+        }
+        return length;
     }
 
     private static void Cross(SpriteBatch sb, Pen pen, Vector2 at, float arm, Color color, float width, bool shadow = true)

@@ -89,6 +89,9 @@ internal sealed class RoundTracks
 
     public ReadOnlySpan<Burst> Bursts => bursts;
 
+    /// <summary>Sonar pings, which Real Sonar sends as explosions: not blasts, drawn apart.</summary>
+    public SonarPings Pings { get; } = new();
+
     public void Clear()
     {
         foreach (Track track in tracks)
@@ -97,6 +100,7 @@ internal sealed class RoundTracks
         }
         Array.Clear(flashes);
         Array.Clear(bursts);
+        Pings.Clear();
         sampledAt = double.NegativeInfinity;
     }
 
@@ -140,8 +144,11 @@ internal sealed class RoundTracks
         nextFlash = (nextFlash + 1) % MaxFlashes;
     }
 
-    /// <summary>An explosion (Explosion.Explode): its reach, coloured by who caused it.</summary>
-    public void Exploded(Vector2 at, float radius, Character? attacker, double now) => AddBurst(at, MathF.Max(radius, 1f), SourceOf(attacker), now);
+    /// <summary>
+    /// An explosion (Explosion.Explode): its reach, coloured by who caused it; one that harms nothing (a turret's shot)
+    /// shows as an impact, not a blast.
+    /// </summary>
+    public void Exploded(Vector2 at, float radius, bool harms, Character? attacker, double now) => AddBurst(at, harms ? MathF.Max(radius, 1f) : 0f, SourceOf(attacker), now);
 
     /// <summary>Samples the rounds in flight; repeated calls within a sample do nothing.</summary>
     public void Update(double now)

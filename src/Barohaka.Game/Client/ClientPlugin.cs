@@ -41,7 +41,6 @@ public sealed class ClientPlugin : IBarotraumaPlugin
     /// <summary>The features, each with whether it runs only with the visor on.</summary>
     private static IEnumerable<(Feature Feature, bool Gated)> Compose(ClientContext context) =>
     [
-        (new Features.Visor.VisorFeature(), false),
         (new Features.Vision.VisionFeature(context), true),
         (new Features.Intel.IntelFeature(context), true),
         (new Features.Tracers.TracerFeature(context), true),

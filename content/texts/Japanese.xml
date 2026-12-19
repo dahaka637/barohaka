@@ -125,7 +125,6 @@
   <barohaka.settings.aim.lockAlways>ロックを常にオン</barohaka.settings.aim.lockAlways>
   <barohaka.settings.aim.lockAlways.tooltip>ロックが働ける時（スマートビジョンがオンで、誘導できる武器を持っている時）は自動でオンになり、キーは何もしません。オフなら、キーでオン・オフします。</barohaka.settings.aim.lockAlways.tooltip>
   <barohaka.aim.lockstate.vision>ロックはスマートビジョン時のみ</barohaka.aim.lockstate.vision>
-  <barohaka.visor.needed>ビジョンを使うにはBarohaka戦術バイザーを装備してください。</barohaka.visor.needed>
   <barohaka.aim.reloading.seconds>装填中 {0} 秒</barohaka.aim.reloading.seconds>
   <barohaka.aim.status.blockedby>遮蔽: {0}</barohaka.aim.status.blockedby>
   <barohaka.structure.own>自艦の船体</barohaka.structure.own>

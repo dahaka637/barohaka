@@ -125,7 +125,6 @@
   <barohaka.settings.aim.lockAlways>Захват всегда включён</barohaka.settings.aim.lockAlways>
   <barohaka.settings.aim.lockAlways.tooltip>Захват включается сам, когда может работать (умное зрение включено, в руках оружие, которое он наводит); его клавиша тогда ничего не делает. Выключено: клавиша включает и выключает его.</barohaka.settings.aim.lockAlways.tooltip>
   <barohaka.aim.lockstate.vision>ЗАХВАТ ТОЛЬКО С УМНЫМ ЗРЕНИЕМ</barohaka.aim.lockstate.vision>
-  <barohaka.visor.needed>Наденьте тактический визор Barohaka, чтобы пользоваться обзором.</barohaka.visor.needed>
   <barohaka.aim.reloading.seconds>ПЕРЕЗАРЯДКА {0} с</barohaka.aim.reloading.seconds>
   <barohaka.aim.status.blockedby>Препятствие: {0}</barohaka.aim.status.blockedby>
   <barohaka.structure.own>свой корпус</barohaka.structure.own>

@@ -27,7 +27,7 @@
      open unless the headset is required: the mod list's copy, the setting "Require the Barohaka headset" on (default),
      and the item loaded. Required, it is open while the controlled character wears an unbroken Barohaka in an equipped
      slot (`Character.HasEquippedItem`); no controlled character closes it. The runtime re-syncs the host when the gate
-     flips. Pressing the menu key (F4) with the gate closed shows a short message naming the headset.
+     flips. With the gate closed the mod's keys do nothing.
   5. **Who runs.** The mod list decides:
      - The plugin marks itself pending in `Init` (process-wide data, as the running mark); the installed copy, which
        the game starts first (right after `HasLoaded`), stays off while a list copy is pending or running.

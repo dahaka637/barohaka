@@ -20,10 +20,10 @@ namespace Barohaka.Client.Presentation.Tactical;
 internal sealed class Silhouettes(Pen pen)
 {
     /// <summary>
-    /// A being smaller than this on screen (its reach, pixels at UI scale 1) is a mark, not a shape: about the size of the
-    /// ring it would get, so a shape is drawn wherever a ring was.
+    /// A being smaller than this on screen (its reach, pixels at UI scale 1) is a mark, not a shape: about the smallest a
+    /// body still reads as one (a little under the ring it would get, so shapes reach a wider display than rings did).
     /// </summary>
-    public const float LeastReachPixels = 3f;
+    public const float LeastReachPixels = 2f;
 
     /// <summary>At most this many shapes a frame; the rest stay marks.</summary>
     public const int MostPerFrame = 40;

@@ -73,9 +73,6 @@ internal static class Theme
     /// <summary>Base stroke width at 1080p, before UI scale.</summary>
     public const float Stroke = 1.6f;
 
-    /// <summary>The visor's own voice (its notes).</summary>
-    public static readonly Color Visor = new(140, 230, 190);
-
     /// <summary>
     /// Smart vision's ambient light: a dim, slightly cool grey, enough to make out all in sight yet far below what a lamp
     /// adds, so what lamps light shows some three times brighter (where to hide stays readable).

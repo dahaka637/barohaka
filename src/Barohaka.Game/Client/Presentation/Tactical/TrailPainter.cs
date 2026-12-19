@@ -21,8 +21,8 @@ internal sealed class TrailPainter(Pen pen)
     /// <summary>
     /// Rounds in flight and what they did, coloured by who fired (own team green, hostile red, others grey): each round's
     /// observed path as a tail that fades from its head back (heavy rounds wider, a diamond head; others a dot with a
-    /// small halo), instant rays as a short flash, a quick ring where a round stopped, and an explosion as rings growing to
-    /// its real reach.
+    /// small halo), instant rays as a short flash, a quick ring where a round stopped, and an explosion as rings growing to its
+    /// real reach, cut at the view's edge (sonar pings: <see cref="PingPainter"/>).
     /// </summary>
     public void Draw(SpriteBatch sb, RoundTracks tracks, in Viewport view, float width, float s)
     {
@@ -96,16 +96,36 @@ internal sealed class TrailPainter(Pen pen)
             float grow = Pen.EaseOut(t), fade = 1f - t;
             if (explosion)
             {
-                // The blast: a hot core that fades fast, a ring out to the real reach and a fainter one behind it.
+                // The blast: a round hot core (a soft halo, the fire, a pale heart) shrinking fast and never large, a ring out
+                // to the real reach and a fainter one behind it.
                 float reach = MathF.Max(burst.Radius * view.Scale, 6f * s);
-                pen.Dot(sb, center, MathF.Max(3f * s, reach * 0.3f) * (1f - grow), Theme.Vent * (fade * 0.8f), shadow: false);
-                pen.Ring(sb, center, reach * grow, color * fade, width * 1.4f, 32);
-                pen.Ring(sb, center, reach * grow * 0.6f, Theme.Vent * (fade * 0.6f), width, 24);
+                float core = MathF.Min(MathF.Max(2f * s, reach * 0.15f), 14f * s) * (1f - grow);
+                pen.Disc(sb, center, core * 1.8f, Theme.Vent * (fade * 0.22f));
+                pen.Disc(sb, center, core, Theme.Vent * (fade * 0.75f));
+                pen.Disc(sb, center, core * 0.45f, Theme.Ink * (fade * 0.65f));
+                Ring(sb, view, center, reach * grow, color * fade, width * 1.4f, 32);
+                Ring(sb, view, center, reach * grow * 0.6f, Theme.Vent * (fade * 0.6f), width, 24);
             }
             else
             {
                 pen.Ring(sb, center, (2f + 6f * grow) * s, color * fade, width, 12);
             }
+        }
+    }
+
+    /// <summary>A ring cut at the view's edge, so a wide one does not spill over the display.</summary>
+    private void Ring(SpriteBatch sb, in Viewport view, Vector2 center, float radius, Color color, float width, int segments)
+    {
+        float step = MathHelper.TwoPi / segments;
+        Vector2 a = center + new Vector2(radius, 0f);
+        for (int i = 1; i <= segments; i++)
+        {
+            Vector2 b = center + radius * new Vector2(MathF.Cos(i * step), MathF.Sin(i * step)), from = a, to = b;
+            if (view.ClipSegment(ref from, ref to))
+            {
+                pen.Line(sb, from, to, color, width);
+            }
+            a = b;
         }
     }
 

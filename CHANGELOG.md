@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.2.0 (2026-12-19)
+
+- Works with the Real Sonar mod. Its pings, which that mod sends as an explosion as wide as the sonar's range from the
+  navigation terminal, were drawn as a huge blast with an orange square over the submarine. On the map a ping is now one
+  faint wave out to the sonar's range, fainter as the ping weakens and outside a directional ping's cone. It passes
+  around the rooms it cannot reach and through the water it does, and that water glows a moment as the wave passes:
+  water deep enough to swim in that reaches the sea through a breach, as Real Sonar decides it with its default
+  settings. The sonar's own display keeps only the game's ping.
+- Explosions on the map and the sonar: the core is a small round glow instead of a square, the rings are cut at the
+  display's edge instead of spilling over it, and an explosion that harms nothing, such as the flash every turret fires
+  with each shot, shows as a small impact ring instead of a blast around the turret.
+- The infrared laser, and a hand weapon's dotted path in open water, leave from the barrel's muzzle, where the game
+  spawns the round, and meet the shot where it lands.
+- On the sonar and the map a creature keeps its real shape on a display half again as wide before turning into a mark,
+  and hovering a being shows its name.
+- A key pressed without the visor no longer shows a note: it does nothing.
+
 ## 3.1.0 (2026-12-17)
 
 - The aim's red corner brackets and edge chevrons mark only hostiles, also with the aim set to all targets: a crewmate
