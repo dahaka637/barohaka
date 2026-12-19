@@ -123,8 +123,7 @@
   <barohaka.quick.section.sight>Widzenie</barohaka.quick.section.sight>
   <barohaka.quick.section.hostility>Wrogość</barohaka.quick.section.hostility>
   <barohaka.settings.aim.lockAlways>Namierzanie zawsze włączone</barohaka.settings.aim.lockAlways>
-  <barohaka.settings.aim.lockAlways.tooltip>Namierzanie włącza się samo, gdy może działać (inteligentne widzenie włączone, w ręku broń, którą prowadzi); jego klawisz nic wtedy nie robi. Wyłączone: klawisz je włącza i wyłącza.</barohaka.settings.aim.lockAlways.tooltip>
-  <barohaka.aim.lockstate.vision>NAMIERZANIE TYLKO Z INTELIGENTNYM WIDZENIEM</barohaka.aim.lockstate.vision>
+  <barohaka.settings.aim.lockAlways.tooltip>Namierzanie włącza się samo, gdy może działać (w ręku broń, którą prowadzi); jego klawisz nic wtedy nie robi. Wyłączone: klawisz je włącza i wyłącza.</barohaka.settings.aim.lockAlways.tooltip>
   <barohaka.aim.reloading.seconds>PRZEŁADOWYWANIE {0} s</barohaka.aim.reloading.seconds>
   <barohaka.aim.status.blockedby>Zasłonięty: {0}</barohaka.aim.status.blockedby>
   <barohaka.structure.own>własny kadłub</barohaka.structure.own>

@@ -15,4 +15,15 @@ public readonly record struct Launcher(Vector2 Pivot, Vector2 MuzzleOffset, Vect
 {
     /// <summary>Where the round spawns when the barrel points at <paramref name="angle"/>.</summary>
     public Vector2 MuzzleAt(float angle) => Pivot + Angle.Rotate(MuzzleOffset, angle);
+
+    /// <summary>
+    /// Where a held weapon's round aimed at <paramref name="at"/> starts its flight (Projectile.Shoot): the barrel turned
+    /// toward the point about the pivot, past any body between them; the pivot when a wall or door stands between it and
+    /// the barrel (<paramref name="walled"/>) or the point is nearer than the barrel.
+    /// </summary>
+    public Vector2 LaunchToward(Vector2 at, bool walled)
+    {
+        Vector2 toward = at - Pivot;
+        return walled || toward.LengthSquared() <= MuzzleOffset.LengthSquared() ? Pivot : MuzzleAt(MathF.Atan2(toward.Y, toward.X));
+    }
 }

@@ -9,7 +9,7 @@
     <Deterministic>true</Deterministic>
     <!-- The version alone: the published history is not the one builds are made from, and the same source builds the same bytes. -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-    <Version>3.2.0</Version>
+    <Version>3.3.0</Version>
     <Company>Barohaka</Company>
     <Product>Barohaka</Product>
     <Description>Barohaka: a tactical visor for Barotrauma. Smart vision, tactical map and sonar, aim assistance.</Description>

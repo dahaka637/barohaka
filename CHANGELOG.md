@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.3.0 (2026-12-19)
+
+- The aimlock works with the visor worn, smart vision on or off. Its strip shows on or off with the lock's own key, and
+  the ring where a target is taken shows while it searches either way. The infrared laser still comes with smart
+  vision.
+- A crewmate used as a shield no longer moves the aimlock off a target's head. Which parts of a target show was tested
+  from your shoulder, so a body between it and the barrel hid the head and the lock took an arm; the game launches the
+  round from the barrel past any body there (only a wall, a door or the level before the barrel sends it back), and the
+  test now starts where the round does.
+
 ## 3.2.0 (2026-12-19)
 
 - Works with the Real Sonar mod. Its pings, which that mod sends as an explosion as wide as the sonar's range from the

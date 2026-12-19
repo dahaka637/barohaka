@@ -30,8 +30,8 @@ internal sealed class WeakPoints(FireControl aim)
     // The line of fire the choice tests, set for its call; the delegate is made once.
     private Contact? sightContact;
     private Character? sightShooter;
-    private Vector2 sightStart;
-    private NumVector2 sightLead;
+    private NumVector2 sightLead, sightMuzzle;
+    private bool sightWalled;
     private Func<NumVector2, bool>? inSight;
 
     /// <summary>Chooses the focus's point, when due.</summary>
@@ -65,7 +65,8 @@ internal sealed class WeakPoints(FireControl aim)
         }
         Scatter scatter = Scatter.At(path.Length(), aim.Weapon.LauncherSpread, aim.Weapon.RoundSpread, solution.FlightTime, contact.Velocity.Length());
         AimChoice before = contact.WeakPoint.Current;
-        (sightContact, sightShooter, sightStart, sightLead) = (contact, me, new Vector2(from.X, from.Y), solution.Impact - contact.Position);
+        (sightContact, sightShooter, sightLead, sightMuzzle) = (contact, me, solution.Impact - contact.Position, solution.Muzzle);
+        sightWalled = aim.Fire.MuzzleBlocked(me, aim.Weapon, new Vector2(solution.Muzzle.X, solution.Muzzle.Y));
         inSight ??= InSight;
         AimChoice choice = contact.WeakPoint.Choose(parts, path, scatter, main, inSight);
         sightContact = null;
@@ -127,7 +128,8 @@ internal sealed class WeakPoints(FireControl aim)
         for (int i = 0; i < count; i++)
         {
             NumVector2 at = surface[i] + lead;
-            if (!aim.Fire.PathBlocked(me, aim.Weapon, contact, new Vector2(from.X, from.Y), new Vector2(at.X, at.Y), out _))
+            NumVector2 start = SightStart(at, solution.Muzzle, walled: false); // a walled muzzle returned above
+            if (!aim.Fire.PathBlocked(me, aim.Weapon, contact, new Vector2(start.X, start.Y), new Vector2(at.X, at.Y), out _))
             {
                 return true;
             }
@@ -192,11 +194,28 @@ internal sealed class WeakPoints(FireControl aim)
     }
 
     /// <summary>
-    /// Where the line a round follows starts, as the choice and its sight tests read it: a turret's muzzle; a held weapon's
-    /// aim source, since its muzzle turns about it with every angle asked and up close the line moved with the weapon.
+    /// Where the line a round follows starts, as the choice reads its direction and distance: a turret's muzzle; a held
+    /// weapon's aim source, since its muzzle turns about it with every angle asked and up close the line moved with the
+    /// weapon. Its sight tests start where the round does (<see cref="SightStart"/>).
     /// </summary>
     private NumVector2 ShotStart(in AimSolution solution) => aim.Weapon.Kind == WeaponKind.Handheld ? aim.Weapon.Launcher.Pivot : solution.Muzzle;
 
-    private bool InSight(NumVector2 point) => sightContact is not null && sightShooter is not null
-        && !aim.Fire.PathBlocked(sightShooter, aim.Weapon, sightContact, sightStart, new Vector2(point.X + sightLead.X, point.Y + sightLead.Y), out _);
+    /// <summary>
+    /// Where a round aimed at <paramref name="at"/> starts its flight, for the sight tests: a turret's muzzle; a held
+    /// weapon's barrel turned toward the point (<see cref="Launcher.LaunchToward"/>), so a crewmate used as a shield in
+    /// front of the shooter does not hide the target.
+    /// </summary>
+    private NumVector2 SightStart(NumVector2 at, NumVector2 muzzle, bool walled) =>
+        aim.Weapon.Kind == WeaponKind.Handheld ? aim.Weapon.Launcher.LaunchToward(at, walled) : muzzle;
+
+    private bool InSight(NumVector2 point)
+    {
+        if (sightContact is null || sightShooter is null)
+        {
+            return false;
+        }
+        NumVector2 at = point + sightLead;
+        NumVector2 start = SightStart(at, sightMuzzle, sightWalled);
+        return !aim.Fire.PathBlocked(sightShooter, aim.Weapon, sightContact, new Vector2(start.X, start.Y), new Vector2(at.X, at.Y), out _);
+    }
 }

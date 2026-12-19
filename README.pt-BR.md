@@ -22,8 +22,8 @@ visor, nada roda.
   - traçantes
   - tempo e raio de explosão das granadas armadas, e o trajeto do seu arremesso
   - alvos de missão, detonadores armados e rebeldes
-  - a trava de mira (Mouse4) para torretas e armas de mão: marca de previsão, pontos fracos, qualquer parte do alvo que
-    apareça por trás de uma parede, e o motivo quando o tiro não pode acertar
+- A trava de mira (Mouse4) para torretas e armas de mão, com a visão inteligente ligada ou não: marca de previsão,
+  pontos fracos, qualquer parte do alvo que apareça por trás de uma parede, e o motivo quando o tiro não pode acertar.
 - Mapa tático (M, N para o alcance): terreno, salas, água, fogo, brechas, portas, tripulação, contatos, objetivos. Numa
   torreta vira um mapa de tiro com a trajetória prevista. Com ele aberto, setas na borda da tela apontam ameaças por
   perto; setas que se cobririam viram uma só, com quantas são.

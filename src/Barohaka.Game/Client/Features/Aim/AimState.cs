@@ -39,7 +39,7 @@ internal sealed class AimState(ClientContext context)
     /// <summary>The network's round trip, seconds (0 alone).</summary>
     public float LatencySeconds { get => Control.LatencySeconds; set => Control.LatencySeconds = value; }
 
-    /// <summary>The lock's mode was on when it had to wait (away from the weapon, smart vision off): it resumes by itself.</summary>
+    /// <summary>The lock's mode was on when it had to wait (away from the weapon): it resumes by itself.</summary>
     public bool AssistWasOn;
 
     /// <summary>A held weapon's focus: the target nearest the cursor, kept until another is clearly nearer.</summary>

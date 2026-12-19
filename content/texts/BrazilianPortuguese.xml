@@ -123,8 +123,7 @@
   <barohaka.quick.section.sight>Visão</barohaka.quick.section.sight>
   <barohaka.quick.section.hostility>Hostilidade</barohaka.quick.section.hostility>
   <barohaka.settings.aim.lockAlways>Aimlock sempre ligado</barohaka.settings.aim.lockAlways>
-  <barohaka.settings.aim.lockAlways.tooltip>O aimlock liga sozinho sempre que pode funcionar (visão inteligente ligada, uma arma que ele guia na mão); a tecla dele então não faz nada. Desligado: a tecla liga e desliga.</barohaka.settings.aim.lockAlways.tooltip>
-  <barohaka.aim.lockstate.vision>AIMLOCK SÓ COM VISÃO INTELIGENTE</barohaka.aim.lockstate.vision>
+  <barohaka.settings.aim.lockAlways.tooltip>O aimlock liga sozinho sempre que pode funcionar (uma arma que ele guia na mão); a tecla dele então não faz nada. Desligado: a tecla liga e desliga.</barohaka.settings.aim.lockAlways.tooltip>
   <barohaka.aim.reloading.seconds>RECARREGANDO {0} s</barohaka.aim.reloading.seconds>
   <barohaka.aim.status.blockedby>Obstruído: {0}</barohaka.aim.status.blockedby>
   <barohaka.structure.own>casco próprio</barohaka.structure.own>

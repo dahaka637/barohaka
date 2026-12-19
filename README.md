@@ -22,8 +22,8 @@ take it off and nothing runs.
   - tracers
   - armed grenades' timer and blast radius, and the path of your own throw
   - mission targets, armed detonators and rebels
-  - the aimlock (Mouse4) for turrets and hand weapons: lead mark, weak points, whatever part of a target shows past a
-    wall, and the reason when a shot cannot hit
+- The aimlock (Mouse4) for turrets and hand weapons, with smart vision on or off: lead mark, weak points, whatever part
+  of a target shows past a wall, and the reason when a shot cannot hit.
 - Tactical map (M, N for range): terrain, rooms, water, fire, breaches, doors, crew, contacts, objectives. At a turret
   it becomes a fire-control map with the round's predicted flight. With it open, arrows at the screen edge point to
   nearby threats; arrows that would cover one another join into one with how many.

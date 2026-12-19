@@ -123,8 +123,7 @@
   <barohaka.quick.section.sight>Sight</barohaka.quick.section.sight>
   <barohaka.quick.section.hostility>Hostility</barohaka.quick.section.hostility>
   <barohaka.settings.aim.lockAlways>Aimlock always on</barohaka.settings.aim.lockAlways>
-  <barohaka.settings.aim.lockAlways.tooltip>The aimlock is on by itself whenever it can work (smart vision on, a weapon it guides in hand); its key does nothing then. Off: the key turns it on and off.</barohaka.settings.aim.lockAlways.tooltip>
-  <barohaka.aim.lockstate.vision>AIMLOCK NEEDS SMART VISION</barohaka.aim.lockstate.vision>
+  <barohaka.settings.aim.lockAlways.tooltip>The aimlock is on by itself whenever it can work (a weapon it guides in hand); its key does nothing then. Off: the key turns it on and off.</barohaka.settings.aim.lockAlways.tooltip>
   <barohaka.aim.reloading.seconds>RELOADING {0} s</barohaka.aim.reloading.seconds>
   <barohaka.aim.status.blockedby>Blocked: {0}</barohaka.aim.status.blockedby>
   <barohaka.structure.own>own hull</barohaka.structure.own>

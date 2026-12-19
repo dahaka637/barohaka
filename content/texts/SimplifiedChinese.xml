@@ -123,8 +123,7 @@
   <barohaka.quick.section.sight>视觉</barohaka.quick.section.sight>
   <barohaka.quick.section.hostility>敌对</barohaka.quick.section.hostility>
   <barohaka.settings.aim.lockAlways>锁定始终开启</barohaka.settings.aim.lockAlways>
-  <barohaka.settings.aim.lockAlways.tooltip>只要锁定能工作（智能视觉开启、手持它能引导的武器），它就会自动开启，此时其按键无效。关闭时：按键开关锁定。</barohaka.settings.aim.lockAlways.tooltip>
-  <barohaka.aim.lockstate.vision>锁定仅在智能视觉下可用</barohaka.aim.lockstate.vision>
+  <barohaka.settings.aim.lockAlways.tooltip>只要锁定能工作（手持它能引导的武器），它就会自动开启，此时其按键无效。关闭时：按键开关锁定。</barohaka.settings.aim.lockAlways.tooltip>
   <barohaka.aim.reloading.seconds>装填中 {0} 秒</barohaka.aim.reloading.seconds>
   <barohaka.aim.status.blockedby>被阻挡：{0}</barohaka.aim.status.blockedby>
   <barohaka.structure.own>己方船体</barohaka.structure.own>

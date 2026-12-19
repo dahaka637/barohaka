@@ -15,7 +15,7 @@ internal sealed class AimWords(Texts texts)
     private readonly string?[] blockedBy = new string?[Enum.GetValues<StructureKind>().Length];
     private LanguageIdentifier language;
 
-    public string Following = "", NoShot = "", Nothing = "", Lost = "", Released = "", On = "", Off = "", NeedsVision = "";
+    public string Following = "", NoShot = "", Nothing = "", Lost = "", Released = "", On = "", Off = "";
     public string Metres = "{0} m", Seconds = "{0} s", Danger = "", Reloading = "", ReloadingSeconds = "{0} s", NoAmmo = "", NoPower = "";
     public string OwnHull = "", Blocked = "";
 
@@ -35,7 +35,6 @@ internal sealed class AimWords(Texts texts)
         Released = texts.Get("aim.lock.released");
         On = texts.Get("aim.lockstate.on");
         Off = texts.Get("aim.lockstate.off");
-        NeedsVision = texts.Get("aim.lockstate.vision");
         Metres = texts.Get("unit.meters");
         Seconds = texts.Get("unit.seconds");
         Danger = texts.Get("aim.danger");

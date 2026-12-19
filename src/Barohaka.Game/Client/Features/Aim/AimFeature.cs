@@ -179,7 +179,7 @@ internal sealed class AimFeature : Feature, ITicked, ICursorDriver, IHudDrawer
     {
         AimSettings settings = context.Settings.Aim;
         bool pressed = context.Keys.Pressed(KeyBindings.Lock);
-        bool usable = aim.Guided && context.SmartVisionOn;
+        bool usable = aim.Guided; // the visor worn is enough: this feature runs only then
         bool toggle = pressed && !settings.LockAlwaysOn && !aim.Suspended && usable;
         aim.Assist.CaptureRadius = aim.Weapon.Kind == WeaponKind.Turret ? settings.TurretLockRadius : settings.LockRadius;
         // The mouse in reference pixels, as the candidates measure it: its movement is the player's hand.

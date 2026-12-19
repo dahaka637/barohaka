@@ -123,8 +123,7 @@
   <barohaka.quick.section.sight>Sicht</barohaka.quick.section.sight>
   <barohaka.quick.section.hostility>Feindseligkeit</barohaka.quick.section.hostility>
   <barohaka.settings.aim.lockAlways>Zielerfassung immer an</barohaka.settings.aim.lockAlways>
-  <barohaka.settings.aim.lockAlways.tooltip>Die Zielerfassung ist von selbst an, sobald sie arbeiten kann (intelligente Sicht an, eine geführte Waffe in der Hand); ihre Taste tut dann nichts. Aus: Die Taste schaltet sie ein und aus.</barohaka.settings.aim.lockAlways.tooltip>
-  <barohaka.aim.lockstate.vision>ZIELERFASSUNG NUR MIT INTELLIGENTER SICHT</barohaka.aim.lockstate.vision>
+  <barohaka.settings.aim.lockAlways.tooltip>Die Zielerfassung ist von selbst an, sobald sie arbeiten kann (eine geführte Waffe in der Hand); ihre Taste tut dann nichts. Aus: Die Taste schaltet sie ein und aus.</barohaka.settings.aim.lockAlways.tooltip>
   <barohaka.aim.reloading.seconds>LÄDT NACH {0} s</barohaka.aim.reloading.seconds>
   <barohaka.aim.status.blockedby>Verdeckt: {0}</barohaka.aim.status.blockedby>
   <barohaka.structure.own>eigene Hülle</barohaka.structure.own>

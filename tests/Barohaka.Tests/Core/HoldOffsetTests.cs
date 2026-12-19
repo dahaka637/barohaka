@@ -128,4 +128,15 @@ public static class HoldOffsetTests
         hold.Update(new object(), -1, 0f, new Vector2(0.5f, 0f));
         Check.False(hold.Learnt, "another weapon");
     }
+
+    [Test]
+    public static void AHeldRound_LeavesFromTheBarrelTurnedToThePoint_PastABodyInFrontOfTheShooter()
+    {
+        // Projectile.Shoot launches from the barrel unless a wall stands between the aim source and it: a crewmate held as
+        // a shield between them is passed, so a sight test starts at the barrel, not at the shoulder behind the shield.
+        var launcher = new Launcher(new Vector2(10f, 5f), new Vector2(0.6f, 0f), Vector2.Zero, AngleArc.Full, StrikesWithinReach: true);
+        Check.Near(new Vector2(10f, 5.6f), launcher.LaunchToward(new Vector2(10f, 20f), walled: false), 1e-4f, "turned to the point, at the hold's length");
+        Check.Near(new Vector2(10f, 5f), launcher.LaunchToward(new Vector2(10f, 20f), walled: true), 1e-4f, "a wall before the barrel: from the aim source");
+        Check.Near(new Vector2(10f, 5f), launcher.LaunchToward(new Vector2(10.3f, 5f), walled: false), 1e-4f, "a point nearer than the barrel: from the aim source");
+    }
 }

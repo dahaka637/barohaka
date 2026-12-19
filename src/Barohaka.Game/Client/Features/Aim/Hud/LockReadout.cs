@@ -14,7 +14,7 @@ namespace Barohaka.Client.Features.Aim.Hud;
 
 /// <summary>
 /// The lock in words. Its strip, always shown with a guided weapon, the map panel's width beside the map's corner: off,
-/// the key that turns it on (smart vision's key when that is off); on, amber, with the followed target's distance or why
+/// the key that turns it on; on, amber, with the followed target's distance or why
 /// no shot reaches it, or that it is looking. By the followed target: following or no shot, distance, flight time and
 /// the reason, and a dot on the lead when a round fired now would hit. By the cursor: the weapon's readiness
 /// (RELOADING 0.8 s, a state, never an order) and a short note when the lock lets go or loses its target. Each readout is
@@ -76,7 +76,7 @@ internal sealed class LockReadout(AimWords words, ClientContext context)
         {
             Followed(sb, aim, hud, target);
         }
-        if (aim.SmartVision && aim.Phase == AssistPhase.Searching)
+        if (aim.Phase == AssistPhase.Searching)
         {
             // On and looking: a faint ring around the cursor where a target is taken (the lock radius setting).
             hud.Pen.Ring(sb, PlayerInput.MousePosition, aim.CaptureRadius * MathF.Max(GUI.Scale, 0.1f), Theme.Lock * 0.16f, MathF.Max(1f, Theme.Stroke * hud.Scale), 64);
@@ -99,8 +99,8 @@ internal sealed class LockReadout(AimWords words, ClientContext context)
         float s = hud.Scale;
         var (lo, hi) = MapPanel.LockStrip(context.Settings.Map.Corner, s, new NumVector2(hud.Screen.Width, hud.Screen.Height));
         Vector2 min = new(lo.X, lo.Y), max = new(hi.X, hi.Y);
-        bool on = aim.SmartVision && aim.LockOn;
-        string word = !aim.SmartVision ? words.NeedsVision : on ? words.On : words.Off;
+        bool on = aim.LockOn;
+        string word = on ? words.On : words.Off;
         pen.Fill(sb, min, max, on ? Theme.Lock * 0.22f : Theme.Shadow * 0.62f);
         if (on)
         {
@@ -112,8 +112,7 @@ internal sealed class LockReadout(AimWords words, ClientContext context)
         position.X += Write(sb, hud, word, position, on ? Theme.Lock : Theme.Ink * 0.8f) + 10f * s;
         if (!on)
         {
-            // The key that turns it on: smart vision's while that is off, else the lock's own.
-            Write(sb, hud, context.Keys.NameOf(aim.SmartVision ? KeyBindings.Lock : KeyBindings.Sight), position, Theme.Ink * 0.55f);
+            Write(sb, hud, context.Keys.NameOf(KeyBindings.Lock), position, Theme.Ink * 0.55f); // the key that turns it on
             return;
         }
         if (!aim.TryGet(aim.LockedId, out ContactMark target))
