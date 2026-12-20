@@ -27,7 +27,7 @@
   <barohaka.hazard.damage>Hasar bölgesi</barohaka.hazard.damage>
   <barohaka.unit.meters>{0} m</barohaka.unit.meters>
   <barohaka.unit.seconds>{0} sn</barohaka.unit.seconds>
-  <barohaka.console.status.help>barohaka: her Barohaka modülünün durumunu gösterir; 'barohaka reset' hatalar yüzünden durdurulan modülleri yeniden açar.</barohaka.console.status.help>
+  <barohaka.console.status.help>barohaka: her Barohaka modülünün durumunu gösterir; 'barohaka reset' modüllerin hatalar yüzünden verilen duraklamalarını bitirir.</barohaka.console.status.help>
   <barohaka.aim.status.tooclose>Çok yakın</barohaka.aim.status.tooclose>
   <barohaka.settings.section.aim>Silahlar</barohaka.settings.section.aim>
   <barohaka.settings.section.hud>Katman</barohaka.settings.section.hud>
@@ -63,6 +63,11 @@
   <barohaka.settings.aim.reach.tooltip>Nişanın ne kadar uzağı öngördüğü ve kilitlediği. Mermi menzili: atışın ulaştığı her hedef, ekran dışındakiler kenardaki işaretleriyle. Görüş sınırı: yalnızca ekrandaki hedefler.</barohaka.settings.aim.reach.tooltip>
   <barohaka.settings.aim.reach.Projectile>Mermi menzili</barohaka.settings.aim.reach.Projectile>
   <barohaka.settings.aim.reach.Sight>Görüş sınırı</barohaka.settings.aim.reach.Sight>
+  <barohaka.settings.aim.laser>Kızılötesi lazer</barohaka.settings.aim.laser>
+  <barohaka.settings.aim.laser.tooltip>El silahlarının kızılötesi lazerinin ne zaman görüneceği. İkisi de: akıllı görüş açık ya da kapalı. Akıllı görüş: yalnızca açıkken. Kapalı: hiçbir zaman.</barohaka.settings.aim.laser.tooltip>
+  <barohaka.settings.aim.laser.Both>İkisi de</barohaka.settings.aim.laser.Both>
+  <barohaka.settings.aim.laser.Vision>Akıllı görüş</barohaka.settings.aim.laser.Vision>
+  <barohaka.settings.aim.laser.Off>Kapalı</barohaka.settings.aim.laser.Off>
   <barohaka.quick.lock.key>Tuş</barohaka.quick.lock.key>
   <barohaka.settings.aim.zoom.default>Oyun varsayılanı</barohaka.settings.aim.zoom.default>
   <barohaka.aim.lock.released>Bırakıldı</barohaka.aim.lock.released>
@@ -98,8 +103,6 @@
   <barohaka.intel.kind.scan>TARA</barohaka.intel.kind.scan>
   <barohaka.intel.kind.fix>ETKİNLEŞTİR</barohaka.intel.kind.fix>
   <barohaka.aim.status.ownHull>KENDİ GÖVDEN</barohaka.aim.status.ownHull>
-  <barohaka.settings.aim.handLine>El silahı çizgisi</barohaka.settings.aim.handLine>
-  <barohaka.settings.aim.handLine.tooltip>Özel görüş kapalıyken el silahının namlusu boyunca soluk kesikli bir çizgi (açıkken atış hattını kızılötesi lazer gösterir). Taretler ve tahminli silahlar kendi yörüngelerini korur.</barohaka.settings.aim.handLine.tooltip>
   <barohaka.settings.aim.brackets>Düşman çerçeveleri</barohaka.settings.aim.brackets>
   <barohaka.settings.aim.brackets.tooltip>Nişan alırken düşman hedeflerde kırmızı köşe çerçeveleri. Özel görüş açıkken yalnızca denizaltılarda: gerisini görüş işaretler. Takip edilen hedef kehribar çerçevesini korur.</barohaka.settings.aim.brackets.tooltip>
   <barohaka.hostility.reset>Kasıtlı düşmanlığı sıfırla</barohaka.hostility.reset>
@@ -133,7 +136,4 @@
   <barohaka.structure.ruin>harabeler</barohaka.structure.ruin>
   <barohaka.structure.beacon>işaret istasyonu</barohaka.structure.beacon>
   <barohaka.structure.other>denizaltı</barohaka.structure.other>
-  <barohaka.quick.section.mod>Barohaka</barohaka.quick.section.mod>
-  <barohaka.quick.retry>Hatalardan sonra durdurulan modüller</barohaka.quick.retry>
-  <barohaka.quick.retry.button>Yeniden dene ({0})</barohaka.quick.retry.button>
 </infotexts>

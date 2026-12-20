@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.4.0 (2026-12-19)
+
+- The visor worn is enough for enhanced vision and the infrared laser: smart vision is now the night vision with its
+  outlines and marks (and the tracers, grenades and intelligence drawn on them). The buff goes to everyone wearing an
+  unbroken visor, players and bots alike, decided by the server.
+- The quick options (F4) gain an Infrared laser choice: Both (the default, with smart vision on or off), Smart vision
+  (only through it) or Off. The Hand weapon line option, a dashed barrel line for when the laser was off, is gone.
+- Through smart vision the hand weapon crosshair gets a dark outline and the infrared laser a dark edge with a paler
+  core, so both stand out from the night vision's bright green.
+- A feature that keeps failing is never turned off for the session any more: it pauses, twice as long each time up to
+  five minutes, comes back by itself, and starts clean each round. The Modules stopped after errors row is gone from
+  the quick options.
+
 ## 3.3.0 (2026-12-19)
 
 - The aimlock works with the visor worn, smart vision on or off. Its strip shows on or off with the lock's own key, and

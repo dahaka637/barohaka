@@ -15,10 +15,11 @@ take it off and nothing runs.
 
 - Smart vision (F): night vision, anything alive outlined through it in the colour of its relation, hazards, minerals
   and eggs marked.
-- With smart vision on:
+- Worn, with smart vision on or off:
   - enhanced vision, a buff that cuts hand weapons' spread to a third, adds 25 to the weapons skill, which steadies and
     quickens turrets, and 20 to the helm skill, which quickens the helm and the autopilot
   - infrared laser on hand weapons, ending where the shot lands
+- With smart vision on:
   - tracers
   - armed grenades' timer and blast radius, and the path of your own throw
   - mission targets, armed detonators and rebels
@@ -90,8 +91,9 @@ and a shot the game asks for that would miss is taken back. The player's aim and
 **Content.** The visor, its buff, the store prices, the loot and the perk are plain game content (XML), translated into
 the game's 13 languages.
 
-**Failure.** Each feature runs behind a circuit breaker: one that keeps failing turns itself off and says why
-(`barohaka` in the console; `barohaka reset`, or the button in the quick options, restarts it). On start, every game
+**Failure.** Each feature runs behind a circuit breaker: one that keeps failing pauses itself, twice as long each time
+up to five minutes, and comes back by itself; two quiet minutes forgive it, and a new round starts every feature with a
+clean slate, retrying any that could not start (`barohaka` in the console shows what is paused and why). On start, every game
 member the mod uses is resolved against the running game; a build made for another game version stays off instead of
 breaking the game. For a bug report, the journal in the game's `ModData/Barohaka/journal` folder (`journal-server` on a
 server) has the versions, each round, modules turning on or off, and every error.

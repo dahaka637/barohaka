@@ -59,7 +59,7 @@ internal sealed class ClientRuntime
         host = new FeatureHost(profiler, () => Timing.TotalTime, log.Error, log.Warn, (area, m) => journal.Write("feature", area, m));
         relations = new RelationsLink(frame, () => Timing.TotalTime, e => log.Error("blows", e));
         visor = new VisorLink(frame, journal, log.Error);
-        context = new ClientContext(frame, relations.View, keys, () => settings.Current, journal, texts, zoom, settings.Update, relations.Forgive, host, RetryStopped);
+        context = new ClientContext(frame, relations.View, keys, () => settings.Current, journal, texts, zoom, settings.Update, relations.Forgive, host);
         hudDrawing = new HudDrawing(host);
         context.Hud = hudDrawing.Frame;
         Painting = new WorldPainting(host, () => alive, log.Warn);
@@ -136,7 +136,6 @@ internal sealed class ClientRuntime
             hooks.RegisterHook<PluginOnCharacterCreated>(character => Guard("blows", r => r.relations.Watch(character)));
             frame.Refresh();
             relations.Attach(network, frame);
-            visor.Attach(network);
             hooks.RegisterHook<PluginRoundStartedDelegate>(_ => Guard("round", static r => r.RoundChanged(started: true)));
             hooks.RegisterHook<PluginRoundEndedDelegate>(_ => Guard("round", static r => r.RoundChanged(started: false)));
             hooks.RegisterHook<PluginOnPostUpdateDelegate>(_ => Guard("after", static r => r.AfterUpdate()));
@@ -231,7 +230,7 @@ internal sealed class ClientRuntime
         {
             zoom.Apply(cam);
         }
-        visor.Update(context.SmartVisionOn && gateOpen);
+        visor.Update();
     }
 
     /// <summary>
@@ -262,6 +261,7 @@ internal sealed class ClientRuntime
         Sonar.Forget();
         visor.RoundChanged();
         host.RoundChanged();
+        syncedSettings = -1; // a feature that could not start is tried again on the next tick, not only when the gate flips
         settings.Flush();
         journal.Flush();
     }

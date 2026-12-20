@@ -124,6 +124,27 @@ public static class SettingsTests
     }
 
     [Test]
+    public static void LaserMode_ReadsByName_AndAnUnknownOneIsBoth()
+    {
+        SettingsCodec.Read("""{"Aim":{"Laser":"Vision"}}""", out var read, out _, out _);
+        Check.Equal(LaserMode.Vision, read.Aim.Laser);
+        SettingsCodec.Read("""{"Aim":{"Laser":"Blinding"}}""", out var odd, out var normalized, out _);
+        Check.Equal(LaserMode.Both, odd.Aim.Laser, "the default: with smart vision on or off");
+        Check.True(normalized.Contains("Aim.Laser"));
+        Check.Equal(LaserMode.Both, new ModSettings().Aim.Laser);
+    }
+
+    [Test]
+    public static void TheLaser_Shows_AsItsModeSays()
+    {
+        Check.True(LaserMode.Both.Shows(smartVision: false));
+        Check.True(LaserMode.Both.Shows(smartVision: true));
+        Check.False(LaserMode.Vision.Shows(smartVision: false), "only through smart vision");
+        Check.True(LaserMode.Vision.Shows(smartVision: true));
+        Check.False(LaserMode.Off.Shows(smartVision: true));
+    }
+
+    [Test]
     public static void PredictionReach_ReadsByName_AndAnUnknownOneIsTheProjectile()
     {
         SettingsCodec.Read("""{"Aim":{"Reach":"Sight"}}""", out var read, out _, out _);

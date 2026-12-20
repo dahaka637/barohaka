@@ -47,7 +47,8 @@ internal sealed class QuickOptions(ClientContext context)
             new("settings.aim.reach", Value: s => context.Texts.Get(ReachKey(s.Aim.Reach)),
                 Step: (s, d) => s.Aim.Reach = Steps.Cycle(Enum.GetValues<PredictionReach>(), s.Aim.Reach, d)),
             Switch("settings.aim.trajectory", s => s.Aim.ShowTrajectory, (s, v) => s.Aim.ShowTrajectory = v),
-            Switch("settings.aim.handLine", s => s.Aim.HandLine, (s, v) => s.Aim.HandLine = v),
+            new("settings.aim.laser", Value: s => context.Texts.Get(LaserKey(s.Aim.Laser)),
+                Step: (s, d) => s.Aim.Laser = Steps.Cycle(Enum.GetValues<LaserMode>(), s.Aim.Laser, d)),
             Switch("settings.aim.brackets", s => s.Aim.Brackets, (s, v) => s.Aim.Brackets = v),
             new("settings.aim.zoom", Value: s => Zoom(s.Aim.WeaponZoom), Step: (s, d) => s.Aim.WeaponZoom = Steps.Cycle(AimSettings.WeaponZoomSteps, s.Aim.WeaponZoom, d)),
             new("settings.aim.handZoom", Value: s => Zoom(s.Aim.HandZoom), Step: (s, d) => s.Aim.HandZoom = Steps.Cycle(AimSettings.HandZoomSteps, s.Aim.HandZoom, d)),
@@ -76,11 +77,6 @@ internal sealed class QuickOptions(ClientContext context)
         [
             // Allies turned hostile by blows are forgiven at once (alone), or by the server.
             new("hostility.reset", Value: _ => context.Hud.Texts.Number(context.Texts.Get("hostility.reset.button"), context.Relations.Grudges).Text, Act: Forgive),
-        ]),
-        new("quick.section.mod",
-        [
-            // What the console's 'barohaka reset' does, for a player who has no console on a server.
-            new("quick.retry", Value: _ => context.Hud.Texts.Number(context.Texts.Get("quick.retry.button"), context.Stopped).Text, Act: context.RetryStopped),
         ]),
     ];
 
@@ -138,6 +134,13 @@ internal sealed class QuickOptions(ClientContext context)
         }
         return widest;
     }
+
+    private static string LaserKey(LaserMode mode) => mode switch
+    {
+        LaserMode.Vision => "settings.aim.laser.Vision",
+        LaserMode.Off => "settings.aim.laser.Off",
+        _ => "settings.aim.laser.Both",
+    };
 
     private static string ReachKey(PredictionReach reach) => reach == PredictionReach.Sight ? "settings.aim.reach.Sight" : "settings.aim.reach.Projectile";
 
@@ -254,7 +257,7 @@ internal sealed class QuickOptions(ClientContext context)
         {
             string label = option.Value!(settings);
             Vector2 size = text.Measure(label);
-            Color tint = (option.Key == "quick.retry" ? context.Stopped : context.Relations.Grudges) > 0 ? Theme.Hostile : Theme.Ink * 0.6f;
+            Color tint = context.Relations.Grudges > 0 ? Theme.Hostile : Theme.Ink * 0.6f;
             var min = new Vector2(right - size.X - 12f * s, middle - size.Y / 2f - 3f * s);
             var max = new Vector2(right, middle + size.Y / 2f + 3f * s);
             pen.Brackets(sb, min, max, 4f * s, tint, width);

@@ -31,7 +31,7 @@ internal static class Theme
     /// <summary>The terrain's lines on the maps and the trails of rounds fired by neither side.</summary>
     public static readonly Color Steel = new(143, 161, 174);
 
-    /// <summary>The smart vision's aiming laser, an infrared beam as the tube shows it: a blue-green, and gold while the aimlock follows a target.</summary>
+    /// <summary>The visor's aiming laser, an infrared beam as the tube shows it: a blue-green, and gold while the aimlock follows a target.</summary>
     public static readonly Color Laser = new(40, 235, 195), LaserLocked = new(255, 204, 64);
 
     /// <summary>Grenades: an armed one's warning and a throw's predicted path; a yellow apart from the lock's amber.</summary>

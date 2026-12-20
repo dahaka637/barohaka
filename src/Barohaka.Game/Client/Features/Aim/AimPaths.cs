@@ -169,15 +169,15 @@ internal sealed class AimPaths(AimState aim, AimSolving solving)
     }
 
     /// <summary>
-    /// A held weapon's line of fire where the fire path does not cover it (inside a submarine, an instant ray), every tick
-    /// with smart vision on: the walls standing in the submarine, out through a breach, terrain and limbs; it ends on the
-    /// first thing met. A barrel poking through a wall fires into it: no line then.
+    /// A held weapon's line of fire where the fire path does not cover it (inside a submarine, an instant ray), every tick:
+    /// the walls standing in the submarine, out through a breach, terrain and limbs; it ends on the first thing met. A
+    /// barrel poking through a wall fires into it: no line then. None while the laser's setting hides it (<paramref name="shown"/>).
     /// </summary>
-    public void BuildHand(Character me, HandLine line, bool smartVision)
+    public void BuildHand(Character me, HandLine line, bool shown)
     {
         line.Count = 0;
         WeaponState weapon = aim.Weapon;
-        if (!aim.HasWeapon || weapon.Kind != WeaponKind.Handheld || !weapon.ShotKnown || HasPath(weapon) || !smartVision)
+        if (!aim.HasWeapon || weapon.Kind != WeaponKind.Handheld || !weapon.ShotKnown || HasPath(weapon) || !shown)
         {
             return;
         }

@@ -9,9 +9,6 @@ namespace Barohaka.Platform;
 /// </summary>
 internal enum BarohakaNet : byte
 {
-    /// <summary>A player's smart vision, on or off (<see cref="SightMessage"/>), client to server.</summary>
-    Sight = 0,
-
     /// <summary>A player's relations snapshot (<see cref="RelationsMessage"/>), server to client.</summary>
     Relations = 1,
 
@@ -20,14 +17,6 @@ internal enum BarohakaNet : byte
 
     /// <summary>A player's game asks for its whole snapshot again (<see cref="ResyncMessage"/>): its round started after the server sent it.</summary>
     Resync = 3,
-}
-
-/// <summary>A player's smart vision, on or off: what only the player's own game knows and the server needs for enhanced vision.</summary>
-internal struct SightMessage : INetSerializableStruct
-{
-    /// <summary>True while smart vision is on.</summary>
-    [NetworkSerialize]
-    public bool On { get; set; }
 }
 
 /// <summary>A player's whole relations snapshot: every character the game sends them and every submarine (Core RelationEntry, field by field).</summary>

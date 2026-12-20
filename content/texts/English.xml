@@ -27,7 +27,7 @@
   <barohaka.hazard.damage>Damaging area</barohaka.hazard.damage>
   <barohaka.unit.meters>{0} m</barohaka.unit.meters>
   <barohaka.unit.seconds>{0} s</barohaka.unit.seconds>
-  <barohaka.console.status.help>barohaka: shows the state of every Barohaka module, or 'barohaka reset' re-enables modules stopped after errors.</barohaka.console.status.help>
+  <barohaka.console.status.help>barohaka: shows the state of every Barohaka module, or 'barohaka reset' clears every module's pauses after errors.</barohaka.console.status.help>
   <barohaka.aim.status.tooclose>Too close</barohaka.aim.status.tooclose>
   <barohaka.settings.section.aim>Weapons</barohaka.settings.section.aim>
   <barohaka.settings.section.hud>Overlay</barohaka.settings.section.hud>
@@ -63,6 +63,11 @@
   <barohaka.settings.aim.reach.tooltip>How far the aim predicts and locks. Round's reach: every target a shot can reach, off screen through its marker at the screen's edge. Sight limit: only targets on screen.</barohaka.settings.aim.reach.tooltip>
   <barohaka.settings.aim.reach.Projectile>Round's reach</barohaka.settings.aim.reach.Projectile>
   <barohaka.settings.aim.reach.Sight>Sight limit</barohaka.settings.aim.reach.Sight>
+  <barohaka.settings.aim.laser>Infrared laser</barohaka.settings.aim.laser>
+  <barohaka.settings.aim.laser.tooltip>When a hand weapon's infrared laser shows. Both: with smart vision on or off. Smart vision: only through it. Off: never.</barohaka.settings.aim.laser.tooltip>
+  <barohaka.settings.aim.laser.Both>Both</barohaka.settings.aim.laser.Both>
+  <barohaka.settings.aim.laser.Vision>Smart vision</barohaka.settings.aim.laser.Vision>
+  <barohaka.settings.aim.laser.Off>Off</barohaka.settings.aim.laser.Off>
   <barohaka.quick.lock.key>Key</barohaka.quick.lock.key>
   <barohaka.settings.aim.zoom.default>Game default</barohaka.settings.aim.zoom.default>
   <barohaka.aim.lock.released>Released</barohaka.aim.lock.released>
@@ -98,8 +103,6 @@
   <barohaka.intel.kind.scan>SCAN</barohaka.intel.kind.scan>
   <barohaka.intel.kind.fix>ACTIVATE</barohaka.intel.kind.fix>
   <barohaka.aim.status.ownHull>OWN HULL</barohaka.aim.status.ownHull>
-  <barohaka.settings.aim.handLine>Hand weapon line</barohaka.settings.aim.handLine>
-  <barohaka.settings.aim.handLine.tooltip>A faint dashed line along a hand weapon's barrel without smart vision (with it, the infrared laser shows the line of fire). Turrets and predicted weapons keep their own path.</barohaka.settings.aim.handLine.tooltip>
   <barohaka.settings.aim.brackets>Enemy brackets</barohaka.settings.aim.brackets>
   <barohaka.settings.aim.brackets.tooltip>Red corner brackets on hostile contacts while aiming. With smart vision on, only on submarines: the vision marks the rest. The followed target keeps its amber brackets.</barohaka.settings.aim.brackets.tooltip>
   <barohaka.hostility.reset>Reset deliberate hostility</barohaka.hostility.reset>
@@ -133,7 +136,4 @@
   <barohaka.structure.ruin>ruins</barohaka.structure.ruin>
   <barohaka.structure.beacon>beacon station</barohaka.structure.beacon>
   <barohaka.structure.other>submarine</barohaka.structure.other>
-  <barohaka.quick.section.mod>Barohaka</barohaka.quick.section.mod>
-  <barohaka.quick.retry>Modules stopped after errors</barohaka.quick.retry>
-  <barohaka.quick.retry.button>Retry ({0})</barohaka.quick.retry.button>
 </infotexts>

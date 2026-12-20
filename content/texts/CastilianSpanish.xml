@@ -27,7 +27,7 @@
   <barohaka.hazard.damage>Zona de daño</barohaka.hazard.damage>
   <barohaka.unit.meters>{0} m</barohaka.unit.meters>
   <barohaka.unit.seconds>{0} s</barohaka.unit.seconds>
-  <barohaka.console.status.help>barohaka: muestra el estado de cada módulo de Barohaka; 'barohaka reset' reactiva los módulos detenidos por errores.</barohaka.console.status.help>
+  <barohaka.console.status.help>barohaka: muestra el estado de cada módulo de Barohaka; 'barohaka reset' termina las pausas de los módulos por errores.</barohaka.console.status.help>
   <barohaka.aim.status.tooclose>Demasiado cerca</barohaka.aim.status.tooclose>
   <barohaka.settings.section.aim>Armas</barohaka.settings.section.aim>
   <barohaka.settings.section.hud>Superposición</barohaka.settings.section.hud>
@@ -63,6 +63,11 @@
   <barohaka.settings.aim.reach.tooltip>Hasta dónde la mira predice y fija. Alcance del proyectil: todo objetivo que el disparo alcanza, fuera de la pantalla por su marcador en el borde. Límite de la visión: solo objetivos en pantalla.</barohaka.settings.aim.reach.tooltip>
   <barohaka.settings.aim.reach.Projectile>Alcance del proyectil</barohaka.settings.aim.reach.Projectile>
   <barohaka.settings.aim.reach.Sight>Límite de la visión</barohaka.settings.aim.reach.Sight>
+  <barohaka.settings.aim.laser>Láser infrarrojo</barohaka.settings.aim.laser>
+  <barohaka.settings.aim.laser.tooltip>Cuándo se ve el láser infrarrojo de las armas de mano. Ambos: con la visión inteligente activa o no. Visión inteligente: solo con ella. Apagado: nunca.</barohaka.settings.aim.laser.tooltip>
+  <barohaka.settings.aim.laser.Both>Ambos</barohaka.settings.aim.laser.Both>
+  <barohaka.settings.aim.laser.Vision>Visión inteligente</barohaka.settings.aim.laser.Vision>
+  <barohaka.settings.aim.laser.Off>Apagado</barohaka.settings.aim.laser.Off>
   <barohaka.quick.lock.key>Tecla</barohaka.quick.lock.key>
   <barohaka.settings.aim.zoom.default>Valor del juego</barohaka.settings.aim.zoom.default>
   <barohaka.aim.lock.released>Soltado</barohaka.aim.lock.released>
@@ -98,8 +103,6 @@
   <barohaka.intel.kind.scan>ESCANEAR</barohaka.intel.kind.scan>
   <barohaka.intel.kind.fix>ACTIVAR</barohaka.intel.kind.fix>
   <barohaka.aim.status.ownHull>CASCO PROPIO</barohaka.aim.status.ownHull>
-  <barohaka.settings.aim.handLine>Línea del arma de mano</barohaka.settings.aim.handLine>
-  <barohaka.settings.aim.handLine.tooltip>Una línea discontinua tenue en el cañón del arma de mano sin la visión especial (con ella, el láser IR muestra la línea de tiro). Las torretas y las armas con predicción mantienen su trayectoria.</barohaka.settings.aim.handLine.tooltip>
   <barohaka.settings.aim.brackets>Recuadros enemigos</barohaka.settings.aim.brackets>
   <barohaka.settings.aim.brackets.tooltip>Esquinas rojas en los contactos hostiles al apuntar. Con la visión especial, solo en los submarinos: la propia visión marca el resto. El objetivo fijado mantiene sus esquinas ámbar.</barohaka.settings.aim.brackets.tooltip>
   <barohaka.hostility.reset>Restablecer hostilidad deliberada</barohaka.hostility.reset>
@@ -133,7 +136,4 @@
   <barohaka.structure.ruin>ruinas</barohaka.structure.ruin>
   <barohaka.structure.beacon>estación baliza</barohaka.structure.beacon>
   <barohaka.structure.other>submarino</barohaka.structure.other>
-  <barohaka.quick.section.mod>Barohaka</barohaka.quick.section.mod>
-  <barohaka.quick.retry>Módulos detenidos tras errores</barohaka.quick.retry>
-  <barohaka.quick.retry.button>Reintentar ({0})</barohaka.quick.retry.button>
 </infotexts>

@@ -27,7 +27,7 @@
   <barohaka.hazard.damage>危険区域</barohaka.hazard.damage>
   <barohaka.unit.meters>{0} m</barohaka.unit.meters>
   <barohaka.unit.seconds>{0} 秒</barohaka.unit.seconds>
-  <barohaka.console.status.help>barohaka: Barohaka の各モジュールの状態を表示します。'barohaka reset' でエラーにより停止したモジュールを再開します。</barohaka.console.status.help>
+  <barohaka.console.status.help>barohaka: Barohaka の各モジュールの状態を表示します。'barohaka reset' でエラーによるモジュールの一時停止を解除します。</barohaka.console.status.help>
   <barohaka.aim.status.tooclose>近すぎる</barohaka.aim.status.tooclose>
   <barohaka.settings.section.aim>武器</barohaka.settings.section.aim>
   <barohaka.settings.section.hud>オーバーレイ</barohaka.settings.section.hud>
@@ -63,6 +63,11 @@
   <barohaka.settings.aim.reach.tooltip>照準がどこまで予測・ロックするか。弾の射程：射撃が届くすべての目標（画面外は端のマーカーで）。視界の限界：画面内の目標のみ。</barohaka.settings.aim.reach.tooltip>
   <barohaka.settings.aim.reach.Projectile>弾の射程</barohaka.settings.aim.reach.Projectile>
   <barohaka.settings.aim.reach.Sight>視界の限界</barohaka.settings.aim.reach.Sight>
+  <barohaka.settings.aim.laser>赤外線レーザー</barohaka.settings.aim.laser>
+  <barohaka.settings.aim.laser.tooltip>手持ち武器の赤外線レーザーをいつ表示するか。両方：スマートビジョンのオン・オフに関係なく。スマートビジョン：オンの時だけ。オフ：表示しない。</barohaka.settings.aim.laser.tooltip>
+  <barohaka.settings.aim.laser.Both>両方</barohaka.settings.aim.laser.Both>
+  <barohaka.settings.aim.laser.Vision>スマートビジョン</barohaka.settings.aim.laser.Vision>
+  <barohaka.settings.aim.laser.Off>オフ</barohaka.settings.aim.laser.Off>
   <barohaka.quick.lock.key>キー</barohaka.quick.lock.key>
   <barohaka.settings.aim.zoom.default>ゲームの既定値</barohaka.settings.aim.zoom.default>
   <barohaka.aim.lock.released>解除</barohaka.aim.lock.released>
@@ -98,8 +103,6 @@
   <barohaka.intel.kind.scan>スキャン</barohaka.intel.kind.scan>
   <barohaka.intel.kind.fix>起動</barohaka.intel.kind.fix>
   <barohaka.aim.status.ownHull>自艦の船体</barohaka.aim.status.ownHull>
-  <barohaka.settings.aim.handLine>携行武器のライン</barohaka.settings.aim.handLine>
-  <barohaka.settings.aim.handLine.tooltip>特殊視覚なしで携行武器の銃身に沿って淡い破線を表示します（特殊視覚中は赤外線レーザーが射線を示します）。砲塔と予測付き武器は独自の軌道のままです。</barohaka.settings.aim.handLine.tooltip>
   <barohaka.settings.aim.brackets>敵の枠</barohaka.settings.aim.brackets>
   <barohaka.settings.aim.brackets.tooltip>照準中、敵対目標に赤い角枠を表示します。特殊視覚中は潜水艦のみ（他は視覚が自ら表示します）。追跡中の目標は琥珀色の枠のままです。</barohaka.settings.aim.brackets.tooltip>
   <barohaka.hostility.reset>意図的な敵対をリセット</barohaka.hostility.reset>
@@ -133,7 +136,4 @@
   <barohaka.structure.ruin>遺跡</barohaka.structure.ruin>
   <barohaka.structure.beacon>ビーコンステーション</barohaka.structure.beacon>
   <barohaka.structure.other>潜水艦</barohaka.structure.other>
-  <barohaka.quick.section.mod>Barohaka</barohaka.quick.section.mod>
-  <barohaka.quick.retry>エラーで停止したモジュール</barohaka.quick.retry>
-  <barohaka.quick.retry.button>再試行（{0}）</barohaka.quick.retry.button>
 </infotexts>

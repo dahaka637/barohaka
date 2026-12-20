@@ -27,7 +27,7 @@
   <barohaka.hazard.damage>Опасная зона</barohaka.hazard.damage>
   <barohaka.unit.meters>{0} м</barohaka.unit.meters>
   <barohaka.unit.seconds>{0} с</barohaka.unit.seconds>
-  <barohaka.console.status.help>barohaka: показывает состояние каждого модуля Barohaka; 'barohaka reset' снова включает модули, остановленные из-за ошибок.</barohaka.console.status.help>
+  <barohaka.console.status.help>barohaka: показывает состояние каждого модуля Barohaka; 'barohaka reset' снимает паузы модулей после ошибок.</barohaka.console.status.help>
   <barohaka.aim.status.tooclose>Слишком близко</barohaka.aim.status.tooclose>
   <barohaka.settings.section.aim>Оружие</barohaka.settings.section.aim>
   <barohaka.settings.section.hud>Наложение</barohaka.settings.section.hud>
@@ -63,6 +63,11 @@
   <barohaka.settings.aim.reach.tooltip>Насколько далеко прицел прогнозирует и захватывает. Дальность снаряда: любая цель, до которой достаёт выстрел, за экраном — по метке у края. Предел видимости: только цели на экране.</barohaka.settings.aim.reach.tooltip>
   <barohaka.settings.aim.reach.Projectile>Дальность снаряда</barohaka.settings.aim.reach.Projectile>
   <barohaka.settings.aim.reach.Sight>Предел видимости</barohaka.settings.aim.reach.Sight>
+  <barohaka.settings.aim.laser>Инфракрасный лазер</barohaka.settings.aim.laser>
+  <barohaka.settings.aim.laser.tooltip>Когда виден инфракрасный лазер ручного оружия. Оба: с умным зрением и без него. Умное зрение: только с ним. Выкл.: никогда.</barohaka.settings.aim.laser.tooltip>
+  <barohaka.settings.aim.laser.Both>Оба</barohaka.settings.aim.laser.Both>
+  <barohaka.settings.aim.laser.Vision>Умное зрение</barohaka.settings.aim.laser.Vision>
+  <barohaka.settings.aim.laser.Off>Выкл.</barohaka.settings.aim.laser.Off>
   <barohaka.quick.lock.key>Клавиша</barohaka.quick.lock.key>
   <barohaka.settings.aim.zoom.default>Как в игре</barohaka.settings.aim.zoom.default>
   <barohaka.aim.lock.released>Отпущено</barohaka.aim.lock.released>
@@ -98,8 +103,6 @@
   <barohaka.intel.kind.scan>СКАНИРОВАТЬ</barohaka.intel.kind.scan>
   <barohaka.intel.kind.fix>ВКЛЮЧИТЬ</barohaka.intel.kind.fix>
   <barohaka.aim.status.ownHull>СВОЙ КОРПУС</barohaka.aim.status.ownHull>
-  <barohaka.settings.aim.handLine>Линия ручного оружия</barohaka.settings.aim.handLine>
-  <barohaka.settings.aim.handLine.tooltip>Тонкая пунктирная линия вдоль ствола ручного оружия без особого зрения (с ним линию огня показывает ИК-лазер). Турели и оружие с прогнозом сохраняют свою траекторию.</barohaka.settings.aim.handLine.tooltip>
   <barohaka.settings.aim.brackets>Рамки врагов</barohaka.settings.aim.brackets>
   <barohaka.settings.aim.brackets.tooltip>Красные угловые рамки на враждебных целях при прицеливании. С особым зрением — только на подлодках: остальное отмечает само зрение. Отслеживаемая цель сохраняет янтарную рамку.</barohaka.settings.aim.brackets.tooltip>
   <barohaka.hostility.reset>Сбросить намеренную враждебность</barohaka.hostility.reset>
@@ -133,7 +136,4 @@
   <barohaka.structure.ruin>руины</barohaka.structure.ruin>
   <barohaka.structure.beacon>маячная станция</barohaka.structure.beacon>
   <barohaka.structure.other>подлодка</barohaka.structure.other>
-  <barohaka.quick.section.mod>Barohaka</barohaka.quick.section.mod>
-  <barohaka.quick.retry>Модули, остановленные после ошибок</barohaka.quick.retry>
-  <barohaka.quick.retry.button>Повторить ({0})</barohaka.quick.retry.button>
 </infotexts>

@@ -6,35 +6,34 @@ public enum BreakerState : byte
     /// <summary>Working normally.</summary>
     Closed,
 
-    /// <summary>Paused after repeated failures; retried after the cooldown.</summary>
+    /// <summary>Paused after repeated failures; working again by itself after the pause.</summary>
     Open,
-
-    /// <summary>Failed too often this session; stays off until the game restarts.</summary>
-    Tripped,
 }
 
 /// <summary>
-/// Stops a feature that keeps throwing, so one broken path cannot spam errors or cost frames every tick.
-/// <see cref="FailuresToOpen"/> failures inside <see cref="WindowSeconds"/> open it for <see cref="CooldownSeconds"/>;
-/// opening <see cref="OpensToTrip"/> times trips it for the session. Time is passed in, never read from a clock.
+/// Stops a feature that keeps throwing, so one broken path cannot spam errors or cost frames every tick, and brings it
+/// back by itself: <see cref="FailuresToOpen"/> failures inside <see cref="WindowSeconds"/> pause it, for
+/// <see cref="CooldownSeconds"/> the first time and twice as long each time after, up to <see cref="MaxCooldownSeconds"/>;
+/// <see cref="QuietSeconds"/> working without a pause forgive the past. Never off for good: nothing for the player to
+/// reset. Time is passed in, never read from a clock.
 /// </summary>
 public sealed class CircuitBreaker
 {
-    /// <summary>Failures within the window that open the breaker.</summary>
+    /// <summary>Failures within the window that pause it.</summary>
     public const int FailuresToOpen = 3;
 
     /// <summary>Window in which failures are counted, seconds.</summary>
     public const double WindowSeconds = 10.0;
 
-    /// <summary>Pause after opening, seconds.</summary>
-    public const double CooldownSeconds = 5.0;
+    /// <summary>The first pause, and the longest any grows to, seconds.</summary>
+    public const double CooldownSeconds = 5.0, MaxCooldownSeconds = 300.0;
 
-    /// <summary>Openings that trip the breaker for the session.</summary>
-    public const int OpensToTrip = 3;
+    /// <summary>Working this long since its last pause, the breaker forgets its pauses: the next is short again.</summary>
+    public const double QuietSeconds = 120.0;
 
     private int failuresInWindow;
     private double windowStart = double.NegativeInfinity;
-    private double openUntil;
+    private double openUntil, closedAt;
     private int opens;
 
     /// <summary>Current state.</summary>
@@ -43,6 +42,9 @@ public sealed class CircuitBreaker
     /// <summary>The last failure message, for diagnostics.</summary>
     public string? LastFailure { get; private set; }
 
+    /// <summary>How long the current (or last) pause lasts, seconds.</summary>
+    public double Pause { get; private set; }
+
     /// <summary>True when the guarded work may run at <paramref name="now"/>.</summary>
     public bool Allows(double now)
     {
@@ -50,17 +52,22 @@ public sealed class CircuitBreaker
         {
             State = BreakerState.Closed;
             failuresInWindow = 0;
+            closedAt = openUntil; // the quiet spell counts from the pause's end, however late it was asked
         }
         return State == BreakerState.Closed;
     }
 
-    /// <summary>Records a failure at <paramref name="now"/>. Returns true when this failure changed the state.</summary>
+    /// <summary>Records a failure at <paramref name="now"/>. Returns true when this failure paused it.</summary>
     public bool RecordFailure(double now, string message)
     {
         LastFailure = message;
         if (State != BreakerState.Closed)
         {
             return false;
+        }
+        if (opens > 0 && now - closedAt >= QuietSeconds)
+        {
+            opens = 0;
         }
         if (now - windowStart > WindowSeconds)
         {
@@ -71,13 +78,14 @@ public sealed class CircuitBreaker
         {
             return false;
         }
+        Pause = Math.Min(CooldownSeconds * Math.Pow(2, opens), MaxCooldownSeconds);
         opens++;
-        State = opens >= OpensToTrip ? BreakerState.Tripped : BreakerState.Open;
-        openUntil = now + CooldownSeconds;
+        State = BreakerState.Open;
+        openUntil = now + Pause;
         return true;
     }
 
-    /// <summary>Forgets every failure (new session or explicit reset by the player).</summary>
+    /// <summary>Forgets every failure (a new round, or the console's reset).</summary>
     public void Reset()
     {
         State = BreakerState.Closed;

@@ -15,10 +15,11 @@ visor, nada roda.
 
 - Visão inteligente (F): visão noturna, tudo que é vivo contornado através dela na cor da relação, perigos, minérios e
   ovos marcados.
-- Com a visão inteligente ligada:
+- Vestido, com a visão inteligente ligada ou não:
   - visão aprimorada, um efeito que reduz a dispersão das armas de mão a um terço, soma 25 à perícia em Armas, o que
     firma e acelera as torretas, e 20 à perícia em Pilotagem, o que agiliza o leme e o piloto automático
   - laser infravermelho nas armas de mão, terminando onde o tiro acerta
+- Com a visão inteligente ligada:
   - traçantes
   - tempo e raio de explosão das granadas armadas, e o trajeto do seu arremesso
   - alvos de missão, detonadores armados e rebeldes
@@ -92,8 +93,9 @@ código.
 **Conteúdo.** O visor, o efeito, os preços nas lojas, o saque e o perk são conteúdo comum do jogo (XML), traduzido nas
 13 línguas do jogo.
 
-**Falhas.** Cada recurso roda atrás de um disjuntor: um que falha seguidamente se desliga sozinho e diz o motivo
-(`barohaka` no console; `barohaka reset`, ou o botão nas opções rápidas, religa). Ao iniciar, cada membro do jogo que
+**Falhas.** Cada recurso roda atrás de um disjuntor: um que falha seguidamente pausa sozinho, cada vez pelo dobro do
+tempo, até cinco minutos, e volta por conta própria; dois minutos sem erro o perdoam, e uma nova rodada começa todos os
+recursos do zero, tentando de novo os que não conseguiram iniciar (`barohaka` no console mostra o que está pausado e por quê). Ao iniciar, cada membro do jogo que
 o mod usa é resolvido contra o jogo em execução; uma build feita para outra versão do jogo fica desligada em vez de
 quebrar o jogo. Para relatar um bug, o diário na pasta `ModData/Barohaka/journal` do jogo (`journal-server` num
 servidor) tem as versões, cada rodada, os módulos ligando e desligando e cada erro.

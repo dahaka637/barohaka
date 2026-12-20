@@ -30,13 +30,12 @@ public sealed class FeatureHost(SectionProfiler profiler, Func<double> clock, Ac
         return feature;
     }
 
-    /// <summary>Enables the features the settings want, that have not failed for good and, if gated, while the gate is open; disables the rest.</summary>
+    /// <summary>Enables the features the settings want, that did not fail to start this round and, if gated, while the gate is open; disables the rest.</summary>
     public void Sync(ModSettings settings, bool gateOpen = true)
     {
         foreach (Feature feature in features)
         {
-            bool wanted = feature.IsWanted(settings) && (gateOpen || !feature.Gated)
-                && feature.Breaker.State != BreakerState.Tripped && feature.DisabledReason is null;
+            bool wanted = feature.IsWanted(settings) && (gateOpen || !feature.Gated) && feature.DisabledReason is null;
             if (wanted && !feature.Enabled)
             {
                 Enable(feature);
@@ -58,11 +57,16 @@ public sealed class FeatureHost(SectionProfiler profiler, Func<double> clock, Ac
         }
     }
 
-    /// <summary>Round cleanup for every enabled feature, even one its breaker pauses: skipping it would carry the old round over.</summary>
+    /// <summary>
+    /// Round cleanup for every enabled feature, even one its breaker pauses: skipping it would carry the old round over. A
+    /// new round is a clean slate: every breaker forgets, and what could not start is tried again at the next sync.
+    /// </summary>
     public void RoundChanged()
     {
         foreach (Feature feature in features)
         {
+            feature.Breaker.Reset();
+            feature.DisabledReason = null;
             if (feature.Enabled)
             {
                 Guard(feature, static f => f.OnRoundChanged());
@@ -137,14 +141,9 @@ public sealed class FeatureHost(SectionProfiler profiler, Func<double> clock, Ac
     private void Fail(Feature feature, Exception e)
     {
         error(feature.Name, e);
-        if (feature.Breaker.RecordFailure(clock(), $"{e.GetType().Name}: {e.Message}") && feature.Breaker.State == BreakerState.Tripped)
+        if (feature.Breaker.RecordFailure(clock(), $"{e.GetType().Name}: {e.Message}") && feature.Enabled)
         {
-            feature.DisabledReason = $"stopped after repeated errors ({feature.Breaker.LastFailure})";
-            warn(feature.Name, feature.DisabledReason);
-            Disable(feature);
-        }
-        else if (feature.Breaker.State == BreakerState.Open && feature.Enabled)
-        {
+            note?.Invoke(feature.Name, $"paused {feature.Breaker.Pause:0} s after repeated errors ({feature.Breaker.LastFailure})");
             Guard(feature, static f => f.OnPaused());
         }
     }

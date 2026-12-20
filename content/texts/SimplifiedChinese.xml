@@ -27,7 +27,7 @@
   <barohaka.hazard.damage>伤害区域</barohaka.hazard.damage>
   <barohaka.unit.meters>{0} 米</barohaka.unit.meters>
   <barohaka.unit.seconds>{0} 秒</barohaka.unit.seconds>
-  <barohaka.console.status.help>barohaka：显示每个 Barohaka 模块的状态；'barohaka reset' 重新启用因错误而停止的模块。</barohaka.console.status.help>
+  <barohaka.console.status.help>barohaka：显示每个 Barohaka 模块的状态；'barohaka reset' 解除模块因错误而进入的暂停。</barohaka.console.status.help>
   <barohaka.aim.status.tooclose>距离太近</barohaka.aim.status.tooclose>
   <barohaka.settings.section.aim>武器</barohaka.settings.section.aim>
   <barohaka.settings.section.hud>叠加界面</barohaka.settings.section.hud>
@@ -63,6 +63,11 @@
   <barohaka.settings.aim.reach.tooltip>瞄准预判和锁定的距离。弹丸射程：射击能到达的所有目标，屏幕外的通过边缘标记。视野极限：仅屏幕内的目标。</barohaka.settings.aim.reach.tooltip>
   <barohaka.settings.aim.reach.Projectile>弹丸射程</barohaka.settings.aim.reach.Projectile>
   <barohaka.settings.aim.reach.Sight>视野极限</barohaka.settings.aim.reach.Sight>
+  <barohaka.settings.aim.laser>红外激光</barohaka.settings.aim.laser>
+  <barohaka.settings.aim.laser.tooltip>手持武器的红外激光何时显示。两者：无论智能视觉是否开启。智能视觉：仅在开启时。关闭：从不显示。</barohaka.settings.aim.laser.tooltip>
+  <barohaka.settings.aim.laser.Both>两者</barohaka.settings.aim.laser.Both>
+  <barohaka.settings.aim.laser.Vision>智能视觉</barohaka.settings.aim.laser.Vision>
+  <barohaka.settings.aim.laser.Off>关闭</barohaka.settings.aim.laser.Off>
   <barohaka.quick.lock.key>按键</barohaka.quick.lock.key>
   <barohaka.settings.aim.zoom.default>游戏默认</barohaka.settings.aim.zoom.default>
   <barohaka.aim.lock.released>已松开</barohaka.aim.lock.released>
@@ -98,8 +103,6 @@
   <barohaka.intel.kind.scan>扫描</barohaka.intel.kind.scan>
   <barohaka.intel.kind.fix>启动</barohaka.intel.kind.fix>
   <barohaka.aim.status.ownHull>本艇船体</barohaka.aim.status.ownHull>
-  <barohaka.settings.aim.handLine>手持武器线</barohaka.settings.aim.handLine>
-  <barohaka.settings.aim.handLine.tooltip>未开启特殊视觉时，沿手持武器枪管显示一条淡淡的虚线（开启时由红外激光显示射线）。炮塔和带预测的武器保留各自的弹道。</barohaka.settings.aim.handLine.tooltip>
   <barohaka.settings.aim.brackets>敌人框</barohaka.settings.aim.brackets>
   <barohaka.settings.aim.brackets.tooltip>瞄准时在敌对目标上显示红色角框。开启特殊视觉时仅显示于潜艇（其余由视觉自行标记）。追踪中的目标保留琥珀色角框。</barohaka.settings.aim.brackets.tooltip>
   <barohaka.hostility.reset>重置蓄意敌对</barohaka.hostility.reset>
@@ -133,7 +136,4 @@
   <barohaka.structure.ruin>遗迹</barohaka.structure.ruin>
   <barohaka.structure.beacon>信标站</barohaka.structure.beacon>
   <barohaka.structure.other>潜艇</barohaka.structure.other>
-  <barohaka.quick.section.mod>Barohaka</barohaka.quick.section.mod>
-  <barohaka.quick.retry>因错误停止的模块</barohaka.quick.retry>
-  <barohaka.quick.retry.button>重试（{0}）</barohaka.quick.retry.button>
 </infotexts>

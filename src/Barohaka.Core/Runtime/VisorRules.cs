@@ -11,8 +11,8 @@ public static class VisorRules
     public static bool GateOpen(bool playing, bool visorInGame, bool worn) => playing && (!visorInGame || worn);
 
     /// <summary>
-    /// Enhanced vision, the visor's buff: the visor worn unbroken, alive, and smart vision on; a bot has no vision to switch
-    /// on, so on it the visor worn is the vision on.
+    /// Enhanced vision, the visor's buff: the visor worn unbroken by someone alive, player or bot, smart vision on or off
+    /// (smart vision is the night vision and its marks, nothing more).
     /// </summary>
-    public static bool EnhancedVision(bool sightOn, bool worn, bool alive, bool bot = false) => (sightOn || bot) && worn && alive;
+    public static bool EnhancedVision(bool worn, bool alive) => worn && alive;
 }

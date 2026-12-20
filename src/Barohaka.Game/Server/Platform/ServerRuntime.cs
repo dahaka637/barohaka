@@ -59,7 +59,6 @@ internal sealed class ServerRuntime
         journal.Session(GameMain.Version.ToString(), Startup.Version(self));
         // First: without the headers a player's message is misread and the player kicked; the handlers check alive.
         network = Net.Register(log);
-        network?.RegisterHandler<BarohakaNet, SightMessage>(BarohakaNet.Sight, (message, client) => Guard("enhancedvision", r => r.enhancedVision.Heard(client, message.On)));
         network?.RegisterHandler<BarohakaNet, ForgiveMessage>(BarohakaNet.Forgive, (_, client) => Guard("forgive", r => r.Forgive(client)));
         network?.RegisterHandler<BarohakaNet, ResyncMessage>(BarohakaNet.Resync, (_, client) => Guard("resync", r => r.Resync(client)));
         if (!Startup.Compatible(self, log))
@@ -130,7 +129,7 @@ internal sealed class ServerRuntime
             }
         }
         frame.Refresh();
-        enhancedVision.Update(viewers);
+        enhancedVision.Update();
         gunnery.Prune(Timing.TotalTime);
         relations.Update(Timing.TotalTime, viewers);
         journal.FlushIfDue();
@@ -141,7 +140,6 @@ internal sealed class ServerRuntime
         blows.Prune();
         limits.Clear();
         relations.Reset();
-        enhancedVision.RoundChanged();
         gunnery.Reset();
     }
 

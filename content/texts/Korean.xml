@@ -27,7 +27,7 @@
   <barohaka.hazard.damage>피해 구역</barohaka.hazard.damage>
   <barohaka.unit.meters>{0} m</barohaka.unit.meters>
   <barohaka.unit.seconds>{0}초</barohaka.unit.seconds>
-  <barohaka.console.status.help>barohaka: 각 Barohaka 모듈의 상태를 보여 줍니다. 'barohaka reset'은 오류로 멈춘 모듈을 다시 켭니다.</barohaka.console.status.help>
+  <barohaka.console.status.help>barohaka: 각 Barohaka 모듈의 상태를 보여 줍니다. 'barohaka reset'은 오류로 일시 정지된 모듈을 다시 시작합니다.</barohaka.console.status.help>
   <barohaka.aim.status.tooclose>너무 가까움</barohaka.aim.status.tooclose>
   <barohaka.settings.section.aim>무기</barohaka.settings.section.aim>
   <barohaka.settings.section.hud>오버레이</barohaka.settings.section.hud>
@@ -63,6 +63,11 @@
   <barohaka.settings.aim.reach.tooltip>조준이 어디까지 예측하고 고정하는지. 탄환 사거리: 사격이 닿는 모든 대상, 화면 밖은 가장자리 표시로. 시야 한계: 화면에 있는 대상만.</barohaka.settings.aim.reach.tooltip>
   <barohaka.settings.aim.reach.Projectile>탄환 사거리</barohaka.settings.aim.reach.Projectile>
   <barohaka.settings.aim.reach.Sight>시야 한계</barohaka.settings.aim.reach.Sight>
+  <barohaka.settings.aim.laser>적외선 레이저</barohaka.settings.aim.laser>
+  <barohaka.settings.aim.laser.tooltip>손 무기의 적외선 레이저를 언제 보여줄지. 둘 다: 스마트 비전이 켜져 있든 꺼져 있든. 스마트 비전: 켜져 있을 때만. 끔: 보이지 않음.</barohaka.settings.aim.laser.tooltip>
+  <barohaka.settings.aim.laser.Both>둘 다</barohaka.settings.aim.laser.Both>
+  <barohaka.settings.aim.laser.Vision>스마트 비전</barohaka.settings.aim.laser.Vision>
+  <barohaka.settings.aim.laser.Off>끔</barohaka.settings.aim.laser.Off>
   <barohaka.quick.lock.key>키</barohaka.quick.lock.key>
   <barohaka.settings.aim.zoom.default>게임 기본값</barohaka.settings.aim.zoom.default>
   <barohaka.aim.lock.released>해제</barohaka.aim.lock.released>
@@ -98,8 +103,6 @@
   <barohaka.intel.kind.scan>스캔</barohaka.intel.kind.scan>
   <barohaka.intel.kind.fix>활성화</barohaka.intel.kind.fix>
   <barohaka.aim.status.ownHull>아군 선체</barohaka.aim.status.ownHull>
-  <barohaka.settings.aim.handLine>휴대 무기 선</barohaka.settings.aim.handLine>
-  <barohaka.settings.aim.handLine.tooltip>특수 시야가 꺼져 있을 때 휴대 무기의 총열을 따라 흐린 점선을 표시합니다(켜져 있으면 적외선 레이저가 사선을 보여 줍니다). 포탑과 예측 무기는 자체 궤적을 유지합니다.</barohaka.settings.aim.handLine.tooltip>
   <barohaka.settings.aim.brackets>적 테두리</barohaka.settings.aim.brackets>
   <barohaka.settings.aim.brackets.tooltip>조준할 때 적대 대상에 빨간 모서리 테두리를 표시합니다. 특수 시야가 켜져 있으면 잠수함에만 표시합니다(나머지는 시야가 직접 표시합니다). 추적 중인 대상은 호박색 테두리를 유지합니다.</barohaka.settings.aim.brackets.tooltip>
   <barohaka.hostility.reset>고의적 적대 초기화</barohaka.hostility.reset>
@@ -133,7 +136,4 @@
   <barohaka.structure.ruin>유적</barohaka.structure.ruin>
   <barohaka.structure.beacon>비콘 정거장</barohaka.structure.beacon>
   <barohaka.structure.other>잠수함</barohaka.structure.other>
-  <barohaka.quick.section.mod>Barohaka</barohaka.quick.section.mod>
-  <barohaka.quick.retry>오류로 중지된 모듈</barohaka.quick.retry>
-  <barohaka.quick.retry.button>다시 시도 ({0})</barohaka.quick.retry.button>
 </infotexts>

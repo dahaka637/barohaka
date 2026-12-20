@@ -6,8 +6,8 @@ namespace Barohaka.Core.Runtime;
 
 /// <summary>
 /// A feature with its own lifecycle and failure isolation. The host enables it when the settings ask for it, runs every
-/// call into it through its breaker, and disables it (with the reason) when it keeps failing. A failing feature never
-/// takes another one, or the game, down with it.
+/// call into it through its breaker, which pauses it while it keeps failing and lets it run again by itself. A failing
+/// feature never takes another one, or the game, down with it.
 /// </summary>
 public abstract class Feature
 {

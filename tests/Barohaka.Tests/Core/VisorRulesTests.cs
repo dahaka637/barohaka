@@ -22,21 +22,11 @@ public static class VisorRulesTests
     }
 
     [Test]
-    public static void EnhancedVision_NeedsTheSight_TheVisorAndLife()
+    public static void EnhancedVision_IsTheVisorWorn_ByAnyoneAlive_SmartVisionOrNot()
     {
-        Check.True(VisorRules.EnhancedVision(sightOn: true, worn: true, alive: true));
-        Check.False(VisorRules.EnhancedVision(sightOn: false, worn: true, alive: true));
-        Check.False(VisorRules.EnhancedVision(sightOn: true, worn: false, alive: true), "taken off with the vision on: gone at once");
-        Check.False(VisorRules.EnhancedVision(sightOn: true, worn: true, alive: false));
-    }
-
-    [Test]
-    public static void EnhancedVision_ABotHasItWhileItWearsTheVisor()
-    {
-        // A bot has no smart vision to switch on: worn is on.
-        Check.True(VisorRules.EnhancedVision(sightOn: false, worn: true, alive: true, bot: true));
-        Check.False(VisorRules.EnhancedVision(sightOn: false, worn: false, alive: true, bot: true), "no visor, no buff");
-        Check.False(VisorRules.EnhancedVision(sightOn: false, worn: true, alive: false, bot: true), "dead");
-        Check.False(VisorRules.EnhancedVision(sightOn: false, worn: true, alive: true, bot: false), "a player still needs the vision on");
+        // Players and bots alike: the visor worn unbroken is the buff, smart vision only the night vision and the marks.
+        Check.True(VisorRules.EnhancedVision(worn: true, alive: true));
+        Check.False(VisorRules.EnhancedVision(worn: false, alive: true), "taken off: gone at once");
+        Check.False(VisorRules.EnhancedVision(worn: true, alive: false), "dead");
     }
 }

@@ -79,11 +79,12 @@ public static class FeatureHostTests
             host.Run(aim, 0, static (f, _) => f.Run());
             now += CircuitBreaker.CooldownSeconds / 4;
         }
-        Check.True(notes[^1].StartsWith("aim: off: stopped", StringComparison.Ordinal), notes[^1]);
+        Check.True(notes[^1].StartsWith("aim: paused", StringComparison.Ordinal), notes[^1]);
+        Check.True(aim.Enabled, "paused by its breaker, never off");
     }
 
     [Test]
-    public static void AFailingFeature_TripsAlone()
+    public static void AFailingFeature_PausesAlone_AndComesBackByItself()
     {
         var (host, errors, _, set) = Make();
         var bad = host.Add(new Probe("bad") { ThrowOnRun = true });
@@ -97,15 +98,15 @@ public static class FeatureHostTests
             now += CircuitBreaker.CooldownSeconds / 4;
             set(now);
         }
-        Check.False(bad.Enabled, "the failing one is off");
-        Check.True(bad.DisabledReason is not null && bad.DisabledReason.Contains("boom"), bad.DisabledReason);
+        Check.True(bad.Enabled && bad.DisabledReason is null, "paused, never off for good");
+        Check.True(bad.Runs < 40, $"its pauses grow: it ran {bad.Runs} times in 200 ticks");
         Check.True(good.Enabled && good.Runs == 200, "the other kept running");
-        host.Sync(new ModSettings());
-        Check.False(bad.Enabled, "tripped for the session");
-        host.ResetFailures();
-        host.Sync(new ModSettings());
-        Check.True(bad.Enabled, "reset retries it");
         Check.True(errors.Count > 0);
+        bad.ThrowOnRun = false;
+        host.RoundChanged();
+        int before = bad.Runs;
+        host.Run(bad, 0, static (f, _) => f.Run());
+        Check.Equal(before + 1, bad.Runs, "a new round starts it with a clean slate");
     }
 
     [Test]
@@ -133,6 +134,10 @@ public static class FeatureHostTests
         host.Sync(new ModSettings());
         Check.False(broken.Enabled);
         Check.True(broken.DisabledReason!.Contains("no device"));
+        broken.ThrowOnEnable = false;
+        host.RoundChanged();
+        host.Sync(new ModSettings());
+        Check.True(broken.Enabled, "a new round tries again what could not start");
         Check.True(stuck.Enabled);
         host.DisableAll();
         Check.False(stuck.Enabled, "off even though its release threw");

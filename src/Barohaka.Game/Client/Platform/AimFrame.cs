@@ -71,7 +71,7 @@ internal sealed class FirePath
 
 /// <summary>
 /// A held weapon's line of fire where the fire path does not cover it (inside a submarine, an instant ray): from the muzzle
-/// to what the shot meets first. The smart vision's infrared laser. Rebuilt every tick. World display units.
+/// to what the shot meets first. The visor's infrared laser. Rebuilt every tick. World display units.
 /// </summary>
 internal sealed class HandLine
 {

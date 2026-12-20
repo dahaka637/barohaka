@@ -27,7 +27,7 @@
   <barohaka.hazard.damage>Strefa obrażeń</barohaka.hazard.damage>
   <barohaka.unit.meters>{0} m</barohaka.unit.meters>
   <barohaka.unit.seconds>{0} s</barohaka.unit.seconds>
-  <barohaka.console.status.help>barohaka: pokazuje stan każdego modułu Barohaka; 'barohaka reset' ponownie włącza moduły zatrzymane po błędach.</barohaka.console.status.help>
+  <barohaka.console.status.help>barohaka: pokazuje stan każdego modułu Barohaka; 'barohaka reset' kończy przerwy modułów po błędach.</barohaka.console.status.help>
   <barohaka.aim.status.tooclose>Za blisko</barohaka.aim.status.tooclose>
   <barohaka.settings.section.aim>Broń</barohaka.settings.section.aim>
   <barohaka.settings.section.hud>Nakładka</barohaka.settings.section.hud>
@@ -63,6 +63,11 @@
   <barohaka.settings.aim.reach.tooltip>Jak daleko celownik przewiduje i namierza. Zasięg pocisku: każdy cel, do którego sięga strzał, poza ekranem przez znacznik przy krawędzi. Granica widoczności: tylko cele na ekranie.</barohaka.settings.aim.reach.tooltip>
   <barohaka.settings.aim.reach.Projectile>Zasięg pocisku</barohaka.settings.aim.reach.Projectile>
   <barohaka.settings.aim.reach.Sight>Granica widoczności</barohaka.settings.aim.reach.Sight>
+  <barohaka.settings.aim.laser>Laser podczerwony</barohaka.settings.aim.laser>
+  <barohaka.settings.aim.laser.tooltip>Kiedy widać laser podczerwony broni ręcznej. Oba: z inteligentnym widzeniem lub bez. Inteligentne widzenie: tylko z nim. Wyłączony: nigdy.</barohaka.settings.aim.laser.tooltip>
+  <barohaka.settings.aim.laser.Both>Oba</barohaka.settings.aim.laser.Both>
+  <barohaka.settings.aim.laser.Vision>Inteligentne widzenie</barohaka.settings.aim.laser.Vision>
+  <barohaka.settings.aim.laser.Off>Wyłączony</barohaka.settings.aim.laser.Off>
   <barohaka.quick.lock.key>Klawisz</barohaka.quick.lock.key>
   <barohaka.settings.aim.zoom.default>Domyślne gry</barohaka.settings.aim.zoom.default>
   <barohaka.aim.lock.released>Puszczony</barohaka.aim.lock.released>
@@ -98,8 +103,6 @@
   <barohaka.intel.kind.scan>ZESKANUJ</barohaka.intel.kind.scan>
   <barohaka.intel.kind.fix>URUCHOM</barohaka.intel.kind.fix>
   <barohaka.aim.status.ownHull>WŁASNY KADŁUB</barohaka.aim.status.ownHull>
-  <barohaka.settings.aim.handLine>Linia broni ręcznej</barohaka.settings.aim.handLine>
-  <barohaka.settings.aim.handLine.tooltip>Dyskretna przerywana linia wzdłuż lufy broni ręcznej bez specjalnego widzenia (z nim linię strzału pokazuje laser IR). Wieżyczki i broń z przewidywaniem zachowują swój tor.</barohaka.settings.aim.handLine.tooltip>
   <barohaka.settings.aim.brackets>Ramki wrogów</barohaka.settings.aim.brackets>
   <barohaka.settings.aim.brackets.tooltip>Czerwone narożniki wokół wrogich celów podczas celowania. Ze specjalnym widzeniem tylko na okrętach podwodnych: resztę oznacza samo widzenie. Śledzony cel zachowuje bursztynowe narożniki.</barohaka.settings.aim.brackets.tooltip>
   <barohaka.hostility.reset>Wyzeruj celową wrogość</barohaka.hostility.reset>
@@ -133,7 +136,4 @@
   <barohaka.structure.ruin>ruiny</barohaka.structure.ruin>
   <barohaka.structure.beacon>stacja nawigacyjna</barohaka.structure.beacon>
   <barohaka.structure.other>okręt podwodny</barohaka.structure.other>
-  <barohaka.quick.section.mod>Barohaka</barohaka.quick.section.mod>
-  <barohaka.quick.retry>Moduły zatrzymane po błędach</barohaka.quick.retry>
-  <barohaka.quick.retry.button>Spróbuj ponownie ({0})</barohaka.quick.retry.button>
 </infotexts>

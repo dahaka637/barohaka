@@ -36,9 +36,6 @@ public sealed class AimSettings
     /// <summary>Draws the barrel's current trajectory.</summary>
     public bool ShowTrajectory { get; set; } = true;
 
-    /// <summary>A plain handheld weapon's faint dashed line along the barrel without smart vision. Off by default.</summary>
-    public bool HandLine { get; set; }
-
     /// <summary>Corner brackets on hostile contacts while aiming without smart vision.</summary>
     public bool Brackets { get; set; } = true;
 
@@ -59,6 +56,9 @@ public sealed class AimSettings
 
     /// <summary>How far the aim predicts and locks: as far as the round reaches, or only targets in sight (on screen).</summary>
     public PredictionReach Reach { get; set; }
+
+    /// <summary>When a hand weapon's infrared laser shows: always, only through smart vision, or never.</summary>
+    public LaserMode Laser { get; set; }
 
     /// <summary>Who the aim marks, guides and follows.</summary>
     public TargetFilter Targets { get; set; } = TargetFilter.Hostile;
@@ -149,6 +149,26 @@ public sealed class CameraSettings
     /// <summary>Keys this version does not read (the free camera's own), written back as they were.</summary>
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Extra { get; set; }
+}
+
+/// <summary>When a hand weapon's infrared laser shows.</summary>
+public enum LaserMode
+{
+    /// <summary>With smart vision on or off.</summary>
+    Both,
+
+    /// <summary>Only through smart vision.</summary>
+    Vision,
+
+    /// <summary>Never.</summary>
+    Off,
+}
+
+/// <summary>What a <see cref="LaserMode"/> means.</summary>
+public static class LaserModes
+{
+    /// <summary>Whether the laser shows in this mode with smart vision on or off.</summary>
+    public static bool Shows(this LaserMode mode, bool smartVision) => mode == LaserMode.Both || mode == LaserMode.Vision && smartVision;
 }
 
 /// <summary>How far the aim predicts and locks.</summary>

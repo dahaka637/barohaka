@@ -56,9 +56,10 @@ Core          the rules (separate assembly)
 
 A feature derives from `Core/Runtime/Feature`: `Name`, `IsWanted(settings)`, and the hooks `OnEnable`, `OnDisable`,
 `OnRoundChanged` and `OnPaused`. The host runs every call through `Run`/`Ask`; an exception counts against the
-feature's breaker, and a feature that fails repeatedly is turned off with the reason kept in `DisabledReason`. The
-console command `barohaka` lists features, timings and reasons; `barohaka reset` (or the button in the quick options)
-closes the breakers again. The order of `Add` in `ClientRuntime` is the order of the tick, so producers come before
+feature's breaker, and a feature that fails repeatedly is paused, twice as long each time up to five minutes, then
+runs again by itself; two quiet minutes forgive its past, and a new round resets every breaker and retries a feature
+whose start failed (`DisabledReason`). The console command `barohaka` lists features, timings and pauses;
+`barohaka reset` closes the breakers at once. The order of `Add` in `ClientRuntime` is the order of the tick, so producers come before
 the features that read them.
 
 ## Rules the tests enforce

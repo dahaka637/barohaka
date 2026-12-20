@@ -14,7 +14,7 @@ public static class SettingsCodec
         AllowTrailingCommas = true,
         PropertyNameCaseInsensitive = true,
         // An enum name this version does not know (one taken out, a newer one) is not the whole file's fault.
-        Converters = { new TolerantEnum<TargetFilter>(), new TolerantEnum<ScreenCorner>(), new TolerantEnum<PredictionReach>() },
+        Converters = { new TolerantEnum<TargetFilter>(), new TolerantEnum<ScreenCorner>(), new TolerantEnum<PredictionReach>(), new TolerantEnum<LaserMode>() },
     };
 
     /// <summary>Outcome of <see cref="Read"/>.</summary>

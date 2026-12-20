@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Enhanced vision, the Barohaka visor's buff (docs/adr/0016): on while its wearer's special vision is. Among what the
-     vision gives, the game's own spread stat: RangedWeapon.GetSpread divides a hand weapon's spread (the weapon's, from
+<!-- Enhanced vision, the Barohaka visor's buff (docs/adr/0016): on while its wearer has it on, unbroken. Among what the
+     visor gives, the game's own spread stat: RangedWeapon.GetSpread divides a hand weapon's spread (the weapon's, from
      its skilled toward its unskilled value by the user's skill) by 1 + RangedSpreadReduction, summed from every source
      (talents, afflictions, worn and held items), so this stacks with whatever else steadies the aim. Given and taken by
      the mod where the game decides (the server in multiplayer, the game itself alone): never decaying on its own, never

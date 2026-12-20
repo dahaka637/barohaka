@@ -5,7 +5,7 @@ namespace Barohaka.Visor;
 
 /// <summary>
 /// The visor in the game (docs/adr/0014, 0016): its frozen identifiers, whether a character wears it, and enhanced vision,
-/// the affliction its wearer has while smart vision is on. Its stat (RangedSpreadReduction) divides every hand weapon's
+/// the affliction its wearer has while wearing it. Its stat (RangedSpreadReduction) divides every hand weapon's
 /// spread, summed with whatever else steadies the aim. It is given and taken only where the game decides a character's
 /// health: the server in multiplayer, the game itself alone.
 /// </summary>
@@ -23,9 +23,8 @@ internal static class EnhancedVision
     /// <summary>True when <paramref name="character"/> wears an unbroken visor in an equipped slot (not just carried).</summary>
     public static bool Worn(Character? character) => character?.HasEquippedItem(VisorItem, allowBroken: false) == true;
 
-    /// <summary>Whether <paramref name="character"/> has enhanced vision with its smart vision <paramref name="sightOn"/> (a bot: the visor worn).</summary>
-    public static bool Holds(Character character, bool sightOn) =>
-        !character.Removed && VisorRules.EnhancedVision(sightOn, Worn(character), alive: !character.IsDead, bot: character.IsBot);
+    /// <summary>Whether <paramref name="character"/> has enhanced vision: it wears the visor, alive.</summary>
+    public static bool Holds(Character character) => !character.Removed && VisorRules.EnhancedVision(Worn(character), alive: !character.IsDead);
 
     /// <summary>
     /// Gives <paramref name="character"/> the buff or takes it away to match <paramref name="on"/>, touching its health only

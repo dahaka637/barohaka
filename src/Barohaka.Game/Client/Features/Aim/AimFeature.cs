@@ -110,6 +110,10 @@ internal sealed class AimFeature : Feature, ITicked, ICursorDriver, IHudDrawer
     /// <summary>The HUD, from the published frame: the line of fire under the contacts, the guide over them, the words last.</summary>
     public void Draw(SpriteBatch sb, HudFrame hud)
     {
+        if (aim.Context.SmartVisionOn && Character.Controlled is { } me)
+        {
+            CrosshairOutline.Draw(sb, me, hud.Scale); // under the game's crosshair, which it draws after this pass
+        }
         AimFrame frame = aim.Context.Aim;
         if (!frame.HasWeapon)
         {
@@ -118,7 +122,7 @@ internal sealed class AimFeature : Feature, ITicked, ICursorDriver, IHudDrawer
         AimSettings settings = aim.Context.Settings.Aim;
         if (settings.Predict)
         {
-            barrelLine.Draw(sb, frame, hud, settings.ShowTrajectory, settings.HandLine);
+            barrelLine.Draw(sb, frame, hud, settings.ShowTrajectory);
             contactMarks.Draw(sb, frame, hud, settings.Brackets);
             guideMarks.Draw(sb, frame, hud);
         }
@@ -170,7 +174,7 @@ internal sealed class AimFeature : Feature, ITicked, ICursorDriver, IHudDrawer
         bool picture = weapon.Kind == WeaponKind.Turret || weapon.Frame is null && weapon.ShotKnown && !weapon.Shot.Hitscan;
         aim.Guide = picture ? selection.ChooseGuide(me, now) : null;
         paths.BuildPath(me, context.Aim.Path, now);
-        paths.BuildHand(me, context.Aim.Hand, context.SmartVisionOn);
+        paths.BuildHand(me, context.Aim.Hand, context.Settings.Aim.Laser.Shows(context.SmartVisionOn));
         AimPublishing.Publish(aim, context.Aim, context.SmartVisionOn);
     }
 

@@ -37,7 +37,8 @@ internal static class ConsoleCommand
         foreach (Feature feature in host.Features)
         {
             var (mean, p95, _) = feature.Stats?.Summarize() ?? default;
-            string state = feature.Enabled ? "on" : feature.DisabledReason is { } why ? $"off: {why}" : "off";
+            string state = feature.Enabled ? (feature.Breaker.State == Barohaka.Core.Resilience.BreakerState.Open ? $"paused: {feature.Breaker.LastFailure}" : "on")
+                : feature.DisabledReason is { } why ? $"off: {why}" : "off";
             yield return $"[Barohaka] {feature.Name}: {state}, {mean:0.000} ms mean, {p95:0.000} ms p95";
         }
     }

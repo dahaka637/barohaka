@@ -12,14 +12,11 @@ namespace Barohaka.Client.Features.Aim.Hud;
 /// <summary>
 /// The round's flight if fired now. At a turret (or a flying round's weapon in open water) the fire path, dashed up to
 /// what it meets: green on an enemy, red on anyone else alive or the own hull, ink otherwise; fainter past the round's
-/// deactivation; the round's blast where it ends; a pulsing warning where it would strike the own hull. A held weapon
-/// with smart vision: the infrared laser up to what the shot meets (gold while the lock follows). Otherwise, if asked
-/// for, a faint dashed line along the barrel.
+/// deactivation; the round's blast where it ends; a pulsing warning where it would strike the own hull. A held weapon:
+/// the infrared laser up to what the shot meets (gold while the lock follows).
 /// </summary>
 internal sealed class BarrelLine(AimWords words)
 {
-    private const float PlainLineMetres = 120f;
-
     private bool warning;
     private Vector2 warningAt;
 
@@ -47,7 +44,7 @@ internal sealed class BarrelLine(AimWords words)
         hud.Layout.Reserve(new NumVector2(min.X, min.Y), new NumVector2(warningAt.X + size.X / 2f, bottom));
     }
 
-    public void Draw(SpriteBatch sb, AimFrame aim, HudFrame hud, bool showTrajectory, bool handLine)
+    public void Draw(SpriteBatch sb, AimFrame aim, HudFrame hud, bool showTrajectory)
     {
         if (!showTrajectory || !aim.ShotKnown)
         {
@@ -62,18 +59,8 @@ internal sealed class BarrelLine(AimWords words)
         }
         if (aim.Hand.Valid)
         {
-            Laser(sb, aim.Hand, Barrel(aim), hud, aim.Phase == Core.Targeting.AssistPhase.Following, width);
-            return;
+            Laser(sb, aim.Hand, Barrel(aim), hud, aim.Phase == Core.Targeting.AssistPhase.Following, aim.SmartVision, width);
         }
-        if (!handLine)
-        {
-            return; // without smart vision a plain handheld weapon shows no line unless asked for
-        }
-        float length = aim.TryGet(aim.LockedId, out ContactMark locked) && locked.Solution.IsHit
-            ? MathF.Min(PlainLineMetres, locked.Distance * 1.1f) : PlainLineMetres;
-        Vector2 start = hud.Camera.WorldToScreen(Barrel(aim));
-        Vector2 end = hud.Camera.WorldToScreen(Drawn(aim.Muzzle + new Vector2(MathF.Cos(aim.BarrelAngle), MathF.Sin(aim.BarrelAngle)) * length * 100f));
-        hud.Pen.Dashed(sb, start, end, Theme.Ink * 0.22f, MathF.Max(1f, width * 0.75f), 10f * s, 8f * s);
     }
 
     /// <summary>This frame's drawn pose of a held weapon, when one is held (<see cref="HeldAim.Carry"/>).</summary>
@@ -172,12 +159,14 @@ internal sealed class BarrelLine(AimWords words)
     }
 
     /// <summary>
-    /// The smart vision's infrared aiming laser: a bright beam with a soft glow from the muzzle to where the shot lands
+    /// The visor's infrared aiming laser: a bright beam with a soft glow from the muzzle to where the shot lands
     /// and its spot there; full on an enemy (spot ringed), red on the own side or a neutral (hold fire), dimmer short of
     /// them (spot crossed), fading out with nothing met. A falling round's curve is a line of dots. It leaves from the
     /// barrel's real muzzle (<paramref name="muzzle"/>, as drawn) and meets the shot's line where it lands, as a zeroed laser.
+    /// Through smart vision (<paramref name="vision"/>), as an infrared beam shows in an intensifier: a dark edge under the
+    /// beam and its spot parts them from the tube's bright mint, and the core burns paler, its colour kept.
     /// </summary>
-    private void Laser(SpriteBatch sb, HandLine shot, Vector2 muzzle, HudFrame hud, bool locked, float width)
+    private void Laser(SpriteBatch sb, HandLine shot, Vector2 muzzle, HudFrame hud, bool locked, bool vision, float width)
     {
         Pen pen = hud.Pen;
         float s = hud.Scale;
@@ -186,6 +175,7 @@ internal sealed class BarrelLine(AimWords words)
         Color color = friend ? Theme.Hostile : locked ? Theme.LaserLocked : Theme.Laser;
         float strength = enemy || friend ? 1f : shot.End == PathEnd.Horizon ? 0.4f : 0.7f;
         float core = MathF.Max(1f, width * 0.8f), phase = 0f;
+        Color hot = vision ? Color.Lerp(color, Color.White, 0.5f) : color, rim = Theme.Shadow * (vision ? 0.5f : 0f);
         Vector2 shift = muzzle - Drawn(shot.Points[0]);
         float total = Length(shot.Points, shot.Count), along = 0f;
         Vector2 previous = hud.Camera.WorldToScreen(muzzle);
@@ -195,13 +185,21 @@ internal sealed class BarrelLine(AimWords words)
             Vector2 next = hud.Camera.WorldToScreen(Drawn(shot.Points[i]) + Converging(shift, along, total));
             if (shot.Curved)
             {
-                pen.Dashed(sb, previous, next, color * (0.9f * strength), core * 1.8f, 1.5f * s, 6f * s, phase); // dots
+                if (vision)
+                {
+                    pen.Dashed(sb, previous, next, rim * strength, core * 3.2f, 1.5f * s, 6f * s, phase);
+                }
+                pen.Dashed(sb, previous, next, hot * (0.9f * strength), core * 1.8f, 1.5f * s, 6f * s, phase); // dots
             }
             else
             {
                 float fade = shot.End == PathEnd.Horizon ? 1f - (float)i / shot.Count : 1f; // out of range it thins to nothing
+                if (vision)
+                {
+                    pen.Line(sb, previous, next, rim * (strength * fade), core * 2.6f, shadow: false);
+                }
                 pen.Line(sb, previous, next, color * (0.16f * strength * fade), core * 4.5f, shadow: false);
-                pen.Line(sb, previous, next, color * (0.95f * strength * fade), core, shadow: false);
+                pen.Line(sb, previous, next, hot * (0.95f * strength * fade), core, shadow: false);
             }
             phase += Vector2.Distance(previous, next);
             previous = next;
@@ -210,8 +208,12 @@ internal sealed class BarrelLine(AimWords words)
         {
             return;
         }
+        if (vision)
+        {
+            pen.Disc(sb, previous, 3.5f * s, rim * strength);
+        }
         pen.Dot(sb, previous, 5f * s, color * (0.25f * strength), shadow: false);
-        pen.Dot(sb, previous, 2f * s, color * strength, shadow: false);
+        pen.Dot(sb, previous, 2f * s, hot * strength, shadow: false);
         if (enemy || friend)
         {
             pen.Ring(sb, previous, 7f * s, color * 0.9f, width * 1.2f, 16);

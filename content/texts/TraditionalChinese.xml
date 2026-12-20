@@ -27,7 +27,7 @@
   <barohaka.hazard.damage>傷害區域</barohaka.hazard.damage>
   <barohaka.unit.meters>{0} 公尺</barohaka.unit.meters>
   <barohaka.unit.seconds>{0} 秒</barohaka.unit.seconds>
-  <barohaka.console.status.help>barohaka：顯示每個 Barohaka 模組的狀態；'barohaka reset' 重新啟用因錯誤而停止的模組。</barohaka.console.status.help>
+  <barohaka.console.status.help>barohaka：顯示每個 Barohaka 模組的狀態；'barohaka reset' 解除模組因錯誤而進入的暫停。</barohaka.console.status.help>
   <barohaka.aim.status.tooclose>距離太近</barohaka.aim.status.tooclose>
   <barohaka.settings.section.aim>武器</barohaka.settings.section.aim>
   <barohaka.settings.section.hud>疊加介面</barohaka.settings.section.hud>
@@ -63,6 +63,11 @@
   <barohaka.settings.aim.reach.tooltip>瞄準預判和鎖定的距離。彈丸射程：射擊能到達的所有目標，螢幕外的透過邊緣標記。視野極限：僅螢幕內的目標。</barohaka.settings.aim.reach.tooltip>
   <barohaka.settings.aim.reach.Projectile>彈丸射程</barohaka.settings.aim.reach.Projectile>
   <barohaka.settings.aim.reach.Sight>視野極限</barohaka.settings.aim.reach.Sight>
+  <barohaka.settings.aim.laser>紅外線雷射</barohaka.settings.aim.laser>
+  <barohaka.settings.aim.laser.tooltip>手持武器的紅外線雷射何時顯示。兩者：無論智慧視覺是否開啟。智慧視覺：僅在開啟時。關閉：從不顯示。</barohaka.settings.aim.laser.tooltip>
+  <barohaka.settings.aim.laser.Both>兩者</barohaka.settings.aim.laser.Both>
+  <barohaka.settings.aim.laser.Vision>智慧視覺</barohaka.settings.aim.laser.Vision>
+  <barohaka.settings.aim.laser.Off>關閉</barohaka.settings.aim.laser.Off>
   <barohaka.quick.lock.key>按鍵</barohaka.quick.lock.key>
   <barohaka.settings.aim.zoom.default>遊戲預設</barohaka.settings.aim.zoom.default>
   <barohaka.aim.lock.released>已鬆開</barohaka.aim.lock.released>
@@ -98,8 +103,6 @@
   <barohaka.intel.kind.scan>掃描</barohaka.intel.kind.scan>
   <barohaka.intel.kind.fix>啟動</barohaka.intel.kind.fix>
   <barohaka.aim.status.ownHull>本艇船體</barohaka.aim.status.ownHull>
-  <barohaka.settings.aim.handLine>手持武器線</barohaka.settings.aim.handLine>
-  <barohaka.settings.aim.handLine.tooltip>未開啟特殊視覺時，沿手持武器槍管顯示一條淡淡的虛線（開啟時由紅外線雷射顯示射線）。砲塔與帶預測的武器保留各自的彈道。</barohaka.settings.aim.handLine.tooltip>
   <barohaka.settings.aim.brackets>敵人框</barohaka.settings.aim.brackets>
   <barohaka.settings.aim.brackets.tooltip>瞄準時在敵對目標上顯示紅色角框。開啟特殊視覺時僅顯示於潛艇（其餘由視覺自行標記）。追蹤中的目標保留琥珀色角框。</barohaka.settings.aim.brackets.tooltip>
   <barohaka.hostility.reset>重置蓄意敵對</barohaka.hostility.reset>
@@ -133,7 +136,4 @@
   <barohaka.structure.ruin>遺跡</barohaka.structure.ruin>
   <barohaka.structure.beacon>信標站</barohaka.structure.beacon>
   <barohaka.structure.other>潛艇</barohaka.structure.other>
-  <barohaka.quick.section.mod>Barohaka</barohaka.quick.section.mod>
-  <barohaka.quick.retry>因錯誤停止的模組</barohaka.quick.retry>
-  <barohaka.quick.retry.button>重試（{0}）</barohaka.quick.retry.button>
 </infotexts>

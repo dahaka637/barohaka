@@ -16,32 +16,15 @@ namespace Barohaka.Client.Platform;
 /// and the world's readers.
 /// </summary>
 internal sealed class ClientContext(WorldFrame frame, RelationsView relations, KeyReader keys, Func<ModSettings> settings, Journal journal,
-    Texts texts, ZoomLimit zoom, Action<Action<ModSettings>> changeSettings, Action forgive, Barohaka.Core.Runtime.FeatureHost host, Action retry)
+    Texts texts, ZoomLimit zoom, Action<Action<ModSettings>> changeSettings, Action forgive, Barohaka.Core.Runtime.FeatureHost host)
 {
     public WorldFrame Frame { get; } = frame;
     public RelationsView Relations { get; } = relations;
     public KeyReader Keys { get; } = keys;
     public ModSettings Settings => settings();
 
-    /// <summary>How many features are stopped after repeated errors (the console's 'barohaka', for every player in the quick options).</summary>
-    public int Stopped
-    {
-        get
-        {
-            int count = 0;
-            foreach (Barohaka.Core.Runtime.Feature feature in host.Features)
-            {
-                count += feature.DisabledReason is not null ? 1 : 0; // tripped, or failed to start (paused ones come back by themselves)
-            }
-            return count;
-        }
-    }
-
     /// <summary>A failure in a feature outside its host's call (a widget's callback): counted against its breaker and logged.</summary>
     public void Report(Barohaka.Core.Runtime.Feature feature, Exception e) => host.ReportFailure(feature, e);
-
-    /// <summary>Retries the features stopped after errors ('barohaka reset').</summary>
-    public void RetryStopped() => retry();
 
     /// <summary>Forgives everyone the player holds a grudge with (alone at once; in multiplayer the server does).</summary>
     public void Forgive() => forgive();
@@ -52,7 +35,7 @@ internal sealed class ClientContext(WorldFrame frame, RelationsView relations, K
     public Texts Texts { get; } = texts;
     public ZoomLimit Zoom { get; } = zoom;
 
-    /// <summary>Smart vision on and running (the vision feature sets it); the aim's lock and enhanced vision follow it.</summary>
+    /// <summary>Smart vision on and running (the vision feature sets it): the night vision and its marks, and what draws on them (tracers, grenades, intelligence).</summary>
     public bool SmartVisionOn { get; set; }
 
     /// <summary>The visor's gate is open this tick (worn, or a game without the visor): the gated features run.</summary>

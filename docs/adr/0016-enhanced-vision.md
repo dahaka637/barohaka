@@ -1,6 +1,9 @@
 # ADR-0016 — Enhanced vision: the special vision as the game's own buff, decided where the game decides hits
 
-- **Status:** Accepted (2026-12-16). Amends ADR-0015 (the public package ships a server part again).
+- **Status:** Accepted (2026-12-16). Amends ADR-0015 (the public package ships a server part again). Amended
+  (2026-12-19): the buff follows the visor worn unbroken by anyone alive, player or bot, smart vision on or off; smart
+  vision is the night vision and its marks. Decision 3 reads "the visor is worn unbroken and the character is alive",
+  and decision 4 is withdrawn: no message carries the vision, the server checks the visor alone.
 - **Context:** With the special vision on, hand weapons should spread less, in single player and in multiplayer alike,
   and together with whatever else already narrows a weapon's spread; the player should see that the vision's effects
   are on, without it reading as a medical condition. What the game does (1.15.40.0):
